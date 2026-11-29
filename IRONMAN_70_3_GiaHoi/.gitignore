@@ -1,0 +1,39 @@
+# Local virtual environments, Python and notebook runtime files
+/.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+catboost_info/
+*.tmp
+*.input-tmp
+
+# Private snapshots and imported model/prediction files
+/data/dao/
+/data/legacy_cleaned/
+/data/v1/
+/reference/khue/models/
+/reference/khue/predictions/
+/reference/khue/predictions.parquet
+/reference/khue/cohort_manifest.parquet
+/reference/khue/metrics/example.csv
+
+# Reproducible artifacts and resumable state
+/work/
+/pipeline/**/out/
+/pipeline/**/logs/
+/pipeline/**/cache/
+/pipeline/**/run_log.md
+/pipeline/**/*.docx
+/alternatives/**/out/
+
+# Avoid checking in local archives, credential files, and editor state
+*.zip
+*.env
+.env.*
+*.pem
+*.key
+local.settings.json
+~$*
+.DS_Store
+Thumbs.db

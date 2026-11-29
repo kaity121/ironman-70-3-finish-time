@@ -1,0 +1,30 @@
+scope,step,rule,rows_before,rows_after,removed,races_after
+Tong,0,Tong dong results.csv,1186229,1186229,0,1040
+Tong,1,Giu: athletetype != 'Relay'  (loai: Relay),1186229,1182774,3455,1039
+Tong,2,Giu: athletetype != 'Professional'  (loai: Professional),1182774,1179414,3360,1037
+Tong,3,Giu: agegroup != '00'  (loai: AgeGroup 00),1179414,1162803,16611,1034
+Tong,4,Giu: agegroup in 18-24..70-74  (loai: AgeGroup ngoai 18-74),1162803,1162261,542,1034
+Tong,5,"Giu: gender in {M,F}  (loai: Gioi khac M/F)",1162261,1162261,0,1034
+Tong,6,Giu: swimtime > 0 va huu han  (loai: SwimTime <= 0 hoac thieu),1162261,1152658,9603,1028
+Tong,7,Giu: biketime > 0 va huu han  (loai: BikeTime <= 0 hoac thieu),1152658,1152658,0,1028
+Tong,8,Giu: finishtime > 0 va huu han  (loai: FinishTime <= 0 hoac thieu),1152658,1152658,0,1028
+Kaggle 2004-2020,0,Tong dong results.csv,840058,840058,0,773
+Kaggle 2004-2020,1,Giu: athletetype != 'Relay'  (loai: Relay),840058,840058,0,773
+Kaggle 2004-2020,2,Giu: athletetype != 'Professional'  (loai: Professional),840058,840058,0,773
+Kaggle 2004-2020,3,Giu: agegroup != '00'  (loai: AgeGroup 00),840058,823447,16611,770
+Kaggle 2004-2020,4,Giu: agegroup in 18-24..70-74  (loai: AgeGroup ngoai 18-74),823447,823179,268,770
+Kaggle 2004-2020,5,"Giu: gender in {M,F}  (loai: Gioi khac M/F)",823179,823179,0,770
+Kaggle 2004-2020,6,Giu: swimtime > 0 va huu han  (loai: SwimTime <= 0 hoac thieu),823179,823179,0,770
+Kaggle 2004-2020,7,Giu: biketime > 0 va huu han  (loai: BikeTime <= 0 hoac thieu),823179,823179,0,770
+Kaggle 2004-2020,8,Giu: finishtime > 0 va huu han  (loai: FinishTime <= 0 hoac thieu),823179,823179,0,770
+Endurance 2021-2023,0,Tong dong results.csv,346171,346171,0,267
+Endurance 2021-2023,1,Giu: athletetype != 'Relay'  (loai: Relay),346171,342716,3455,266
+Endurance 2021-2023,2,Giu: athletetype != 'Professional'  (loai: Professional),342716,339356,3360,264
+Endurance 2021-2023,3,Giu: agegroup != '00'  (loai: AgeGroup 00),339356,339356,0,264
+Endurance 2021-2023,4,Giu: agegroup in 18-24..70-74  (loai: AgeGroup ngoai 18-74),339356,339082,274,264
+Endurance 2021-2023,5,"Giu: gender in {M,F}  (loai: Gioi khac M/F)",339082,339082,0,264
+Endurance 2021-2023,6,Giu: swimtime > 0 va huu han  (loai: SwimTime <= 0 hoac thieu),339082,329479,9603,258
+Endurance 2021-2023,7,Giu: biketime > 0 va huu han  (loai: BikeTime <= 0 hoac thieu),329479,329479,0,258
+Endurance 2021-2023,8,Giu: finishtime > 0 va huu han  (loai: FinishTime <= 0 hoac thieu),329479,329479,0,258
+Endurance 2021-2023,9,QC cua Khue: giu FinishTime > SwimTime+BikeTime (test II),329479,329366,113,258
+Tong,9,QC cua Khue: giu FinishTime > SwimTime+BikeTime,1152658,1152545,113,1028

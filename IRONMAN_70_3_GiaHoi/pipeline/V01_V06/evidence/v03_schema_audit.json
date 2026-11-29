@@ -1,0 +1,60 @@
+[
+  {
+    "path": "Paper/Model/ML model.ipynb",
+    "line_numbers": [],
+    "sha256": "5ad83977a7695ad5990c5f68d6687c6d74562b2cc841b3535f0825928f41bfc8"
+  },
+  {
+    "path": "Week 2/ironman_initial_data_processing.py",
+    "line_numbers": [],
+    "sha256": "034efae9b0311992da14d94c2012e4a78a97da44a47ba63b89b52681e378ca1a"
+  },
+  {
+    "path": "Week 2/Merge.py",
+    "line_numbers": [],
+    "sha256": "3fa2616ce15fabc4be0309de5bab72e3469191a8b4779e5ec85afbfb643cc00e"
+  },
+  {
+    "path": "Week 2/Scraper.py",
+    "line_numbers": [],
+    "sha256": "40b8a401535524b75fdc666b22e2520bb5ba9436d9d085b41ce25bd8bb925e87"
+  },
+  {
+    "path": "Week 3/Chuan_Hoa_Du_Lieu_Ironman.ipynb",
+    "line_numbers": [],
+    "sha256": "ab0aa616d8cd7bdcfce15ee2958073ffdffff74256f3523867d64b082f295f5c"
+  },
+  {
+    "path": "Week 3/File code/clean_data.py",
+    "line_numbers": [],
+    "sha256": "f494488352a35759c1fb34ad68979d80ec19541bfa44a6bdc8131a42cdbeb553"
+  },
+  {
+    "path": "Week 3/File code/data_standardization.py",
+    "line_numbers": [],
+    "sha256": "aa088300313658a1c5346166052db14ac8023ac9c020ddea1a4689818fe0e693"
+  },
+  {
+    "path": "Week 3/File code/Triathlon_Schema.sql",
+    "line_numbers": [
+      58,
+      69,
+      90,
+      105,
+      106,
+      175,
+      213
+    ],
+    "sha256": "ecca2ca0dc96d5d03cfe04b44f76c5fa5b0146071da1a634adae438ba98fb838"
+  },
+  {
+    "path": "Week 3/Merge.py",
+    "line_numbers": [],
+    "sha256": "1735b23accfed2e34902f54c945c3aac777ca4d32325f1d66e8862bfb398d124"
+  },
+  {
+    "path": "Week 3/Scrape.py",
+    "line_numbers": [],
+    "sha256": "133f702be270aa9121805f6b8bb9d2258a85b8e23bc4e867ef5ef62fdf6b2ca3"
+  }
+]

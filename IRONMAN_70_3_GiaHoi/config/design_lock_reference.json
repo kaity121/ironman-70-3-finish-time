@@ -1,0 +1,575 @@
+{
+  "version": "IRONMAN-70.3-V2-V24-1",
+  "created": "2026-11-26 20:57:38 +0700",
+  "inputs": {
+    "sample": {
+      "path": "pipeline/V06_V15/out/sample_master.csv",
+      "sha256": "edd6288fa669705a7b2e018b4a8c7ee78c685001385e7cb5e57bec5d9b828c0f",
+      "bytes": 224628127
+    },
+    "roles": {
+      "path": "pipeline/V06_V15/out/split_roles.csv",
+      "sha256": "8ae36781807489644f592e13fe9da9d2fc923b6dfeb4c855ee8ccf53603f1f57",
+      "bytes": 69437925
+    },
+    "locations": {
+      "path": "pipeline/V06_V15/out/location_tiers.csv",
+      "sha256": "73c6433832f9545ced61e19a97aa2346f61e1cf5458eaa3da72f087bce86df86",
+      "bytes": 82834
+    },
+    "flags": {
+      "path": "pipeline/V01_V06/out/flagged_ids.csv",
+      "sha256": "244ae2cf7cc932d7bbd715ef526836820619bc49102f717674dde133e9b182b1",
+      "bytes": 46978
+    },
+    "checkpoint": {
+      "path": "pipeline/V06_V15/out/sample_by_checkpoint.csv",
+      "sha256": "2b3bbfc55ed8de0dda61c22c188b3855b6e3ac6c00dccfdf3d627463bf8db977",
+      "bytes": 200412488
+    },
+    "legacy": {
+      "path": "reference/khue/predictions.parquet",
+      "sha256": "a2b473bb71de6f5b16b247045d6bef3ff45f535ddb9638842ec2356eb0fb669f",
+      "bytes": 37059236
+    },
+    "legacy_config": {
+      "path": "reference/khue/config/run.json",
+      "sha256": "b949cf288ca99527fec6b5eaba462985a49132d7878e08c645331e421a309a20",
+      "bytes": 1776
+    },
+    "legacy_input_sha": {
+      "path": "reference/khue/config/input_sha256.json",
+      "sha256": "e80d02d47219e23d4c5da89762303da3560c24c29aaa50745981a7db86ae558a",
+      "bytes": 256
+    },
+    "legacy_manifest": {
+      "path": "reference/khue/cohort_manifest.parquet",
+      "sha256": "a5de6e492ef1e60e7461a9ef8c654bffe509c445df71db12b2e919bd9bb6f27d",
+      "bytes": 57663
+    },
+    "seen": {
+      "path": "pipeline/V06_V15/out/test_seen_log.md",
+      "sha256": "24c5f2a83149c802fb5f122e1987914058a6f97b8aee23eaafb4a303d47093ae",
+      "bytes": 19565
+    },
+    "source_equivalence": {
+      "path": "pipeline/V01_V06/out/source_equivalence.csv",
+      "sha256": "2c911a2a4b5536b7a49764cfb9af1282e230d63b46a6e3b801f4abcb0a9d3fac",
+      "bytes": 2681
+    },
+    "transition": {
+      "path": "pipeline/V01_V06/out/transition_convention.md",
+      "sha256": "234c9aa8c9f8ee55aa6c52bd7632322b6589104e0b9b0246f0daa94a2c610817",
+      "bytes": 4605
+    },
+    "dev_delivery": {
+      "path": "pipeline/V16_V23/out/delivery_status.csv",
+      "sha256": "0ac1a9d0a3856d5b469f2a329f625b96bf5002868a5b9cd9da1f9b5817c66c66",
+      "bytes": 385
+    },
+    "dev_log": {
+      "path": "pipeline/V16_V23/logs/completion.log",
+      "sha256": "0ce9e09ce99b99db8fa7b33fad7d2817e03b0ed518044b191993a44567fd198b",
+      "bytes": 2213
+    },
+    "rf_tuned": {
+      "path": "pipeline/V16_V23/out/V18_selected.csv",
+      "sha256": "d36046b05e2ad44d87e23219c0f409184c25806b37827635ac93608c779f58f2",
+      "bytes": 764
+    },
+    "cb_point": {
+      "path": "pipeline/V16_V23/out/V19_selected.csv",
+      "sha256": "eb3ad1cb614773ad7659076db6329770d9863ff7f5f3e4710a7aabc433e0be43",
+      "bytes": 676
+    },
+    "cb_q": {
+      "path": "pipeline/V16_V23/out/V22_selected.csv",
+      "sha256": "51ae098539a5ee88e06d27bc579bd3e9168ef1557b49d41d182846475862b1ed",
+      "bytes": 2106
+    },
+    "dev_allowlist": {
+      "path": "pipeline/V16_V23/logs/feature_allowlist_V16.csv",
+      "sha256": "8f247ab17ed137f474e95e980bb16faddac81b2773949dc976610c7b7bcb521f",
+      "bytes": 669
+    },
+    "rf_fixed": {
+      "path": "reference/khue/v1/config_reported.json",
+      "sha256": "e0be95f940dcad6947492232e3e10a5fc715eff8e2a4d8979ede0470bb6e7dbf",
+      "bytes": 740
+    },
+    "checklist": {
+      "path": "docs/Checklist_V01-V40_V2.txt",
+      "sha256": "44626dc084970cf0d5b379815b88c5f28861c7b9af88555798e83a3b3c61cf76",
+      "bytes": 39425
+    },
+    "plan": {
+      "path": "docs/Ke_hoach_thuc_nghiem_01-17_V2.txt",
+      "sha256": "9abe28232af81b617901485f5bb77a0773b2d6a4c03e1979ef259f2979744a9c",
+      "bytes": 24283
+    },
+    "outline": {
+      "path": "docs/De_cuong_thuc_nghiem_IRONMAN_70_3.docx",
+      "sha256": "9798e3ba64dd099503369d09dcb43573fd4360d370882ec51b317c4aa6c44112",
+      "bytes": 53547
+    },
+    "raw_results": {
+      "path": "data/dao/results.csv",
+      "sha256": "3c18b73a06a234aee0549d53b6ab99a13df1fd49c22e47be2c72c26172111c01",
+      "bytes": 101010651
+    },
+    "raw_athletes": {
+      "path": "data/dao/athletes_rows.csv",
+      "sha256": "ff7e043f94d3ce3ec3acb020d249c046099523ed06190a3b3ed4d57382a3dec3",
+      "bytes": 98786
+    },
+    "raw_races": {
+      "path": "data/dao/races_rows.csv",
+      "sha256": "2c83f0055f6eac79f6c6261d44c55b05a6772f26a00f675816ff8543f021fb57",
+      "bytes": 35043
+    }
+  },
+  "windows": {
+    "I": {
+      "fit": [
+        2004,
+        2016
+      ],
+      "calibration": [
+        2017,
+        2018
+      ],
+      "test": [
+        2019,
+        2020
+      ]
+    },
+    "II": {
+      "fit": [
+        2004,
+        2018
+      ],
+      "calibration": [
+        2019,
+        2020
+      ],
+      "test": [
+        2021,
+        2023
+      ]
+    }
+  },
+  "sample_total": 1152658,
+  "main_scoring_eligible": 1152545,
+  "sample_ids": {
+    "I": {
+      "fit": {
+        "sha256": "f11bcdb5e46157e19a96cf131b1bd0c498c786a24eacb2a061c5aad537c88f9a",
+        "rows": 495489,
+        "races": 440
+      },
+      "calibration": {
+        "sha256": "15a19655bac9511bfdece28ede7aa2b9d45ca727292314329500acba3722a585",
+        "rows": 201778,
+        "races": 203
+      },
+      "test": {
+        "sha256": "5fa6eecef84a25bcced78e5e99ac528ca45f3b4ea53047b5a28e517a43f8d56b",
+        "rows": 125912,
+        "races": 127
+      }
+    },
+    "II": {
+      "fit": {
+        "sha256": "5a027429241a4adbe3c4e327b78869e26445603f690c823d2f7f0600d982c509",
+        "rows": 697267,
+        "races": 643
+      },
+      "calibration": {
+        "sha256": "5fa6eecef84a25bcced78e5e99ac528ca45f3b4ea53047b5a28e517a43f8d56b",
+        "rows": 125912,
+        "races": 127
+      },
+      "test": {
+        "sha256": "1768a6cff9155648d155f82e9ba0d67ec494e12c63e533fe8f5989fb97372893",
+        "rows": 329366,
+        "races": 258
+      }
+    }
+  },
+  "development_windows": {
+    "D1": {
+      "fit": [
+        2004,
+        2012
+      ],
+      "validation": [
+        2013,
+        2014
+      ]
+    },
+    "D2": {
+      "fit": [
+        2004,
+        2014
+      ],
+      "validation": [
+        2015,
+        2016
+      ]
+    }
+  },
+  "checkpoints": {
+    "C0": [],
+    "C1": [
+      "swimtime"
+    ],
+    "C2": [
+      "swimtime",
+      "biketime"
+    ]
+  },
+  "features": {
+    "F2": [
+      "gender",
+      "ageband",
+      "eventyear",
+      "countryiso"
+    ],
+    "F3": [
+      "gender",
+      "ageband",
+      "eventyear",
+      "countryiso",
+      "eventlocation"
+    ]
+  },
+  "seed": [
+    42,
+    2026,
+    31415
+  ],
+  "nominal": [
+    0.8,
+    0.9
+  ],
+  "units": {
+    "label": "seconds",
+    "prediction": "seconds",
+    "scores": "minutes"
+  },
+  "rf_fixed": {
+    "n_estimators": 200,
+    "max_depth": 12,
+    "min_samples_leaf": 50,
+    "max_features": 1.0
+  },
+  "rf_tuned": {
+    "C0": {
+      "params": {
+        "n_estimators": 300,
+        "max_depth": null,
+        "min_samples_leaf": 20,
+        "max_features": 0.7
+      },
+      "trial": 1
+    },
+    "C1": {
+      "params": {
+        "n_estimators": 300,
+        "max_depth": 20,
+        "min_samples_leaf": 50,
+        "max_features": 1.0
+      },
+      "trial": 5
+    },
+    "C2": {
+      "params": {
+        "n_estimators": 300,
+        "max_depth": 20,
+        "min_samples_leaf": 20,
+        "max_features": 0.7
+      },
+      "trial": 3
+    }
+  },
+  "cb_point": {
+    "C0": {
+      "params": {
+        "depth": 4,
+        "learning_rate": 0.03,
+        "l2_leaf_reg": 10
+      },
+      "trial": 1,
+      "rounds": 457
+    },
+    "C1": {
+      "params": {
+        "depth": 4,
+        "learning_rate": 0.08,
+        "l2_leaf_reg": 10
+      },
+      "trial": 3,
+      "rounds": 235
+    },
+    "C2": {
+      "params": {
+        "depth": 4,
+        "learning_rate": 0.03,
+        "l2_leaf_reg": 10
+      },
+      "trial": 1,
+      "rounds": 764
+    }
+  },
+  "quantile": {
+    "C0": {
+      "q05": {
+        "params": {
+          "depth": 4,
+          "learning_rate": 0.08,
+          "l2_leaf_reg": 10
+        },
+        "rounds": 131,
+        "trial": 3
+      },
+      "q10": {
+        "params": {
+          "depth": 4,
+          "learning_rate": 0.08,
+          "l2_leaf_reg": 10
+        },
+        "rounds": 101,
+        "trial": 3
+      },
+      "q50": {
+        "params": {
+          "depth": 4,
+          "learning_rate": 0.08,
+          "l2_leaf_reg": 10
+        },
+        "rounds": 257,
+        "trial": 3
+      },
+      "q90": {
+        "params": {
+          "depth": 4,
+          "learning_rate": 0.08,
+          "l2_leaf_reg": 10
+        },
+        "rounds": 148,
+        "trial": 3
+      },
+      "q95": {
+        "params": {
+          "depth": 4,
+          "learning_rate": 0.08,
+          "l2_leaf_reg": 10
+        },
+        "rounds": 146,
+        "trial": 3
+      }
+    },
+    "C1": {
+      "q05": {
+        "params": {
+          "depth": 4,
+          "learning_rate": 0.03,
+          "l2_leaf_reg": 10
+        },
+        "rounds": 704,
+        "trial": 1
+      },
+      "q10": {
+        "params": {
+          "depth": 4,
+          "learning_rate": 0.03,
+          "l2_leaf_reg": 10
+        },
+        "rounds": 575,
+        "trial": 1
+      },
+      "q50": {
+        "params": {
+          "depth": 4,
+          "learning_rate": 0.03,
+          "l2_leaf_reg": 10
+        },
+        "rounds": 659,
+        "trial": 1
+      },
+      "q90": {
+        "params": {
+          "depth": 4,
+          "learning_rate": 0.03,
+          "l2_leaf_reg": 10
+        },
+        "rounds": 429,
+        "trial": 1
+      },
+      "q95": {
+        "params": {
+          "depth": 4,
+          "learning_rate": 0.03,
+          "l2_leaf_reg": 10
+        },
+        "rounds": 299,
+        "trial": 1
+      }
+    },
+    "C2": {
+      "q05": {
+        "params": {
+          "depth": 4,
+          "learning_rate": 0.03,
+          "l2_leaf_reg": 3
+        },
+        "rounds": 746,
+        "trial": 0
+      },
+      "q10": {
+        "params": {
+          "depth": 4,
+          "learning_rate": 0.03,
+          "l2_leaf_reg": 3
+        },
+        "rounds": 683,
+        "trial": 0
+      },
+      "q50": {
+        "params": {
+          "depth": 4,
+          "learning_rate": 0.03,
+          "l2_leaf_reg": 3
+        },
+        "rounds": 873,
+        "trial": 0
+      },
+      "q90": {
+        "params": {
+          "depth": 4,
+          "learning_rate": 0.03,
+          "l2_leaf_reg": 3
+        },
+        "rounds": 806,
+        "trial": 0
+      },
+      "q95": {
+        "params": {
+          "depth": 4,
+          "learning_rate": 0.03,
+          "l2_leaf_reg": 3
+        },
+        "rounds": 723,
+        "trial": 0
+      }
+    }
+  },
+  "encoding": "Fit-only OneHotEncoder(handle_unknown=ignore) and numeric StandardScaler for LR/RF/REML. CatBoost: native text categories. No strip or aliasing.",
+  "point_model": "CatBoost RMSE fit with fixed number of trees. Validation and test labels are not passed to fit.",
+  "hierarchy": "REML random intercept eventlocation with F2 fixed effects. Unseen names get zero. Test fits do not tune.",
+  "raw_tier": "Join period × raceid. Compare eventlocation exactly against fit then calibration. Empty is unverified.",
+  "b2": "Median of Y-S_t fit only, back off gender×agegroup -> gender -> overall; minimum 30. B1 only C0. Reuse legacy only on identical fit IDs and exact recomputation.",
+  "qc144": "Compare locked test main versus drop exactly flagged 144. Report both if any MAE shift >=0.1 minute, or sign/rank changes. Inspect influential resultid/raceid.",
+  "pairing": {
+    "T": [
+      [
+        "q50",
+        "CB_point"
+      ],
+      [
+        "q50",
+        "RF_tuned"
+      ],
+      [
+        "q50",
+        "LR"
+      ],
+      [
+        "CB_point",
+        "RF_tuned"
+      ],
+      [
+        "CB_point",
+        "LR"
+      ],
+      [
+        "RF_tuned",
+        "LR"
+      ]
+    ],
+    "P": [
+      [
+        "CB_point",
+        "RF_tuned"
+      ],
+      [
+        "Hier",
+        "LR"
+      ],
+      [
+        "CB_point",
+        "LR"
+      ],
+      [
+        "Hier",
+        "RF_tuned"
+      ]
+    ],
+    "T_models": [
+      "LR",
+      "RF_tuned",
+      "CB_point",
+      "q50"
+    ],
+    "P_models": [
+      "LR",
+      "RF_tuned",
+      "CB_point",
+      "Hier"
+    ],
+    "RF_version_T_P": "RF_tuned",
+    "RF_version_RQ1a": "RF_fixed",
+    "delta": "left minus right"
+  },
+  "bootstrap": {
+    "iterations": 10000,
+    "seed": 42,
+    "unit": "raceid within eventyear",
+    "CI": "percentile 2.5/97.5",
+    "weights": "records"
+  },
+  "scoring": "MAE from absolute errors averaged per resultid across locked seeds. RMSE from mean squared error across seed and resultid. Bias prediction minus actual. P90 on seed-mean absolute error. Equal-race MAE and seed SD separate.",
+  "quantile_point": "q50 original, seeds 42/2026/31415. Four bound quantiles use seed 42 in main table.",
+  "intervals": "For a given seed and row, sort q05/q10/q90/q95 only. Residual radius is ceil((n+1)*coverage)-th absolute calibration error. CQR uses max(0, same rank of max(lower-y,y-upper)); test not used. Inclusive coverage.",
+  "first_gate": "V26 I/C0/F3/seed42. Persist unlabeled predictions, join and check actual, unit, config, keys, time, checkpoint, counts before expansion.",
+  "failed_fit": "Record file, configuration, affected scope and evidence; block dependent steps and retain independent output. No edits to locked parameters after test.",
+  "V02": "Archived cleaned_data hash matched Khuê input_sha256; three Dao tables agreed across audited keys/columns. Drive link was not independently downloaded.",
+  "V15": "Legacy test metrics and exploratory scores previously viewed, listed in test_seen_log.md",
+  "V34": {
+    "random_seeds": [
+      42,
+      2026,
+      31415,
+      27182,
+      16180
+    ],
+    "race_split": [
+      0.7,
+      0.15,
+      0.15
+    ],
+    "models": [
+      "B2",
+      "RF_fixed",
+      "CB_point"
+    ],
+    "nested_tuning": "Two GroupKFold folds in outer fit; use the V19 CatBoost grid; prefer within 0.1 minute",
+    "name_holdout_seed": 42,
+    "name_groups": 5,
+    "training_seed": 42,
+    "availability": "Rebuild checkpoint-wise available population from raw tables with original cohort rules, retaining QC for the test cohort. Fit anew where population differs."
+  },
+  "V35": "CatBoost point F3 seed 42 C1/C2. Same selected V19 params and rounds, target FinishTime minus observed segments. Paired with V26 F3 seed 42.",
+  "V36": "Valid RunTime >0 finite; choose CatBoost direct RunTime on D1/D2 C2 over V19 grid, then freeze branch-only settings before scoring. Compare legacy-form estimate from locked V26 F3 seed 42 less observed swim+bike.",
+  "V37": "Conditional. No superiority claim versus V1; report historical V1 only."
+}

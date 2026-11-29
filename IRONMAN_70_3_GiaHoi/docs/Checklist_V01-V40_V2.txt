@@ -1,0 +1,505 @@
+Kế hoạch đã chỉnh làm các bước bổ sung sau Đào và Khuê
+Nhãn
+Quy ước chung (khóa ở V24)
+ΔMAE = mới − cũ, tính bằng phút. Riêng RQ2: MAE(F3) − MAE(F2).
+Hai bộ so trên cùng lượt, mốc, kỳ. Bảng cuối có 5 phương pháp: LR, RF, CatBoost điểm, CatBoost Quantile, hồi quy phân cấp.
+Bộ T (theo yêu cầu của thầy): LR, RF, CatBoost điểm, CatBoost Quantile.
+Bộ P (bản 17 bước): LR, RF, CatBoost điểm, hồi quy phân cấp.
+MAE của CatBoost Quantile lấy từ q50 gốc, không sắp lại, không qua CQR.
+D1/D2: seed 42.
+Evaluation I/II: ba seed (42, 2026, 31415). MAE tính như RF và CatBoost điểm: trung bình sai số tuyệt đối qua seed của từng lượt.
+Khoảng dự báo: bốn phân vị 0,05; 0,10; 0,90; 0,95 chạy seed 42 cho bảng chính. Cận giao nhau được sắp lại trong cùng seed, rồi mới hiệu chỉnh CQR. q50 không tham gia sắp lại. Hai seed còn lại là độ nhạy; mỗi seed tự sắp lại và tự hiệu chỉnh.
+1. Đối chiếu đủ 17 bước
+Theo bản 17 bước, 09 và 16 là nhánh bổ sung. Các bước còn lại, kể cả 15, nằm trong thiết kế đầy đủ.
+Mã và tên bước
+Đã có và bằng chứng
+Dùng tiếp được
+Còn phải làm / còn bỏ ngỏ
+01 · Tái lập nguyên bản V1
+Gói Khuê: v1/ML_model.ipynb (có output), v1/metrics_reported.csv, v1/config_reported.json, nhưng chỉ là số V1 lưu sẵn [báo]. Gói Đào: dựng lại luồng lọc V1 từ results.csv + athletes_rows.csv + races_rows.csv cho đúng số lượt từng bước: 1.186.229 → 1.182.774 → 1.182.774 → 1.173.112 → 1.149.658 → 1.138.682; train 814.715; test 323.967 (92.233 / 119.016 / 112.718) [KT].
+Chuỗi số lượt (chưa lưu thành bảng). Cấu hình V1: RF 200 cây, depth 12, leaf 50, seed 42.
+Bốn MAE V1 (41,44; 40,89; 16,81; 15,39) chưa tái lập. File cần tìm: ironman_cleaned_final.csv (không có trong hai gói) và bảng châu lục (countries_rows.csv không có cột châu lục; notebook dùng pycountry_convert). Bỏ ngỏ: MAE V1 có chạy lại được không. Ghi nhận: config_reported.json nêu cắt P1/P99 trên toàn mẫu và LabelEncoder fit trước khi chia.
+02 · Kiểm tra khóa lượt thi, giải và địa điểm
+cohort_manifest.parquet có resultid, raceid, eventyear và vai trò fit/test. Gói Đào: resultid duy nhất, nhiều lượt → một raceid, 0 dòng không nối, 1.040 giải [KT]. Fit/test không giải nào trùng ở I và II [KT].
+Khóa lượt và giải.
+V13 đã xác minh một phần, dừng tra cứu thêm. Bản đồ location_id có 1.028 kỳ giải, gồm 20 kỳ Augusta/Oceanside đã xác minh. Đối chiếu ban đầu: 0/130 tên Endurance trùng chuỗi với Kaggle (IRONMAN so với Ironman) [KT]. athleteid không phải khóa cá nhân (3.360 dòng, mỗi dòng một tổ hợp giới × nhóm tuổi × loại × quốc gia) [KT]. File cần tìm: ba CSV của nhóm (link trong config/sources.json) để đối chiếu countryiso, eventlocation của gói Khuê; schema/ETL tạo athleteid.
+03 · Audit biến thời gian và hai nguồn
+dao_exclusion_summary_rows.csv, dao_snapshot_by_year_rows.csv; gói Khuê split_consistency.csv, before_consistency_check.csv. Phát hiện [KT]: T1 = T2 = 0 ở toàn bộ 346.171 dòng Endurance (Kaggle có và tổng khớp); 257 dòng Endurance có finishtime < swim + bike + run, trong đó 113 đã bị QC, 144 còn trong test II; 75 dòng bike > 12 giờ, 61 dòng swim < 10 phút (đếm trước QC).
+Các con số vừa nêu, sau khi lưu thành bảng.
+Thiếu bảng nguồn × năm × giải cho từng cột thời gian và kết luận dùng RunTime / phần chuyển tiếp. Cần xác minh ở nguồn: vì sao T1/T2 = 0 ở Endurance. Quyết định phụ thuộc: nhãn của 09 và 16.
+04 · Chốt mẫu V2 và bộ biến theo mốc
+config/run.json (features_pre, checkpoints), metrics/cohort.csv. Dựng lại từ gói Đào ra đúng tập ID 1.152.658 của manifest [KT]. README: C0/C1/C2 không dùng RunTime, thứ hạng, ratio, transition [tài liệu].
+Tập ID chính 1.152.658; danh sách biến C0/C1/C2 của F3.
+Thiếu: bảng số lượt/giải sau từng điều kiện (tôi đã dựng nhưng chưa thành file), cờ hợp lệ riêng từng mốc, định nghĩa F0/F1/F2, kiểm tra danh sách cho phép với biến dẫn xuất. F1 cần bảng châu lục. Hai view vw_valid_c0 / vw_valid_c1c2 (1.162.803 / 1.153.194) còn nhóm tuổi 75+, khác mẫu chính.
+05 · Lập tập phát triển, hiệu chỉnh và đánh giá
+Manifest: fit/test I và II. I fit 495.489 / test 125.912 (127 giải); II fit 697.267 / test 329.366 (258 giải) + 113 excluded_total [KT].
+Vai trò fit/test I và II.
+Thiếu vai trò D1, D2 và calibration (2017–2018 và 2019–2020 đang ghi chung là unused). Ghi chú: 90,8% test I là năm 2019 (114.369/125.912); II đổi cả năm lẫn nguồn.
+06 · Chạy baseline trên mẫu V2
+metrics/all_models.csv: B0, B1, B2, LR, RF 200 cây trên I và II. Tôi tái sinh độc lập B0 và B2: 12/12 tổ hợp, sai lệch 0 giây [KT].
+B0, B1, B2 trên I/II (chỉ phụ thuộc giới × nhóm tuổi, không phụ thuộc địa điểm).
+Thiếu: bảng và dự báo từng lượt trên D1/D2. LR/RF không có file model, nên dự báo hiện có không tái sinh độc lập được. Địa điểm trong LR/RF cũ là chuỗi thô (xem T3).
+07 · Đo giá trị riêng của bơi và đạp
+Dự báo C0/C1/C2 cùng ID trong predictions.parquet. ΔMAE thăm dò của tôi (bootstrap 2.000 lần, chưa thành bảng chính thức): RF I: C1−C0 −8,40, C2−C1 −13,47; RF II: −8,42 và −17,83.
+Dự báo hiện có làm bản tham chiếu.
+Thiếu: bảng chính thức có CI 10.000 lần, phần Development, so B2 cùng mốc. Cần chạy lại sau khi khóa để áp dụng cấu hình và seed V2 (xem V25).
+08 · So bốn phương pháp
+LR, RF (cấu hình kế thừa), CatBoost_ref (120 vòng, depth 6, cấu hình cố định chọn trước khi chấm; README ghi chưa chạy lưới tuning) trên I/II, một seed.
+Làm bản tham chiếu chưa khóa.
+Thiếu: hồi quy phân cấp, CatBoost Quantile (q50), RF và CatBoost tinh chỉnh, bảng D1/D2, số vòng, thời gian chạy, seed 2026 và 31415.
+09 · Học phần thời gian còn lại (nhánh bổ sung)
+Chưa thấy đầu ra. Dữ liệu có Y và các split.
+—
+Cần chạy thực nghiệm mới. Nhãn R_t phụ thuộc kết quả 03 (T1/T2).
+10 · Đo giá trị của eventlocation
+Chưa chấm F3–F2. Gói cũ dùng eventlocation. V14 có raw_tier cho I với 77.565 / 27.828 / 20.519 lượt (đã gặp khi fit / chỉ gặp khi calibration / chưa gặp trong cả hai). Evaluation II chỉ có nhóm tên chưa gặp (329.366 lượt, 258 giải). Báo F3–F2 cho nhóm này. Chỉ so giữa các nhóm thực sự có mặt trong cùng kỳ.
+Số tầng trên chỉ để hiểu vấn đề, chưa dùng làm kết quả.
+Thiếu: F0, F1, F2; cặp CatBoost F3 − F2 ở ba mốc; hồi quy phân cấp; LR có biến giả địa điểm; OLS bỏ địa điểm. Dùng eventlocation và raw_tier của V14.
+11 · Chuẩn bị ba cách tạo khoảng
+Chưa thấy đầu ra. README ghi chưa làm khoảng.
+—
+Thiếu mô hình phân vị (5 phân vị, gồm q50), công thức hiệu chỉnh, quy tắc cận giao nhau.
+12 · Khóa thiết kế trước đánh giá
+config/run.json, config/input_sha256.json, manifest, README (cấu hình cố định, QC 113 lượt thêm sau lần chạy đầu, có before_consistency_check.csv) [tài liệu].
+Hồ sơ cũ làm nguồn tham chiếu.
+Thiếu hồ sơ khóa chính thức. Lần chạy cũ đã bị xem kết quả test nên chỉ là tham chiếu chưa khóa trước.
+13 · Huấn luyện lại, hiệu chỉnh và sinh dự báo
+32 tổ hợp điểm (I và II) trong predictions.parquet. Bạn báo đã nạp lại 6 .cbm, tái tạo dự báo CatBoost toàn test và đối chiếu 32/32 [báo].
+Dự báo CatBoost làm tham chiếu đã tái sinh.
+Thiếu: F2, phân cấp, q50, RF tinh chỉnh, dự báo calibration, khoảng, seed 2026/31415. Chỉ có seed 42.
+14 · Chấm điểm và lượng hóa độ bất định
+all_models.csv: MAE, RMSE, bias, P90 theo phút. Tôi tính lại 32/32 tổ hợp, sai lệch lớn nhất 7×10⁻¹⁵ [KT]. Actual khớp finishtime ở mọi resultid [KT].
+Cả bảng này, làm kiểm tra chéo.
+Thiếu: MAE trung bình đều theo giải, CI bootstrap 10.000 lần, dao động theo seed, bảng theo raw_tier, độ phủ khoảng.
+15 · Kiểm tra độ vững
+Chưa thấy đầu ra.
+—
+Cần chạy mới (random split 70/15/15 × 5 seed; nhóm tên eventlocation giữ ngoài). Phụ thuộc bước 12 và eventlocation.
+16 · Dự báo riêng RunTime sau đạp (nhánh bổ sung)
+Chưa thấy đầu ra. runtime > 0 ở mọi dòng trong mẫu chính [KT].
+—
+Cần chạy mới. Chất lượng nhãn phụ thuộc kết quả 03.
+17 · Tổng hợp báo cáo và bàn giao
+README chỉ là ghi chú bàn giao.
+—
+Chưa có báo cáo. Điều kiện cho câu "V2 vượt V1": xem T4.
+
+2. Phép thử nào trả lời câu hỏi nào
+Câu hỏi
+Phép thử (bước)
+Bằng chứng hiện có
+Còn thiếu
+Kết luận được phép hiện nay
+T1. Chạy lại đúng bốn kết quả V1 được không?
+Chạy nguyên notebook V1 với ironman_cleaned_final.csv (01; V08, V09)
+Số lượt từng bước khớp [KT]
+File gốc, bảng châu lục, lần chạy
+"Dữ liệu thô tái dựng đúng số lượt V1." Chưa được nói bốn MAE tái lập được.
+T2. Biết thêm kết quả bơi, rồi đạp, giúp bao nhiêu phút khi giữ nguyên thuật toán? (RQ1a)
+Giữ RF 200 cây, depth 12, leaf 50, seed 42; cùng mẫu, cùng biến nền F3; ΔMAE C1−C0, C2−C1; so B2 cùng mốc (07; V16–V17, V29a–b)
+Dự báo cũ trên I/II; số thăm dò RF: I −8,40 và −13,47; II −8,42 và −17,83
+Development, CI 10.000 lần, MAE đều theo giải, theo năm, chạy lại sau khi khóa
+Chỉ nêu là "số thăm dò, chưa khóa". Chưa viết thành kết luận chính thức.
+T3. Phương pháp mới có hơn phương pháp cũ trên cùng mẫu V2 không? (RQ1b)
+Bộ T (LR, RF, CatBoost điểm, CatBoost q50) và bộ P (LR, RF, CatBoost điểm, phân cấp). Hai cặp trọng tâm của bộ P: CatBoost − RF tinh chỉnh; phân cấp − LR; báo thêm CatBoost − LR và phân cấp − RF ở cả ba mốc (08; V29c–d)
+LR, RF, CatBoost_ref cố định. CatBoost_ref − RF (thăm dò): I −0,69 / −0,23 / −0,40; II −0,34 / −0,19 / −0,03 phút
+q50, phân cấp; RF và CatBoost tinh chỉnh; D1/D2; seed
+"Hai cấu hình cố định chênh dưới 0,7 phút." Chưa được nói CatBoost hơn RF tinh chỉnh, hay nhận định gì về q50 và phân cấp.
+T4. Toàn bộ V2 có tốt hơn V1 không?
+Hai quy trình trên cùng lượt, cùng thời điểm thông tin, cùng điều kiện huấn luyện (17; V37)
+Mẫu hai bên khác nhau: V1 test 323.967 lượt (có PRO, cắt P1/P99, fit 2004–2020), V2 II test 329.366 (không cắt, fit 2004–2018)
+Chạy so cùng ID
+Không được tuyên bố hơn V1. Hai mức giảm 25,50 (V1) và 26,25 (V2 II, RF) đều đúng nhưng trên mẫu riêng.
+T5. Việc bổ sung eventlocation làm thay đổi MAE dự báo FinishTime bao nhiêu phút? Mức thay đổi ra sao với các tên đã xuất hiện khi huấn luyện, chỉ xuất hiện khi hiệu chỉnh và chưa xuất hiện trong cả hai tập? (RQ2)
+CatBoost F3 − F2 ở ba mốc, cùng lượt, cấu hình, seed, theo raw_tier; phân cấp theo eventlocation so LR biến giả theo cùng tên và OLS bỏ biến tên (10; V30)
+Chưa có kết quả. Chuỗi thô cho thấy toàn bộ test II là "mới"
+eventlocation, raw_tier V14, F2, phân cấp, các đối chứng
+Chưa kết luận về mức đổi MAE khi thêm eventlocation. Các kết luận RQ2 áp dụng ở cấp tên trong dataset.
+T6. Khoảng dự báo đạt độ phủ và độ rộng nào? (RQ3)
+Residual, Quantile, CQR ở 80%/90%, ba mốc, hai kỳ (11, 13, 14; V31)
+Chưa có
+Dự báo calibration, mô hình phân vị, chấm
+Chưa kết luận.
+T7. Học phần còn lại có tốt hơn học tổng không?
+Nhãn R_t so với nhãn Y (09; V35)
+Chưa có
+Quy ước 03, chạy
+Chưa kết luận.
+
+3. Checklist duy nhất (thứ tự thực hiện)
+Quy tắc dùng lại và chạy lại
+Dùng tiếp, không chạy lại: manifest và vai trò fit/test I/II; B0/B1/B2 trên I/II (kiểm lại ở V25a); bảng 32/32 MAE; dự báo CatBoost tái tạo từ .cbm; chuỗi số lượt V1.
+Chạy lại, vì: mô hình cũ có một seed, chưa chọn cấu hình trên D1/D2. Kết quả cũ chỉ là tham chiếu chưa khóa. Khi có kết quả khóa, so lại trên cùng ID để giải thích chênh lệch (V33).
+Nền: dữ liệu, mẫu, địa điểm, cách chia tập (V01–V15)
+Số
+Mã bước
+Việc tôi cần làm
+Dùng lại file nào
+Cần xong trước
+Đầu ra
+Kiểm tra thế nào để biết đã xong
+Check
+V01
+01, 12
+Tạo thư mục làm việc và bản sao hai gói; cài đúng requirements.txt. Không chạy scripts/run.py hay export.py trên bản gốc, vì chúng ghi đè predictions/, metrics/, config/input_sha256.json, predictions.parquet
+requirements.txt, config/*.json
+—
+work_v2/, run_log.md (đề xuất): phiên bản, hash, ngày
+Đọc được predictions.parquet (7.284.448 dòng) và cohort_manifest.parquet (1.152.658 dòng)
+Đang
+V02
+02
+Tải ba CSV của nhóm theo config/sources.json; đối chiếu từng cột với file gói Đào
+config/sources.json, config/input_sha256.json; results.csv, athletes_rows.csv, races_rows.csv
+V01
+source_equivalence.csv (đề xuất)
+0 khác biệt ở gender, agegroup, ageband, athletetype, countryiso (giữ NA), eventyear, eventlocation (sau strip), swimtime, biketime, finishtime. Không tải được: ghi "chưa đối chiếu" vào hồ sơ khóa
+Đang
+V03
+02
+Xác nhận nghĩa athleteid từ schema/ETL
+athletes_rows.csv; schema SQL
+—
+athleteid_note.md (đề xuất)
+Ghi rõ có hay không khóa cá nhân. Nếu không: cấm diễn giải theo cá nhân, đơn vị lấy mẫu lại là giải
+Đang
+V04
+03, 04
+Bảng loại và audit theo nguồn × năm × giải; đối soát 9.724 / 9.609 / 9.603
+results.csv, athletes_rows.csv, races_rows.csv, dao_exclusion_summary_rows.csv, dao_snapshot_by_year_rows.csv
+V01
+audit_time_by_race.csv, sample_waterfall.csv (đề xuất)
+Tổng 1.186.229 dòng. Endurance: 346.171 → 342.716 → 339.356 → 339.082 → 329.479 → 329.366; Kaggle: 840.058 → 823.179. 9.724 − 115 (Relay/PRO) = 9.609 (= c0 − c1c2); 9.609 − 6 (nhóm 75+) = 9.603 (= 339.082 − 329.479). Liệt kê 6 giải toàn swim = 0
+Đang
+V05
+03
+Xác minh T1/T2 và RunTime ở Endurance trên trang nguồn, ưu tiên các giải chênh lệch lớn (ví dụ raceid 780, 800, 825, 827, 934)
+audit_time_by_race.csv; trang endurance-data.com
+V04
+transition_convention.md (đề xuất)
+Kết luận: RunTime Endurance dùng được không; FinishTime − Swim − Bike gồm gì ở mỗi nguồn; cách xử lý nhãn cho V35 và V36
+Đang
+V06
+03, 04
+Lập danh sách ID cho 113 lượt đã loại và 144 lượt nghi bất nhất; thêm cờ bike > 12 giờ, swim < 10 phút
+cohort_manifest.parquet (split_II), results.csv
+V04
+flagged_ids.csv (đề xuất)
+113 + 144 = 257, hai nhóm không giao nhau, 144 đều thuộc test II; xem vài giải để biết lỗi dữ liệu hay trường hợp thật
+Đang
+V07
+03, 04, 12
+Chấm độ nhạy bằng dự báo cũ: giữ / bỏ 144 lượt (tùy chọn bỏ cả cờ cực trị). Lưu riêng khỏi mẫu chính
+predictions.parquet, flagged_ids.csv, before_consistency_check.csv
+V06
+qc_sensitivity_legacy.csv (đề xuất)
+MAE, ΔMAE, thứ tự mô hình ở từng mẫu. Dự báo của 113 lượt đã loại không nằm trong Parquet; chỉ dùng số tổng hợp trong before_consistency_check.csv. Quy tắc quyết định ghi ở V24 và V32
+
+
+V08
+01
+Lưu bảng số lượt V1
+Ba file gói Đào; cell 4 và 8 của notebook V1
+V01
+v1_count_reproduction.csv (đề xuất)
+Khớp 1.182.774 / 1.173.112 / 1.149.658 / 1.138.682; train 814.715; test 323.967 (92.233 / 119.016 / 112.718)
+
+
+V09
+01
+[điều kiện, chạy khi máy rảnh] Tái lập bốn MAE V1
+v1/ML_model.ipynb; ironman_cleaned_final.csv; bảng châu lục
+V08; có file gốc
+Bảng số cũ / số chạy lại / chênh lệch (đề xuất)
+Lệch < 0,01 phút, hoặc chỉ ra bước đầu tiên khác. Không có file: ghi "mục 01 còn thiếu phần tái lập MAE: thiếu ironman_cleaned_final.csv" và đóng việc ở đây
+
+
+V10
+04
+Chốt mẫu V2: bảng mẫu chính, cờ 113/144, cờ hợp lệ riêng C0/C1/C2, danh sách biến cho phép; F0 = giới + tuổi + năm; F1 = F0 + châu lục; F2 = F0 + quốc gia; F3 = F2 + eventlocation. Châu lục F1 và quốc gia F2 là thông tin VĐV. Giữ tên eventlocation như trong dataset.
+cohort_manifest.parquet, ba file gói Đào, config/run.json, flagged_ids.csv
+V04, V06, V07
+sample_master.csv, sample_by_checkpoint.csv (đề xuất)
+Một dòng mỗi resultid; 1.152.658 ID khớp manifest; C1 chỉ thêm swim vào C0, C2 chỉ thêm bike vào C1 với cùng record_id; không có biến dẫn xuất từ FinishTime hay RunTime
+
+
+V11
+04, 10
+Dựng bảng châu lục từ countries_rows.csv (248 quốc gia)
+countries_rows.csv
+V10
+country_continent.csv (đề xuất)
+Mọi countryiso trong mẫu có châu lục; NA = Namibia (Africa); __MISSING__ có nhãn riêng
+
+
+V12
+05
+Gán vai trò D1 (fit 2004–2012 / val 2013–2014), D2 (2004–2014 / 2015–2016), I (2004–2016 / cal 2017–2018 / test 2019–2020), II (2004–2018 / cal 2019–2020 / test 2021–2023)
+sample_master.csv
+V10
+split_roles.csv (đề xuất)
+Mỗi giải thuộc đúng một vai trò trong mỗi lần đánh giá; fit/test khớp 495.489 / 125.912 / 697.267 / 329.366; có số lượt và số giải từng khối
+
+
+V13
+02
+Đã xác minh một phần, dừng tra cứu thêm. Lưu bản đồ location_id của 1.028 kỳ giải với 20 kỳ Augusta/Oceanside đã xác minh.
+races_rows.csv; trang nguồn
+V10
+location_map.csv, web_sources.md và hash bản đồ (hồ sơ đã thực hiện)
+Giữ nguyên tên gốc, căn cứ, trạng thái và kết quả phân tầng cũ. Phân tích chính dùng eventlocation và raw_tier V14.
+
+
+V14
+05, 10
+Dùng cột raw_tier có sẵn cho phân tích chính. Trong từng kỳ, đối chiếu nguyên văn eventlocation, phân biệt hoa thường, giữ nguyên khoảng trắng, không gộp alias. Gán seen_fit nếu tên có trong fit, calibration_only nếu chỉ có trong calibration, new nếu vắng ở cả hai. Chuỗi rỗng mang nhãn kỹ thuật unverified, hiện có 0 lượt.
+eventlocation từ races_rows.csv, split_roles.csv
+V12 (V13 là hồ sơ xác minh đã thực hiện)
+location_tiers.csv và location_tier_summary.csv của V14
+Đối chiếu theo kỳ × raceid. I có 77.565 / 27.828 / 20.519 lượt. Evaluation II chỉ có nhóm tên chưa gặp (329.366 lượt, 258 giải). Báo F3–F2 cho nhóm này. Chỉ so giữa các nhóm thực sự có mặt trong cùng kỳ. Giữ trường tier theo bản đồ cũ trong hồ sơ.
+
+
+V15
+12
+Ghi sổ mọi kết quả test đã xem (all_models.csv, ΔMAE thăm dò, độ nhạy V07) và gắn nhãn "tham chiếu chưa khóa"
+all_models.csv, qc_sensitivity_legacy.csv
+V07
+test_seen_log.md (đề xuất)
+Liệt kê đủ; từ đây mọi lần chạy mới theo hồ sơ khóa
+
+
+
+Development: chạy, chọn cấu hình (V16–V23)
+Từ V16 đến V22, mỗi dòng lưu dự báo từng lượt trên D1/D2 của cấu hình được chọn (không cần cho cả lưới) và kiểm MAE tính lại từ file từng lượt khớp bảng.
+Số
+Mã bước
+Việc tôi cần làm
+Dùng lại file nào
+Cần xong trước
+Đầu ra
+Kiểm tra thế nào để biết đã xong
+V16
+06
+Development: B0, B1, B2 trên D1, D2 (quy tắc, không cần địa điểm); lưu dự báo từng lượt
+split_roles.csv, models/*_baseline.csv (mốc đối chiếu cách tính)
+V12
+dev_baselines_rules.csv, dev_pred_rules.parquet (đề xuất; cột gợi ý resultid, raceid, eventyear, fold, checkpoint, model, pred_finish_seconds, actual_finish_seconds)
+MAE tính lại từ file từng lượt khớp bảng; ID bằng đúng ID validation D1/D2; B2: nhóm dưới 30 lượt lùi về giới rồi toàn fit; mọi trung vị học trong fit của fold
+V17
+06
+Development: LR và RF 200 cây / depth 12 / leaf 50 / seed 42 trên F3 (dùng eventlocation), ba mốc, D1/D2; mã hóa học trong fit; lưu dự báo từng lượt
+split_roles.csv, sample_master.csv (eventlocation), scripts/run.py (mẫu)
+V10, V16
+dev_lr_rf_fixed.csv, dev_pred_lr_rf.parquet (đề xuất)
+Như V16; nhãn V2; số dự báo ghép được. Lý do chạy lại: áp dụng mẫu, thiết kế Development và cấu hình V2
+V18
+08
+Tinh chỉnh RF: 12 trong 24 tổ hợp (depth 8/12/20/không giới hạn × leaf 20/50/100 × max_features 0,7/1,0), 300 cây, seed 42, ba mốc, D1/D2
+split_roles.csv, sample_master.csv (eventlocation)
+V17
+tuning_rf.csv, dev_pred_rf_tuned.parquet (đề xuất)
+Chọn theo MAE trung bình hai fold; chênh dưới 0,1 phút chọn cấu hình đơn giản hơn; ghi thời gian chạy. Yếu tố thời gian: 12 cấu hình × 3 mốc × 2 fold, số lõi
+V19
+08, 10
+Tinh chỉnh CatBoost điểm trên F3: 12 tổ hợp (depth 4/6/8 × lr 0,03/0,08 × L2 3/10), tối đa 2.000 vòng, dừng sớm 100, ba mốc, D1/D2
+như V18
+V17
+tuning_catboost.csv, dev_pred_catboost.parquet (đề xuất)
+Chốt cấu hình và số vòng refit (trung vị số vòng tốt nhất, làm tròn) từng mốc. Cấu hình này dùng chung cho F2 và F3 ở V26
+V20
+08
+Development: hồi quy phân cấp theo eventlocation (chặn ngẫu nhiên theo tên, REML), ba mốc, D1/D2; lưu phương sai và trạng thái hội tụ
+split_roles.csv, sample_master.csv (eventlocation)
+V10
+dev_hierarchical.csv, dev_pred_hier.parquet (đề xuất)
+Mọi fold có trạng thái hội tụ. Không hội tụ: kiểm tra thiết kế suy biến và chuẩn hóa, thử bộ tối ưu khác, ghi số lượt ảnh hưởng. Phương sai ≈ 0: phần cố định khớp OLS
+V21
+10
+Development cho RQ2: CatBoost (cấu hình V19) trên F0, F1, F2, F3; LR có biến giả theo cùng eventlocation; OLS cùng biến nền bỏ biến tên
+country_continent.csv, sample_master.csv (eventlocation), cấu hình V19
+V11, V19, V20
+dev_geo_ladder.csv, dev_pred_geo.parquet (đề xuất)
+ΔMAE từng bậc F0 → F1 → F2 → F3 trên D1/D2; hai phiên bản dùng cùng ID. Đây là Development, không phải kết quả chính
+V22
+11
+Chọn cấu hình CatBoost Quantile cho 5 phân vị: 0,05; 0,10; 0,50; 0,90; 0,95: 12 tổ hợp (depth 4/6/8 × lr 0,03/0,08 × L2 3/10), tối đa 2.000 vòng, dừng sớm 100, ba mốc, D1/D2, seed 42. Chọn theo pinball loss trung bình năm phân vị × hai fold. Lưu dự báo từng lượt của q50 gốc và báo MAE q50 để xếp cạnh CatBoost điểm. Chỉ chọn cấu hình, chưa fit trên Evaluation
+split_roles.csv, sample_master.csv (eventlocation), cấu hình V19
+V19
+dev_quantile.csv, dev_pred_quantile.parquet (đề xuất)
+Mỗi (mốc × fold) có pinball loss từng phân vị; MAE q50 từ file từng lượt khớp bảng; tỷ lệ cận giao nhau của bốn phân vị báo riêng. Yếu tố thời gian: 12 cấu hình × 5 phân vị × 3 mốc × 2 fold
+Lưu dự báo từng lượt của cả năm phân vị cho cấu hình được chọn trên D1/D2 
+
+
+V23
+11
+Kiểm thử mã khoảng, không dùng để chọn gì. Residual: dùng dự báo calibration của các .cbm cũ (I_: fit 2004–2016, dự báo 2017–2018; II_: fit 2004–2018, dự báo 2019–2020). Quantile và CQR: .cbm cũ chỉ là mô hình điểm nên thử bằng ví dụ tay và bằng dev_pred_quantile.parquet (chia validation D2 làm calibration giả lập)
+models/*.cbm, sample_master.csv, dev_pred_quantile.parquet
+V10, V22
+interval_code_test.csv (đề xuất)
+Công thức CQR c = max(0, điểm hạng ⌈(n+1)(1−α)⌉) đúng trên ví dụ tay; cận giao nhau được sắp lại trong cùng seed; nhãn rõ "kiểm thử mã, không phải kết quả"
+
+Khóa và sinh dự báo (V24–V28)
+Số
+Mã bước
+Việc tôi cần làm
+Dùng lại file nào
+Cần xong trước
+Đầu ra
+Kiểm tra thế nào để biết đã xong
+V24
+12
+Khóa thiết kế: hash sample_master, split_roles và bảng raw_tier V14 theo kỳ × raceid; F3 dùng eventlocation nguyên văn; khóa quy tắc raw_tier và đối chiếu đầu vào; cấu hình RF/CatBoost/Quantile; số vòng; seed 42/2026/31415; cặp so và chiều ΔMAE; hai bộ so T và P; Quantile: 5 phân vị, MAE = q50 gốc ba seed ở Evaluation, bốn phân vị còn lại seed 42 cho bảng chính, giao nhau xử lý trong cùng seed trước CQR; quy tắc kiểm B2 (V25a); quy tắc độ nhạy 144 lượt (V32); xử lý tên vắng trong fit (u = 0 cho phân cấp), lần fit thất bại; trạng thái đối chiếu V02; kết quả test đã xem (V15)
+V02, V07, V10–V22
+V02, V07, V12, V14, V15, V16–V22
+design_lock_v2.md, .json (đề xuất)
+Mọi quyết định truy được về kết quả Development hoặc đề cương; quy tắc q50 và sắp lại cận nhất quán với V27, V29, V31. Kiểm cùng cách định nghĩa tên cho F3, phân cấp và LR đối chứng. Từ đây không đổi cấu hình theo kết quả test
+V25
+13
+V25a, kiểm B2 trước: với mỗi kỳ (I, II) × mốc (C0, C1, C2) kiểm (1) tập fit tính trung vị trùng ID tập fit đã khóa (I: 2004–2016, II: 2004–2018); (2) quy tắc baseline trùng (trung vị của Y − S_t theo giới × tuổi; nhóm dưới 30 lượt lùi về giới nếu đủ 30 rồi toàn fit; B1 chỉ ở C0); (3) ID test trong predictions.parquet trùng ID test đã khóa. Khớp cả ba và sai lệch 0 giây: dùng lại, gắn reused_v1pkg. Lệch: tính lại, lưu dự báo, gắn recomputed_v2. V25b, Evaluation I và II: LR, LR biến giả eventlocation, OLS bỏ eventlocation, phân cấp theo cùng tên, RF 200 cây (cố định, cho RQ1a), RF tinh chỉnh; ba mốc; lưu dự báo calibration và test; RF ba seed
+design_lock_v2, split_roles.csv, predictions.parquet
+V24
+b2_check.csv (6 dòng) và pred_locked_a.parquet (đề xuất, gồm cả dòng B)
+Mỗi (kỳ, mốc) có B2 cho mọi ID test và ghi quyết định dùng lại hay tính lại theo kết quả kiểm. Tôi đã thấy B0/B2 khớp 12/12 trên mẫu hiện tại [KT], nên khả năng cao dùng lại được nếu V24 không đổi mẫu hay quy tắc 144 lượt
+V26
+13
+CatBoost điểm tinh chỉnh ở F3 và F2, cùng ID, cấu hình, số vòng, seed (ba seed), ba mốc; lưu calibration và test
+như V25
+V24, V25a
+pred_locked_catboost.parquet (đề xuất)
+Hash danh sách ID và ma trận X của F2/F3 trùng nhau trừ cột eventlocation. Chỉ dùng lại dự báo F3 từ chính file này
+V27
+13, 11
+Evaluation I và II: fit CatBoost Quantile với cấu hình V22, năm phân vị × ba mốc. q50 chạy ba seed (dùng cho MAE). Bốn phân vị còn lại seed 42 cho bảng chính; hai seed còn lại chạy ở độ nhạy của V31. Lưu calibration và test. Lưu cận chưa sắp lại, kèm cột đánh dấu giao nhau
+design_lock_v2, split_roles.csv
+V24, V22
+pred_locked_quantile.parquet (đề xuất): khóa lượt × kỳ × mốc × phân vị × seed × split
+q50 đủ 3 seed × 3 mốc × 2 kỳ × (calibration, test); bốn phân vị đủ seed 42; ID khớp split_roles; tỷ lệ cận giao nhau báo theo seed
+V28
+13
+Kiểm tính đủ của dự báo điểm, các phân vị và ID trên calibration và test. Đối chiếu eventlocation của F3 và raw_tier của test với V10/V14 theo kỳ và raceid. Không kiểm 18 tổ hợp khoảng ở đây
+pred_locked_a.parquet, pred_locked_catboost.parquet, pred_locked_quantile.parquet, split_roles.csv, sample_master.csv và location_tiers.csv (raw_tier)
+V25–V27
+check_completeness.txt (đề xuất)
+(a) mỗi (kỳ, mốc, mô hình, seed) có đúng tập ID calibration và test, không thiếu, thừa, trùng; (b) 12 tổ hợp điểm F3 của bản 17 bước (4 phương pháp × 3 mốc) + 3 tổ hợp q50 = 15 mỗi kỳ, cộng B0/B1/B2 và cặp CatBoost F3/F2; (c) q50 đủ 3 seed, bốn phân vị còn lại đủ seed 42 (và hai seed nếu đã chạy độ nhạy), × 3 mốc × 2 kỳ × (calibration, test); (d) actual ghép sau khi đã lưu dự báo, khớp finishtime sai lệch 0; (e) đơn vị phút; lần fit thất bại và lượt thiếu được ghi rõ
+
+Chấm điểm, độ bất định, độ vững (V29–V34)
+Số
+Mã bước
+Việc tôi cần làm
+Dùng lại file nào
+Cần xong trước
+Đầu ra
+Kiểm tra thế nào để biết đã xong
+V29
+14
+Chấm RQ1 trên cả hai bộ so: MAE, RMSE, bias, P90, MAE trung bình đều theo giải, MAE theo năm; ΔMAE ghép theo resultid cho (a) mốc (C1−C0, C2−C1, C2−C0) với từng thuật toán, RQ1a giữ RF cố định; (b) mô hình − B2 cùng mốc; (c) bộ T, CatBoost Quantile = q50 gốc: CB q50 − CB điểm, CB q50 − RF, CB q50 − LR, CB điểm − RF, CB điểm − LR, RF − LR; (d) bộ P: CatBoost − RF và phân cấp − LR (hai cặp trọng tâm), thêm CatBoost − LR và phân cấp − RF; (e) MAE trung bình ± độ lệch chuẩn qua seed; (f) bootstrap nguyên giải trong từng năm 10.000 lần. I và II báo riêng
+V25–V28, b2_check.csv
+V28
+tables_rq1_final.csv, ci_dmae_final.csv (đề xuất)
+Mọi cặp cùng danh sách ID (kiểm hash); mỗi dòng có số lượt và số giải; ghi CI chứa hay không chứa 0; nhãn bảng ghi "q50 gốc, ba seed"; số trên I/II đối chiếu với số thăm dò để giải thích chênh lệch
+V30
+14, 10
+Chấm RQ2 trên cùng lượt, checkpoint và kỳ. Báo ΔMAE = MAE(F3) − MAE(F2) theo phút và raw_tier. Phân cấp theo eventlocation so LR biến giả cùng tên và OLS bỏ biến tên. Tên vắng trong fit dùng u = 0.
+V26, V25, location_tiers.csv
+V28, V14
+rq2_final.csv (đề xuất)
+Mỗi tầng có số lượt và số giải. Tầng dưới 20 giải hoặc dưới 200 lượt chỉ báo số lượng. Evaluation II chỉ có nhóm tên chưa gặp (329.366 lượt, 258 giải). Báo F3–F2 cho nhóm này. Chỉ so giữa các nhóm thực sự có mặt trong cùng kỳ.
+V31
+14, 11
+Chấm RQ3: (1) khoảng residual từ dự báo calibration của CatBoost điểm; (2) khoảng Quantile từ bốn cận, sắp lại trong cùng seed; (3) CQR trên cận đã sắp lại của cùng seed (c = max(0, điểm hạng ⌈(n+1)(1−α)⌉) trên calibration); (4) độ phủ thực tế, trung vị độ rộng, interval score ở 80%/90%, I và II riêng; Quantile − residual và CQR − Quantile; độ nhạy ở hai seed còn lại; (5) kiểm đủ 18 tổ hợp khoảng ở cuối
+pred_locked_*.parquet
+V28
+rq3_final.csv (đề xuất)
+Tiêu chí cuối: đủ 18 tổ hợp mỗi kỳ (3 cách × 3 mốc × 2 mức), kiểm sau khi đã tạo cả ba cách; ghi seed bảng chính (42) và kết quả độ nhạy; calibration và test khác nguồn ở II được ghi rõ; CI của ΔMAE tách khỏi khoảng dự báo từng lượt
+V32
+14, 03
+Lặp độ nhạy 144 lượt trên dự báo khóa: mẫu chính so với bỏ 144 lượt (tùy chọn bỏ thêm cờ cực trị); giải thích nguyên nhân chênh lệch (lượt nào, giải nào kéo RMSE hoặc ΔMAE). Quy tắc khóa ở V24: mọi MAE đổi dưới 0,1 phút và dấu, thứ tự ΔMAE không đổi → giữ mẫu chính, báo độ nhạy; ngược lại báo cả hai kết quả và chỉnh câu kết luận có điều kiện
+flagged_ids.csv, V25–V27, V29–V31
+V28, V29–V31
+qc_sensitivity_final.csv (đề xuất)
+Có bảng hai mẫu; ghi kết luận nào đổi, nào không; danh sách ID đối chiếu flagged_ids.csv. Được chốt kết quả khi đã kiểm tra và giải thích xong
+V33
+14
+So dự báo cũ và dự báo khóa trên cùng ID (RF 200 cây, LR, CatBoost)
+predictions.parquet, V25, V26
+V29
+legacy_vs_locked.csv (đề xuất)
+Chênh lệch MAE và ΔMAE mốc được giải thích bằng các thay đổi thực tế về seed, cấu hình và cách mã hóa eventlocation nếu có
+V34
+15
+Kiểm tra độ vững: random split theo giải 70/15/15 × 5 seed trên Kaggle 2004–2020 (chọn cấu hình bằng hai fold trong 70% train); so với Evaluation I ở seed huấn luyện 42; giữ lần lượt năm nhóm tên eventlocation ngoài cả fit và calibration theo nguyên tắc giữ trọn các kỳ giải mang cùng tên, khóa hyperparameter trước năm lần chấm; kiểm tra theo mẫu khả dụng từng mốc và theo năm/nguồn
+V24, sample_master.csv (eventlocation), sample_by_checkpoint.csv
+V24 (chạy nền khi V29–V32 đang chấm)
+robustness.csv (đề xuất)
+Bảng từng lần và trung bình ± độ lệch chuẩn; phân bố năm, số giải, cỡ fit/test; ghi lần nào chỉ cần chấm lại, lần nào phải fit mới. Yếu tố thời gian: 5 seed × tuning bên trong × nhóm tên eventlocation
+
+Nhánh bổ sung theo đề cương (V35–V37), trước khi chốt
+Số
+Mã bước
+Việc tôi cần làm
+Dùng lại file nào
+Cần xong trước
+Đầu ra
+Kiểm tra thế nào để biết đã xong
+V35
+09
+[nhánh bổ sung, bạn chọn làm] Chạy mô hình: học R_t = FinishTime − S_t ở C1, C2 với cấu hình đã khóa; lưu R_t dự báo và dự báo FinishTime sau khi cộng lại S_t. Chấm so sánh: so hai cách đặt nhãn trên FinishTime; mô hình đối chứng học trực tiếp FinishTime lấy từ V25 hoặc V26 (tùy mô hình đã chọn), cùng ID. Báo thêm MAE khi bỏ 144 lượt
+design_lock_v2, transition_convention.md, dự báo FinishTime trực tiếp (V25 hoặc V26)
+Chạy: V05, V24. Chấm: V25 hoặc V26
+rq_e3_rt.csv (đề xuất)
+R_t và đối chứng dùng đúng cùng ID và đầu vào; MAE ghép cặp; mô tả phần chuyển tiếp nằm trong R_t theo nguồn; có cột độ nhạy 144 lượt
+V36
+16
+[nhánh bổ sung, bạn chọn làm] Chạy mô hình: học RunTime sau đạp trên lượt có RunTime hợp lệ, chọn mô hình trên Development, khóa. Chấm so sánh: đối chứng = FinishTime dự báo − SwimTime − BikeTime, dùng dự báo FinishTime trực tiếp của V25 hoặc V26, trên đúng các lượt có RunTime hợp lệ. Báo thêm kết quả khi bỏ 144 lượt (nhãn RunTime của các lượt này đáng ngờ)
+transition_convention.md, sample_master.csv, dự báo FinishTime (V25 hoặc V26)
+Chạy: V05, V24. Chấm: V25 hoặc V26
+rq_runtime.csv (đề xuất)
+Cỡ mẫu và độ phủ RunTime hợp lệ; MAE theo phút của hai cách; ghi rõ khác biệt với V35 (phần chuyển tiếp); có cột độ nhạy 144 lượt
+V37
+17
+[có điều kiện, chỉ khi báo cáo kết luận "V2 vượt V1"] Chạy hai quy trình V1 và V2 trên cùng lượt, cùng thời điểm thông tin, cùng điều kiện huấn luyện
+V09 (cần tái lập V1), V25–V26
+V09, V29
+v1_vs_v2_same_ids.csv (đề xuất)
+Cùng danh sách ID kiểm bằng hash. Nếu không làm: bỏ câu "V2 vượt V1", chỉ ghi "kết quả V1 lịch sử"
+
+Chốt số, báo cáo, poster (V38–V40)
+Số
+Mã bước
+Việc tôi cần làm
+Dùng lại file nào
+Cần xong trước
+Đầu ra
+Kiểm tra thế nào để biết đã xong
+V38
+17
+Chốt số, chọn hình chính, viết kết luận từng RQ. Đối chiếu bảng RQ2 với raw_tier V14. Với II báo chênh F3–F2 cho nhóm tên chưa gặp. Nếu V32 cho thấy bỏ 144 lượt đổi kết luận: báo cả hai kết quả, câu kết luận ghi điều kiện
+mọi bảng cuối, qc_sensitivity_final.csv
+V28–V36 (V35–V36 theo đề cương); thêm V37 nếu kết luận dùng câu "V2 vượt V1"
+Danh sách số chốt và câu kết luận từng RQ (đề xuất)
+Mỗi câu truy được về một bảng và một dòng của file dự báo khóa; câu nào phụ thuộc mẫu thì ghi rõ mẫu nào. RQ2 chỉ so giữa các nhóm có mặt trong cùng kỳ
+V39
+17
+Viết báo cáo nghiên cứu theo RQ; gắn mỗi bảng/hình với dữ liệu và cấu hình; nêu cả hai bộ so T và P; nếu V32 báo hai kết quả thì trình bày cả hai
+V38
+V38
+Báo cáo (đề xuất)
+Tách ba nghĩa của "cải tiến" (thêm bơi/đạp; đổi thuật toán cùng mẫu; so V1); nêu giới hạn mẫu người hoàn thành, Evaluation II đổi cả năm lẫn nguồn. Kết luận RQ2 áp dụng ở cấp tên trong dataset, nhận định về thành phố mới cần căn cứ xác minh; V35–V36 ghi trạng thái "nhánh bổ sung theo bản 17 bước, đã làm"
+V40
+17
+Làm poster từ số đã chốt
+V38, V39
+V38 (+ V37 nếu dùng câu "V2 vượt V1")
+Poster và bảng số vẽ hình
+Mọi số trên poster có trong bảng cuối; hình ghi mẫu nào. Hình RQ2 ghi raw_tier, số lượt, số giải và MAE(F3) − MAE(F2) theo phút
+
+Ghi chú về xen kẽ khi máy chạy (chỉ làm khi hai việc độc lập):
+Khi V16 hoặc V18–V22 đang chạy, bạn làm V03 hoặc V05.
+Khi V27 chạy, bạn viết và thử mã chấm V29–V31 trên dự báo cũ.
+V34 chạy nền khi bạn chấm V29–V32.
+Phần chạy mô hình của V35 và V36 chạy được sau V05 và V24, không chạy hai tác vụ nặng cùng lúc. Phần chấm so sánh chờ dự báo FinishTime trực tiếp của V25 hoặc V26.
+V09 chạy lúc máy rảnh nếu có file gốc.
+Về hai mô hình cũ / hai mô hình mới: phía cũ là LR, RF (V25b); phía mới là CatBoost điểm (V26), CatBoost Quantile q50 (V27) và phân cấp (V25b). V29 tính các cặp của bộ T và bộ P ở cả ba mốc.
+Thứ tự tổng thể: V01–V15 → V16–V17 → V18–V21 → V22 → V23 → V24 → V25a, V25b, V26, V27 → V28 → V29, V30, V31 → V32 → V33, V34 → V35, V36 → [V37 nếu cần] → V38 → V39 → V40.
+
+

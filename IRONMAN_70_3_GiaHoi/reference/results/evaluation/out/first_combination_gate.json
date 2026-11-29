@@ -1,0 +1,53 @@
+{
+  "passed": true,
+  "combination": "I/C0/F3/CatBoost point/42",
+  "metadata": {
+    "lock_sha256": "15bb1397c7175ecdde2bdbbdedf95b561d330ca7192127935799fd296c8d9231",
+    "file_sha256": "33b941c51476388ef5cd8618ae006d383657f84cc7efcb252e319d0b80a99c91",
+    "period": "I",
+    "checkpoint": "C0",
+    "model": "CB_point",
+    "family": "F3",
+    "seed": 42,
+    "quantile": "",
+    "parameters": {
+      "params": {
+        "depth": 4,
+        "learning_rate": 0.03,
+        "l2_leaf_reg": 10
+      },
+      "trial": 1,
+      "rounds": 457
+    },
+    "features": [
+      "gender",
+      "ageband",
+      "eventyear",
+      "countryiso",
+      "eventlocation"
+    ],
+    "units": "seconds",
+    "fit_id_sha256": "f11bcdb5e46157e19a96cf131b1bd0c498c786a24eacb2a061c5aad537c88f9a",
+    "seconds": 33.474677499998506,
+    "extra": {
+      "rounds": 457
+    },
+    "scores": {
+      "calibration": {
+        "rows": 201778,
+        "races": 203,
+        "id_sha256": "15a19655bac9511bfdece28ede7aa2b9d45ca727292314329500acba3722a585",
+        "mae_minutes": 35.73319739771796
+      },
+      "test": {
+        "rows": 125912,
+        "races": 127,
+        "id_sha256": "5fa6eecef84a25bcced78e5e99ac528ca45f3b4ea53047b5a28e517a43f8d56b",
+        "mae_minutes": 36.14812668231943
+      }
+    }
+  },
+  "truth_check": "125912 labels exactly match Khuê",
+  "prediction_file": "pipeline/V24_V40/cache/V26/I_C0_CB_point_F3_42.parquet",
+  "lock_sha256": "15bb1397c7175ecdde2bdbbdedf95b561d330ca7192127935799fd296c8d9231"
+}

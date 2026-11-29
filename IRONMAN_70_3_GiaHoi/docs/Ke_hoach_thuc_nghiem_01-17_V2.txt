@@ -1,0 +1,131 @@
+IRONMAN 70.3 | Kế hoạch thực nghiệm 01–17
+Bản sửa sau phản biện · 24/11/2026
+Đơn vị phân tích là một lượt hoàn thành cá nhân. C0 (A) dùng thông tin trước đua, C1 (C) thêm bơi, C2 (B) thêm đạp. Ba mốc cùng dự báo tổng FinishTime. Ghi đơn vị trong dữ liệu và quy đổi sai số sang phút đúng một lần.
+Các câu hỏi và phép so
+RQ1a · Thêm kết quả bơi và đạp giúp giảm bao nhiêu phút sai số trên cùng lượt? Giữ cấu hình RF cố định.
+RQ1b · Đổi thuật toán ở cùng mốc và cùng đầu vào F3 làm thay đổi MAE bao nhiêu?
+RQ2 · Việc bổ sung eventlocation làm thay đổi MAE dự báo FinishTime bao nhiêu phút? Mức thay đổi ra sao với các tên đã xuất hiện khi huấn luyện, chỉ xuất hiện khi hiệu chỉnh và chưa xuất hiện trong cả hai tập?
+RQ3 · Khoảng dự báo cá nhân đạt độ phủ và độ rộng nào tại từng mốc? Đánh giá riêng hai kỳ.
+01 · Tái lập nguyên bản V1
+Câu hỏi · Có chạy lại được đúng bốn kết quả LR/RF cũ không?
+Đầu vào · Notebook V1, ironman_cleaned_final.csv, kết quả lưu sẵn
+Thực hiện · ① Ghi nhận phiên bản dữ liệu, thư viện và cấu hình. ② Chạy đúng thứ tự lọc, mã hóa, chia 2004–2020 / 2021–2023 và huấn luyện A/B như notebook. ③ Đối chiếu số lượt từng bước và MAE trước khi làm tròn.
+Quyết định phương pháp · Lưu phiên bản notebook, dữ liệu và thư viện. Đối chiếu bốn điểm LR/RF trước làm tròn và số lượt sau mỗi bộ lọc. Khi việc tái lập bị chặn, ghi rõ bước và nguyên nhân.
+Đầu ra và tiêu chí đạt · Bảng số cũ / số chạy lại / chênh lệch cho cả bốn trường hợp. Nếu lệch, chỉ rõ bước đầu tiên phát sinh khác biệt hoặc nguyên nhân còn mở.
+Phụ thuộc · Bắt đầu ngay, độc lập với 02–03. Dùng khi viết phần kế thừa V1.
+02 · Kiểm tra khóa lượt thi, giải và địa điểm
+Câu hỏi · Làm sao ghép đúng dự báo của cùng một lượt, giữ nguyên một lần tổ chức giải khi chia tập và nhận ra tên đã xuất hiện trong fit hoặc calibration?
+Đầu vào · Results.csv có ResultID, RaceID, AthleteID. Races.csv có RaceID, năm và địa điểm. CSV modeling có năm và địa điểm nhưng thiếu ID.
+Thực hiện · ① Kiểm tra tính duy nhất của ResultID và quan hệ nhiều lượt → một RaceID. ② Đối chiếu Results với Races, kiểm tra đường nối sang bảng modeling hoặc dựng lại bảng modeling từ các bảng có khóa. ③ Giữ nguyên eventlocation khi nối theo RaceID.
+Quyết định phương pháp · raceid định danh lần tổ chức giải. eventlocation là tên gốc trong dataset. V13 đã xác minh một phần, dừng tra cứu thêm. Giữ bản đồ location_id và nguồn web trong hồ sơ.
+Đầu ra và tiêu chí đạt · Bảng nối record_id → event_id → eventlocation, kèm số dòng nối được, không nối được và nối nhiều đáp án. Mỗi lượt trong phép so chính có khóa lượt và khóa giải xác định.
+Phụ thuộc · Bắt đầu ngay. Cấp khóa cho 04–05, RQ2 và bootstrap theo giải.
+03 · Audit biến thời gian và hai nguồn
+Câu hỏi · Những số 0, giá trị thiếu và sai lệch tổng thời gian ảnh hưởng đến mốc nào?
+Đầu vào · Hai CSV tổng hợp, Results.csv, các cột bơi, đạp, chạy, T1, T2 và về đích
+Thực hiện · ① Kiểm tra đơn vị và cách đổi sang phút theo nguồn. ② Đếm giá trị thiếu, 0, âm và bất thường theo năm, giải, chặng. ③ Đối chiếu FinishTime với tổng bơi + T1 + đạp + T2 + chạy ở các dòng đủ dữ liệu. ④ Ghi quy tắc giữ, loại hoặc gắn cờ, kèm số lượt chịu ảnh hưởng.
+Quyết định phương pháp · Lập bảng theo nguồn × năm × giải cho từng cột thời gian. Xác minh ý nghĩa số 0 và quy ước nguồn trước khi đối chiếu tổng năm thành phần. Ghi cả điều kiện FinishTime > SwimTime + BikeTime và số lượt ảnh hưởng. Lưu phiên bản quy tắc cùng thời điểm quyết định.
+Đầu ra và tiêu chí đạt · Bảng chất lượng theo nguồn và giải. Có kết luận riêng về khả năng dùng SwimTime, BikeTime, RunTime và cách hiểu phần thời gian còn lại khi thiếu T1/T2.
+Phụ thuộc · Bắt đầu ngay cùng 01–02. Cấp quy tắc cho 04, E3 và nhánh RunTime.
+04 · Chốt mẫu V2 và bộ biến theo mốc
+Câu hỏi · So sánh thêm thông tin trên cùng VĐV trong cùng lượt thi bằng cách nào?
+Đầu vào · Khóa từ 02, audit từ 03, tiêu chí trong đề cương
+Thực hiện · ① Chọn lượt hoàn thành cá nhân, M/F, nhóm tuổi 18–24 đến 70–74, FinishTime hữu hạn và dương. ② Tạo mẫu chính đủ bơi và đạp hợp lệ, đồng thời đánh dấu mẫu khả dụng riêng từng mốc. ③ Lập danh sách biến được phép dùng tại A, C, B và các bộ địa lý F0–F3. ④ Kiểm tra các biến dẫn xuất có chứa thông tin tương lai, kể cả tỷ lệ chặng hoặc thứ hạng cuối.
+Quyết định phương pháp · Dùng một danh sách ID chung đủ bơi và đạp cho phép so chính. Tạo thêm cờ hợp lệ độc lập ở từng mốc để đo độ nhạy khi mẫu thay đổi. Dùng danh sách biến cho phép. Kiểm tra nguồn gốc của mọi biến tổng hợp và thời điểm biết giá trị.
+Đầu ra và tiêu chí đạt · Danh sách lượt chính, bảng số lượt/số giải sau từng điều kiện, lý do loại và danh sách biến theo mốc. Với cùng record_id, C chỉ thêm bơi vào A, B chỉ thêm đạp vào C.
+Phụ thuộc · Sau 02–03. Dùng cho toàn bộ thực nghiệm V2.
+05 · Lập tập phát triển, hiệu chỉnh và đánh giá
+Câu hỏi · Làm sao chọn mô hình, hiệu chỉnh khoảng và chấm trên các năm sau mà giữ đúng vai trò của từng tập?
+Đầu vào · Mẫu 04, event_id, lịch chia năm trong đề cương
+Thực hiện · ① Dựng D1 với fit 2004–2012, validation 2013–2014 và D2 với fit 2004–2014, validation 2015–2016. ② Dựng Evaluation I với fit/calibration/test lần lượt 2004–2016 / 2017–2018 / 2019–2020. ③ Dựng Evaluation II tương ứng 2004–2018 / 2019–2020 / 2021–2023. ④ Kiểm tra trùng khóa và số giải/số lượt từng khối.
+Quyết định phương pháp · Xuất vai trò fit, validation, calibration, test theo từng kỳ và mã giải. Khối 2019–2020 làm test của I và calibration của II. Báo riêng từng kỳ và kiểm tra giao ID giải trong từng kỳ.
+Đầu ra và tiêu chí đạt · Bảng phân tập đến từng lượt và giải. Trong mỗi lần đánh giá, một giải thuộc đúng một tập. Ba mốc và các phương pháp dùng cùng danh sách lượt cho phép so chính.
+Phụ thuộc · Sau 04. Đây là đầu vào để bắt đầu chạy Development.
+06 · Chạy baseline trên mẫu V2
+Câu hỏi · Một quy tắc đơn giản và hai phương pháp kế thừa đạt sai số bao nhiêu trên mẫu mới?
+Đầu vào · Mẫu, biến, D1/D2, cấu hình V1
+Thực hiện · ① Tạo B0 là trung vị toàn fit và B1 là trung vị theo giới × tuổi. ② Tạo B2 bằng thời gian chặng đã biết cộng trung vị lịch sử của phần còn lại theo giới × tuổi, dùng quy tắc lùi nhóm trong đề cương. ③ Chạy LR và RF gốc với 200 cây, độ sâu 12, tối thiểu 50 lượt/lá, seed 42.
+Quyết định phương pháp · Ghi LR với mã hóa học trên fit của V2 và RF kế thừa cấu hình V1. Lưu riêng bảng V1 lịch sử, bảng tái lập và kết quả các đối chứng trên D1/D2.
+Đầu ra và tiêu chí đạt · Bảng MAE Development và dự báo từng lượt. Mọi trung vị, mã hóa và tham số đều học từ fit của fold tương ứng. Kết quả mang nhãn V2, kể cả khi dùng cấu hình RF cũ.
+Phụ thuộc · Sau 05. Là mốc đối chiếu cho E1–E3.
+07 · Đo giá trị riêng của bơi và đạp
+Câu hỏi · Biết thêm kết quả bơi giúp bao nhiêu phút? Biết thêm kết quả đạp giúp tiếp bao nhiêu?
+Đầu vào · Dự báo từ 06, mẫu chung ba mốc
+Thực hiện · ① Giữ nguyên thuật toán, bộ biến trước giải, lượt fit và lượt chấm. ② Ghép sai số theo record_id, tính MAE(C) − MAE(A) và MAE(B) − MAE(C). ③ Ở mỗi mốc, so mô hình với B2 cũng biết đúng các chặng đã hoàn thành.
+Quyết định phương pháp · Phép so chính giữ RF 200 cây, depth 12, min_samples_leaf 50, seed 42, cùng mẫu và biến nền. Fit riêng tại mỗi mốc, chỉ mở thêm SwimTime rồi BikeTime. Báo ΔMAE sau trừ trước và model trừ B2 cùng mốc. Phép so tối ưu riêng từng mốc ở 08 trả lời câu hỏi bổ trợ về hiệu năng khả dụng.
+Đầu ra và tiêu chí đạt · Bảng đầu tiên có MAE A/C/B, hai mức thay đổi liên tiếp và chênh lệch với B2. Giá trị ΔMAE âm biểu thị sai số giảm.
+Phụ thuộc · Sau 06. Hoàn thiện bảng ở Development, lặp phép so trên Evaluation I/II tại 13–14.
+08 · So bốn phương pháp
+Câu hỏi · Với cùng thông tin và cùng mốc, đổi thuật toán có cải thiện dự báo không?
+Đầu vào · D1/D2, F3 gồm giới, tuổi, năm, quốc gia VĐV và eventlocation, kèm chặng đã biết
+Thực hiện · ① Chạy LR, RF tinh chỉnh, CatBoost và hồi quy phân cấp theo eventlocation ở cả ba mốc. ② Chọn cấu hình trên D1/D2 theo đề cương, lưu số vòng CatBoost và trạng thái hội tụ của hồi quy phân cấp. ③ So bốn cặp CatBoost–RF, CatBoost–LR, phân cấp–LR, phân cấp–RF.
+Quyết định phương pháp · So LR, RF tinh chỉnh, CatBoost và mô hình chặn ngẫu nhiên theo eventlocation tại cùng mốc, cùng F3, cùng ID. Dùng D1/D2 chọn cấu hình theo quy tắc trong đề cương. Lưu kết quả từng fold, số vòng, thời gian chạy, trạng thái hội tụ và số dự báo ghép được.
+Đầu ra và tiêu chí đạt · Bảng Development của 4 phương pháp × 3 mốc, kèm cấu hình và kết quả từng fold. Mỗi cặp so dùng cùng lượt và cùng thông tin đầu vào.
+Phụ thuộc · Sau 05. Có thể chạy cùng 06–07 khi đã thống nhất đầu ra dự báo.
+09 · Học phần thời gian còn lại
+Câu hỏi · Mô hình dự báo tốt hơn khi học trực tiếp tổng thời gian hay học phần chưa biết?
+Đầu vào · Mẫu chung, tổng thời gian chặng đã biết St, kết quả audit T1/T2
+Thực hiện · ① Tạo nhãn Rt=FinishTime-St cho C và B. ② Huấn luyện với cùng đầu vào, cùng lượt như mô hình học tổng. ③ Cộng lại St rồi chấm cả hai cách trên FinishTime.
+Quyết định phương pháp · Nhánh bổ sung. Ưu tiên RF/CatBoost với cấu hình đã khóa, giữ mẫu và đầu vào cố định khi thay nhãn. S_t chỉ gồm các chặng đã mở. Đối chiếu MAE trên tổng FinishTime sau khi cộng lại S_t.
+Đầu ra và tiêu chí đạt · Bảng MAE ghép cặp của hai cách đặt nhãn và mô tả phần chuyển tiếp nằm trong Rt.
+Phụ thuộc · Sau 05, dùng mô hình học tổng ở 06/08 để đối chiếu.
+10 · Đo giá trị của eventlocation
+Câu hỏi · Việc bổ sung eventlocation làm thay đổi MAE dự báo FinishTime bao nhiêu phút? Mức thay đổi ra sao với các tên đã xuất hiện khi huấn luyện, chỉ xuất hiện khi hiệu chỉnh và chưa xuất hiện trong cả hai tập?
+Đầu vào · eventlocation từ dữ liệu, raw_tier của V14, F0–F3, D1/D2
+Thực hiện · ① So F1 thêm châu lục VĐV và F2 thêm quốc gia VĐV trên nền F0. ② So F3 = F2 + eventlocation với F2 trên cùng lượt, checkpoint và kỳ. ③ So phân cấp theo eventlocation với LR có biến giả theo cùng tên và OLS có cùng biến nền bỏ hiệu ứng tên. ④ Dùng raw_tier theo kỳ từ V14.
+Quyết định phương pháp · CatBoost là phép so F3–F2 chính tại cả ba mốc, giữ cùng cấu hình, mẫu và seed. Trong từng kỳ, đối chiếu nguyên văn eventlocation, phân biệt hoa thường, giữ nguyên khoảng trắng, không gộp alias. Gán seen_fit nếu tên có trong fit, calibration_only nếu chỉ có trong calibration, new nếu vắng ở cả hai. Chuỗi rỗng mang nhãn kỹ thuật unverified, hiện có 0 lượt. Mô hình phân cấp dùng hiệu ứng chung cho mọi tên vắng trong fit.
+Đầu ra và tiêu chí đạt · Báo MAE(F3) − MAE(F2) theo phút, số lượt và số giải theo raw_tier, checkpoint và kỳ. Evaluation II chỉ có nhóm tên chưa gặp (329.366 lượt, 258 giải). Báo F3–F2 cho nhóm này. Chỉ so giữa các nhóm thực sự có mặt trong cùng kỳ. Kết luận áp dụng ở cấp tên trong dataset.
+Phụ thuộc · Sau 05 và có mapping từ 02. Có thể dùng lại các lượt F3 của 08.
+11 · Chuẩn bị ba cách tạo khoảng
+Câu hỏi · Mỗi dự báo cá nhân nên kèm khoảng rộng bao nhiêu để đạt mức phủ mục tiêu?
+Đầu vào · D1/D2, CatBoost điểm, thiết kế khoảng 80%/90%
+Thực hiện · ① Chọn cấu hình CatBoost phân vị trên Development cho các mức 5%, 10%, 90%, 95%. ② Dựng ba cách tạo khoảng gồm sai số lịch sử, CatBoost Quantile và CQR hiệu chỉnh cận phân vị. ③ Kiểm tra cách xử lý cận giao nhau và cách tính độ phủ, độ rộng, interval score.
+Quyết định phương pháp · Chuẩn bị residual, Quantile và CQR tại 80%/90%. Chọn cấu hình phân vị trên Development. Ghi công thức hiệu chỉnh, quy tắc xử lý cận giao nhau và quyết định có cho co khoảng trước Evaluation. Báo độ phủ thực nghiệm riêng mỗi kỳ, đặc biệt khi calibration và test khác nguồn.
+Đầu ra và tiêu chí đạt · Quy trình đã kiểm tra cho 3 mốc × 3 cách × 2 mức phủ. Tham số hiệu chỉnh cuối cùng sẽ lấy từ tập calibration của từng giai đoạn ở 13.
+Phụ thuộc · Sau 05, phối hợp với 08 để dùng đúng mô hình điểm.
+12 · Khóa thiết kế trước đánh giá
+Câu hỏi · Quyết định nào phải hoàn tất trước khi xem kết quả 2019–2020 và 2021–2023?
+Đầu vào · Kết quả Development của 06–11
+Thực hiện · ① Chốt mẫu, biến, cấu hình, số vòng, quy tắc fallback, seed và các cặp so sánh. ② Khóa eventlocation cho F3, raw_tier theo V14 và cách xử lý tên chưa có trong fit, lượt thiếu dự báo và trường hợp mô hình không hội tụ. ③ Lưu phiên bản cấu hình, danh sách lượt và quy tắc tính chỉ số.
+Quyết định phương pháp · Khóa hash mẫu và mapping, biến, cặp F2/F3, quy tắc ghép, seed, cấu hình và công thức chỉ số. Ghi rõ các kết quả test nhóm từng xem. Thay đổi sau khi xem điểm phải có phiên bản và lý do, giữ kết quả trước/sau để đối chiếu.
+Đầu ra và tiêu chí đạt · Một bộ cấu hình dùng để chạy lại hai giai đoạn đánh giá. Truy được mỗi quyết định về kết quả Development hoặc quy ước đã ghi trong đề cương.
+Phụ thuộc · Sau các phép thử Development thuộc phạm vi báo cáo. Đi trước 13.
+13 · Huấn luyện lại, hiệu chỉnh và sinh dự báo
+Câu hỏi · Mô hình đã khóa dự báo thế nào ở các giải diễn ra sau?
+Đầu vào · Phân tập 05, thiết kế khóa 12
+Thực hiện · ① Fit lại trên đúng khối huấn luyện của Evaluation I và II. ② Với RF/CatBoost, chạy seed 42, 2026, 31415. ③ Dùng calibration từng giai đoạn để ước lượng khoảng sai số lịch sử và hiệu chỉnh CQR. ④ Lưu dự báo điểm và cận khoảng trước khi ghép nhãn chấm.
+Quyết định phương pháp · Ở mỗi kỳ, xuất 12 tổ hợp điểm F3 (4 phương pháp × 3 mốc) và 18 tổ hợp khoảng (3 cách × 3 mốc × 2 mức). Xuất THÊM đối chứng F2 cho cả ba cặp CatBoost ở mục 10 và các đối chứng tuyến tính địa điểm đã chốt. Lưu cả dự báo calibration và test, khóa bộ biến, seed, ID, eventlocation và raw_tier của test theo kỳ và raceid. Kiểm tra tính đủ riêng theo từng loại đầu ra.
+Đầu ra và tiêu chí đạt · Bảng dự báo có khóa lượt, giải, mốc, phương pháp, bộ biến, seed và giai đoạn. Kiểm tra đủ 12 tổ hợp điểm và 18 tổ hợp khoảng chính mỗi giai đoạn, ghi rõ mọi lượt hoặc lần fit bị thiếu. Có đủ các cặp F3–F2 đã định tại 10 trong cả hai kỳ.
+Phụ thuộc · Sau 12. Cấp dữ liệu cho 14 và báo cáo.
+14 · Chấm điểm và lượng hóa độ bất định
+Câu hỏi · Lợi ích đo bằng phút lớn bao nhiêu, ổn định đến đâu, khoảng dự báo có đạt độ phủ không?
+Đầu vào · Dự báo đã lưu, nhãn thật, khóa giải, eventlocation và raw_tier của V14
+Thực hiện · ① Báo MAE, RMSE, sai lệch trung bình, phân vị 90% sai số tuyệt đối và MAE trung bình đều theo giải. ② Báo dao động giữa seed, rồi ghép sai số cùng lượt và bootstrap nguyên giải trong từng năm 10.000 lần để lấy CI 95% của ΔMAE. ③ Với E5, báo độ phủ thực tế, trung vị độ rộng và interval score cho từng mốc, mức phủ và giai đoạn.
+Quyết định phương pháp · Báo riêng I và II. Chỉ số chính là MAE gộp theo lượt, bổ trợ là MAE trung bình đều theo giải. Tính chênh lệch ghép theo ID cho mốc, thuật toán và F3–F2 theo tầng. Mỗi tầng có số lượt, số giải. Lấy mẫu lại nguyên giải trong từng năm 10.000 lần, giữ ghép cặp và trọng số lượt. CI 95% của ΔMAE và khoảng dự báo cá nhân có hai mục đích riêng.
+Đầu ra và tiêu chí đạt · Bảng trả lời được RQ1–RQ3 bằng số phút, khoảng tin cậy, số lượt và số giải. Phân biệt được CI của chênh lệch MAE giữa mô hình với khoảng dự báo FinishTime của một lượt thi.
+Phụ thuộc · Sau 13. Dùng cho kết luận chính.
+15 · Kiểm tra độ vững
+Câu hỏi · Kết luận thay đổi thế nào khi đổi cách chia giải, mẫu khả dụng hoặc nhóm tên eventlocation được giữ ngoài huấn luyện?
+Đầu vào · Thiết kế 05, cấu hình và quy tắc so sánh đã khóa
+Thực hiện · ① Trên Kaggle 2004–2020, chia ngẫu nhiên theo giải 70/15/15, lặp 5 seed, chọn cấu hình bằng hai fold bên trong 70% train. ② So với Evaluation I ở cùng seed huấn luyện 42. ③ Chia các tên eventlocation thành năm nhóm cố định, giữ toàn bộ giải mang tên thuộc mỗi nhóm ngoài cả fit và calibration rồi chấm trên các năm tương lai. ④ Kiểm tra lại theo mẫu khả dụng từng mốc và theo năm/nguồn.
+Quyết định phương pháp · Giữ thiết kế random split theo giải 70/15/15 × 5 lần của đề cương. Báo phân bố năm, số giải và cỡ fit/test khi đối chiếu với I. Chấm thêm trên nhóm tên giữ ngoài, theo năm và mẫu khả dụng từng mốc. Ghi rõ trường hợp chỉ cần chấm lại dự báo và trường hợp phải fit hoặc sinh dự báo mới.
+Đầu ra và tiêu chí đạt · Bảng random split từng lần và trung bình ± độ lệch chuẩn, bảng đối chiếu time split, kết quả nhóm tên eventlocation giữ ngoài và các thay đổi đáng kể.
+Phụ thuộc · Có thể chạy song song với 13–14 sau khi khóa quy trình.
+16 · Dự báo riêng RunTime sau đạp
+Câu hỏi · Khi VĐV vừa đạp xong, dự báo riêng chặng chạy sai trung bình bao nhiêu phút?
+Đầu vào · Audit RunTime ở 03, đầu vào mốc B và split theo giải
+Thực hiện · ① Chọn các lượt có RunTime thực hợp lệ và báo độ phủ mẫu. ② Dùng RunTime làm nhãn, chỉ mở các biến đã biết sau đạp. ③ Chọn mô hình trên Development, khóa rồi chấm MAE theo phút trên tập đánh giá riêng của nhánh.
+Quyết định phương pháp · Nhánh phụ sau audit. Đối chứng có thể lấy tổng dự báo trừ bơi và đạp, ghi rõ phần chuyển tiếp có thể còn nằm trong giá trị này. So với model học trực tiếp RunTime trên cùng lượt có nhãn chạy đã xác minh. Báo độ phủ và MAE theo nguồn đủ điều kiện.
+Đầu ra và tiêu chí đạt · Bảng cỡ mẫu, baseline và MAE cho chặng chạy. Ghi rõ khác biệt với E3 vì FinishTime − SwimTime − BikeTime có thể bao gồm thời gian chuyển tiếp.
+Phụ thuộc · Có thể bắt đầu sau 03–05. Chất lượng nhãn quyết định phạm vi báo cáo, nhánh này không chặn kết quả lõi.
+17 · Tổng hợp báo cáo và bàn giao
+Câu hỏi · Nhóm đã cải tiến phần nào so với V1, hiệu quả bao nhiêu và người dùng có thể dùng kết quả trong điều kiện nào?
+Đầu vào · Đối chiếu 01, bảng kết quả 14–16, nhật ký ngoại lệ
+Thực hiện · ① Trình bày V1, khoảng trống sau bơi và đóng góp V2. ② Viết kết quả theo từng RQ với số phút, CI, độ phủ và quy mô mẫu. ③ Giải thích giới hạn của mẫu người hoàn thành và việc giai đoạn II đổi cả năm lẫn nguồn. ④ Gắn mỗi bảng/hình với dữ liệu và cấu hình đã tạo ra nó.
+Quyết định phương pháp · Trình bày riêng việc bổ sung mốc sau bơi, việc đổi thuật toán trên V2 và kết quả V1 lịch sử. Nếu muốn tuyên bố toàn bộ V2 vượt V1, cần hai quy trình được đánh giá trên cùng lượt, cùng thời điểm thông tin và điều kiện huấn luyện được mô tả. Liên kết mỗi kết luận với bảng, config, mẫu và kỳ đánh giá.
+Đầu ra và tiêu chí đạt · Báo cáo giải thích được khi nào nên cập nhật dự báo, MAE thay đổi ra sao khi thêm eventlocation ở từng nhóm tên có mặt trong kỳ và khoảng dự báo nào đạt độ phủ thực tế. Mọi kết luận chính truy được về bảng kết quả.
+Phụ thuộc · Sau 14 và các kiểm tra bổ sung có kết quả.
+Thứ tự triển khai và bàn giao
+01 có thể chạy song song với 02–03. Chốt mẫu 04 rồi xác nhận các tập ở 05. Chạy 06–08 trên Development. RQ2 dùng mapping từ 02 và các đối chứng ở 10. RQ3 chuẩn bị phương pháp ở 11. Khóa thiết kế 12 trước các lần chạy đánh giá 13–14. Mục 15 chạy sau khi khóa. Mục 09 và 16 là các nhánh bổ sung. Tổng hợp kết quả ở 17.
+Đầu ra sớm cho poster dự báo điểm gồm bảng MAE và ΔMAE theo mốc, so với B2 trên cùng lượt, số lượt và số giải của từng kỳ. Đầu ra nghiên cứu đầy đủ bổ sung so thuật toán, chênh lệch F3–F2 theo raw_tier, độ tin cậy của khoảng và các phép thử độ vững.
+

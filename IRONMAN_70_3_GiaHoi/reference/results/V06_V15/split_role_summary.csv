@@ -1,0 +1,15 @@
+role,rows,races,evaluation
+fit,172335,154,D1
+unused,841717,761,D1
+validation,138606,113,D1
+fit,310941,267,D2
+unused,657169,588,D2
+validation,184548,173,D2
+calibration,201778,203,I
+fit,495489,440,I
+test,125912,127,I
+unused,329479,258,I
+calibration,125912,127,II
+excluded_total,113,62,II
+fit,697267,643,II
+test,329366,258,II

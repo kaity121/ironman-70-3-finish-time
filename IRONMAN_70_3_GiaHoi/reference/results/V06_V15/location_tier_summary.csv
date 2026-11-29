@@ -1,0 +1,17 @@
+evaluation,tier,rows,races,mapping
+I,seen_fit,1992,1,tier
+I,calibration_only,1528,1,tier
+I,new,0,0,tier
+I,unverified,122392,125,tier
+II,seen_fit,11498,6,tier
+II,calibration_only,0,0,tier
+II,new,0,0,tier
+II,unverified,317868,252,tier
+I,seen_fit,77565,72,raw_tier
+I,calibration_only,27828,34,raw_tier
+I,new,20519,21,raw_tier
+I,unverified,0,0,raw_tier
+II,seen_fit,0,0,raw_tier
+II,calibration_only,0,0,raw_tier
+II,new,329366,258,raw_tier
+II,unverified,0,0,raw_tier

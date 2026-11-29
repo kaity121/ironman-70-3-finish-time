@@ -1,0 +1,167 @@
+{
+  "version": "IRONMAN-70.3-V37-1",
+  "v24_sha256": "15bb1397c7175ecdde2bdbbdedf95b561d330ca7192127935799fd296c8d9231",
+  "references": {
+    "notebook": {
+      "path": "reference/khue/v1/ML_model.ipynb",
+      "sha256": "5ad83977a7695ad5990c5f68d6687c6d74562b2cc841b3535f0825928f41bfc8"
+    },
+    "params": {
+      "path": "reference/khue/v1/config_reported.json",
+      "sha256": "e0be95f940dcad6947492232e3e10a5fc715eff8e2a4d8979ede0470bb6e7dbf"
+    },
+    "published_history": {
+      "path": "reference/khue/v1/metrics_reported.csv",
+      "sha256": "133a6437bdb46793d6b42cd6d8e720ea42929dea20190211c6e5226d785f3222"
+    },
+    "v09_mae": {
+      "path": "pipeline/V06_V15/out/v1_mae_reproduction.csv",
+      "sha256": "962f5a77117fe92daae6fba893ec8d335d4e61bcccb416a460b9c1543be3eeb0"
+    },
+    "v09_counts": {
+      "path": "pipeline/V06_V15/out/v1_count_reproduction.csv",
+      "sha256": "ea425313a361eef9f93045b499d17b766e180407a2922430bedd36c68e45588e"
+    },
+    "v09_code": {
+      "path": "pipeline/V06_V15/scripts/v08_v09.py",
+      "sha256": "dbe4fbf6b7a2a137301fe1a2695797ce7f71ea3e16e7811ac0641df53903a6db"
+    },
+    "v28_checks": {
+      "path": "pipeline/V24_V40/out/v28_prediction_checks.csv",
+      "sha256": "2847803c56a723ebfc8169481a08cd753851662a90b7566f9c81bcde95ac8f47"
+    },
+    "v28_labels": {
+      "path": "pipeline/V24_V40/out/locked_scoring_labels.parquet",
+      "sha256": "6e42d6a9f5022ce76a9cedf3d3d3ac8f21d2046176be3d8622519814d0f15756"
+    },
+    "v29_points": {
+      "path": "pipeline/V24_V40/out/final_rq1_numbers.csv",
+      "sha256": "07c0fa4355a001ab9e18b9c59788203b8829ac62ed18b91e4148c55e8b28081d"
+    }
+  },
+  "windows": {
+    "I": {
+      "fit": [
+        2004,
+        2016
+      ],
+      "calibration": [
+        2017,
+        2018
+      ],
+      "test": [
+        2019,
+        2020
+      ]
+    },
+    "II": {
+      "fit": [
+        2004,
+        2018
+      ],
+      "calibration": [
+        2019,
+        2020
+      ],
+      "test": [
+        2021,
+        2023
+      ]
+    }
+  },
+  "sample_ids": {
+    "I": {
+      "fit": {
+        "sha256": "f11bcdb5e46157e19a96cf131b1bd0c498c786a24eacb2a061c5aad537c88f9a",
+        "rows": 495489,
+        "races": 440
+      },
+      "calibration": {
+        "sha256": "15a19655bac9511bfdece28ede7aa2b9d45ca727292314329500acba3722a585",
+        "rows": 201778,
+        "races": 203
+      },
+      "test": {
+        "sha256": "5fa6eecef84a25bcced78e5e99ac528ca45f3b4ea53047b5a28e517a43f8d56b",
+        "rows": 125912,
+        "races": 127
+      }
+    },
+    "II": {
+      "fit": {
+        "sha256": "5a027429241a4adbe3c4e327b78869e26445603f690c823d2f7f0600d982c509",
+        "rows": 697267,
+        "races": 643
+      },
+      "calibration": {
+        "sha256": "5fa6eecef84a25bcced78e5e99ac528ca45f3b4ea53047b5a28e517a43f8d56b",
+        "rows": 125912,
+        "races": 127
+      },
+      "test": {
+        "sha256": "1768a6cff9155648d155f82e9ba0d67ec494e12c63e533fe8f5989fb97372893",
+        "rows": 329366,
+        "races": 258
+      }
+    }
+  },
+  "checkpoints": [
+    "C0",
+    "C2"
+  ],
+  "pairs_v1_v2": [
+    [
+      "LR",
+      "LR"
+    ],
+    [
+      "RF",
+      "RF_fixed"
+    ],
+    [
+      "RF",
+      "RF_tuned"
+    ],
+    [
+      "RF",
+      "CB_point"
+    ],
+    [
+      "RF",
+      "q50"
+    ],
+    [
+      "LR",
+      "Hier"
+    ]
+  ],
+  "v1_spec": {
+    "LR": "LinearRegression()",
+    "RF": {
+      "n_estimators": 200,
+      "max_depth": 12,
+      "min_samples_leaf": 50,
+      "n_jobs": -1,
+      "random_state": 42
+    },
+    "C0": [
+      "Gender_enc",
+      "AgeBand",
+      "Continent_enc",
+      "AthleteType_enc",
+      "EventYear"
+    ],
+    "C2_add": [
+      "SwimTime",
+      "BikeTime"
+    ],
+    "coding": "V1 binary gender and ordinal continent/athlete type. Fit LabelEncoder on each fit split.",
+    "namibia": "V1 reproduces its CSV parser (NA to Other); V2 keeps NA as Namibia.",
+    "unseen": "Continent unseen in fit uses fitted Other. Athlete type must be in fit.",
+    "sample": "Common V24 IDs. Do not apply V1 historical PRO inclusion or full-sample P1/P99 filtering."
+  },
+  "v2_spec": "V24 locked options from D1/D2, including original q50 seed outputs. No test selection.",
+  "aggregation": "Mean absolute error over rows and then seeds, V1 default seed42, V2 as in V29.",
+  "comparison": "MAE_V1 − MAE_V2 in minutes. Positive is reduction. Percent divides by MAE_V1.",
+  "bootstrap": "Exploratory 95% percentile CI, 10000 resamples of races within year. No across-pair correction."
+}

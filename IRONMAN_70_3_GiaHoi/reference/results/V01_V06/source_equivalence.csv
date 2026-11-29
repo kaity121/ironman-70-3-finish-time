@@ -1,0 +1,25 @@
+table,column,key,n_group,n_dao,n_common,dup_key_group,dup_key_dao,key_missing_in_dao,key_missing_in_group,diff_exact,diff_after_strip,diff_numeric,max_abs_numeric_diff,status,note
+Results,raceid,resultid,1186229.0,1186229.0,1186229.0,0.0,0.0,0.0,0.0,0.0,,0,,khop,
+Results,athleteid,resultid,1186229.0,1186229.0,1186229.0,0.0,0.0,0.0,0.0,0.0,,0,,khop,
+Results,swimtime,resultid,1186229.0,1186229.0,1186229.0,0.0,0.0,0.0,0.0,0.0,,0,,khop,
+Results,transition1time,resultid,1186229.0,1186229.0,1186229.0,0.0,0.0,0.0,0.0,0.0,,0,,khop,
+Results,biketime,resultid,1186229.0,1186229.0,1186229.0,0.0,0.0,0.0,0.0,0.0,,0,,khop,
+Results,transition2time,resultid,1186229.0,1186229.0,1186229.0,0.0,0.0,0.0,0.0,0.0,,0,,khop,
+Results,runtime,resultid,1186229.0,1186229.0,1186229.0,0.0,0.0,0.0,0.0,0.0,,0,,khop,
+Results,finishtime,resultid,1186229.0,1186229.0,1186229.0,0.0,0.0,0.0,0.0,0.0,,0,,khop,
+Results,swimratio,resultid,1186229.0,1186229.0,1186229.0,0.0,0.0,0.0,0.0,0.0,,0,,khop,
+Results,bikeratio,resultid,1186229.0,1186229.0,1186229.0,0.0,0.0,0.0,0.0,0.0,,0,,khop,
+Results,runratio,resultid,1186229.0,1186229.0,1186229.0,0.0,0.0,0.0,0.0,0.0,,0,,khop,
+Results,transitionratio,resultid,1186229.0,1186229.0,1186229.0,0.0,0.0,0.0,0.0,0.0,,0,,khop,
+Results,percentilerank,resultid,1186229.0,1186229.0,1186229.0,0.0,0.0,0.0,0.0,298891.0,,0,1.4210854715202004e-14,khop_so_hoc_khac_dinh_dang,chuoi khac nhau chi o dang bieu dien so thuc (vi du 0.44999999999999996 so voi 0.45); chenh lech so <= 1e-9
+Athletes,gender,athleteid,3360.0,3360.0,3360.0,0.0,0.0,0.0,0.0,0.0,,,,khop,
+Athletes,agegroup,athleteid,3360.0,3360.0,3360.0,0.0,0.0,0.0,0.0,0.0,,,,khop,
+Athletes,ageband,athleteid,3360.0,3360.0,3360.0,0.0,0.0,0.0,0.0,0.0,,0,,khop,
+Athletes,athletetype,athleteid,3360.0,3360.0,3360.0,0.0,0.0,0.0,0.0,0.0,,,,khop,
+Athletes,countryiso,athleteid,3360.0,3360.0,3360.0,0.0,0.0,0.0,0.0,0.0,,,,khop,so sanh voi ma 'NA' giu nguyen
+Races,eventyear,raceid,1040.0,1040.0,1040.0,0.0,0.0,0.0,0.0,0.0,,0,,khop,
+Races,eventlocation,raceid,1040.0,1040.0,1040.0,0.0,0.0,0.0,0.0,0.0,0,,,khop,
+(meta),SHA-256 Athletes.csv,,,,,,,,,,,,,khop config/input_sha256.json,cleaned_data trong ZIP cu la dung snapshot Khue da dung
+(meta),SHA-256 Races.csv,,,,,,,,,,,,,khop config/input_sha256.json,cleaned_data trong ZIP cu la dung snapshot Khue da dung
+(meta),SHA-256 Results.csv,,,,,,,,,,,,,khop config/input_sha256.json,cleaned_data trong ZIP cu la dung snapshot Khue da dung
+(meta),link config/sources.json (Drive),,,,,,,,,,,,,chua truy cap,"egress chi cho phep danh sach domain cho truoc; drive.google.com khong nam trong do. Doi chieu dung ban cleaned_data trong ZIP cu, da xac minh bang SHA-256"

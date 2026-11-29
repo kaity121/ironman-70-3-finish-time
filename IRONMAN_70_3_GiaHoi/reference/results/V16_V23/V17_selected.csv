@@ -1,0 +1,4 @@
+checkpoint,trial,mean_mae_minutes,best_mae_minutes,params,reason
+C0,0,36.68400321330631,36.68400321330631,"{""n_estimators"": 200, ""max_depth"": 12, ""min_samples_leaf"": 50, ""max_features"": 1.0}","Within 0.1 minute of best. Prefer shallower depth, larger leaf, then smaller max_features."
+C1,0,28.590109655049318,28.590109655049318,"{""n_estimators"": 200, ""max_depth"": 12, ""min_samples_leaf"": 50, ""max_features"": 1.0}","Within 0.1 minute of best. Prefer shallower depth, larger leaf, then smaller max_features."
+C2,0,14.880038157908412,14.880038157908412,"{""n_estimators"": 200, ""max_depth"": 12, ""min_samples_leaf"": 50, ""max_features"": 1.0}","Within 0.1 minute of best. Prefer shallower depth, larger leaf, then smaller max_features."
