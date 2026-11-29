@@ -93,7 +93,7 @@ Prior to designing the proposed three-checkpoint framework, an exploratory two-c
 
 \begin{table}[htbp]
 \centering
-\small
+\footnotesize
 \caption{Exploratory two-checkpoint pilot (TCE) configuration and results. Pre-race features ($C_0$): binary gender, age band, continent, athlete type, and calendar year. Post-bike ($C_2$) injected \texttt{SwimTime} and \texttt{BikeTime} simultaneously (no post-swim $C_1$). Data split: trained on 2004--2020 ($N = 814{,}715$); tested on 2021--2023 ($N = 323{,}967$). Finish times were trimmed to full-sample P1/P99 and label encoders were fit prior to splitting.}
 \label{tab:tce}
 \renewcommand{\arraystretch}{1.15}
@@ -229,11 +229,11 @@ Final models were evaluated on two strictly chronological, race-disjoint out-of-
 
 \begin{table}[htbp]
 \centering
-\small
+\footnotesize
 \caption{Locked development and evaluation splits in the main protocol (post-QC counts).}
 \label{tab:temporal_split}
 \renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{l X c c c}
+\begin{tabularx}{\textwidth}{l >{\hsize=1.15\hsize\raggedright\arraybackslash}X >{\hsize=0.95\hsize\centering\arraybackslash}X >{\hsize=0.95\hsize\centering\arraybackslash}X >{\hsize=0.95\hsize\centering\arraybackslash}X}
 \toprule
 \textbf{Phase} & \textbf{Sources (Fit / Calib / Test)} & \textbf{Fit Years ($N$, Races)} & \textbf{Calib Years ($N$, Races)} & \textbf{Test Years ($N$, Races)} \\
 \midrule
@@ -546,7 +546,7 @@ Key RQ3 findings include:
 \caption{Random race-level 70/15/15 split robustness across five split seeds (42, 2026, 31415, 27182, 16180) within 2004--2020 vs.\ chronological Phase~I (single training seed 42).}
 \label{tab:robustness}
 \renewcommand{\arraystretch}{1.15}
-\begin{tabular}{llrrrr}
+\begin{tabularx}{\textwidth}{l l >{\hsize=0.95\hsize\raggedleft\arraybackslash}X >{\hsize=0.75\hsize\raggedleft\arraybackslash}X >{\hsize=1.35\hsize\raggedleft\arraybackslash}X >{\hsize=0.95\hsize\raggedleft\arraybackslash}X}
 \toprule
 \textbf{CP} & \textbf{Model} & \textbf{Random Mean MAE} & \textbf{Random SD} & \textbf{Chronological Phase~I (Seed 42)} & \textbf{Random $-$ Chrono} \\
 \midrule
@@ -562,7 +562,7 @@ $C_2$ & $B_2$              & 21.08 & 0.35 & 21.23 & $-0.15$ \\
 $C_2$ & \texttt{RF\_fixed} & 15.01 & 0.31 & 15.19 & $-0.18$ \\
 $C_2$ & \texttt{CB\_point} & 13.71 & 0.11 & 14.43 & $-0.72$ \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \begin{enumerate}[leftmargin=*]
