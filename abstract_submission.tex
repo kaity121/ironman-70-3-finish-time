@@ -1,21 +1,31 @@
 \documentclass[10pt,a4paper,onecolumn]{article}
-\usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
-\usepackage[vietnamese,english]{babel}
-\usepackage{newtxtext,newtxmath}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T5,T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage[vietnamese,english]{babel}
+  \usepackage{amsmath}
+  \usepackage{newtxtext,newtxmath}
+  \newcommand{\vn}[1]{\foreignlanguage{vietnamese}{{\fontfamily{ptm}\selectfont #1}}}
+\else
+  \usepackage{fontspec}
+  \usepackage{amsmath}
+  \usepackage[vietnamese,english]{babel}
+  \newcommand{\vn}[1]{\foreignlanguage{vietnamese}{#1}}
+\fi
 \usepackage{geometry}
 \geometry{top=2.2cm,bottom=2.2cm,left=2.2cm,right=2.2cm}
 \usepackage{microtype}
-\usepackage{hyperref}
-\usepackage{enumitem}
+\usepackage{cite}
+\usepackage[unicode,hidelinks]{hyperref}
 \setlength{\parindent}{1em}
 \setlength{\parskip}{4pt}
 
-\title{\vspace{-1.5em}\normalsize\textbf{HỘI THẢO NGHIÊN CỨU KHOA HỌC GIẢNG VIÊN VÀ SINH VIÊN}\\
-\small Phân hiệu Đại học FPT tại Đà Nẵng\\[1.3em]
-\Large\bfseries Race-Progression Finish Time Prediction in IRONMAN 70.3 Triathlons: Evaluating Discipline Information Value and Location Transferability via Supervised Learning}
+\title{\vspace{-1.5em}\normalsize\textbf{\vn{HỘI THẢO NGHIÊN CỨU KHOA HỌC GIẢNG VIÊN VÀ SINH VIÊN}}\\
+\small \vn{Phân hiệu Đại học FPT tại Đà Nẵng}\\[1.3em]
+\Large\bfseries Race-Progression Finish Time Prediction in IRONMAN 70.3 Triathlons: Evaluating Discipline Information Value, Venue Generalization, and Prediction Uncertainty via Supervised Learning}
 
-\author{Truong Minh Khue$^1$, Nguyen Song Thu$^1$, Pham Phuong Thao$^1$, Do Thi Gia Hoi$^1$\\
+\author{Truong Minh Khue$^1$, Do Thi Gia Hoi$^1$, Nguyen Song Thu$^1$, Pham Phuong Thao$^1$, Pham Thi Anh Dao$^1$\\
 \small $^1$Department of Artificial Intelligence, FPT University Da Nang, Vietnam\\
 \small \texttt{fudaresearch@gmail.com}}
 \date{}
@@ -24,24 +34,29 @@
 \maketitle
 \vspace{-1.5em}
 
-\noindent\textbf{Abstract---} Accurate finish-time forecasting in long-distance multi-sport events such as IRONMAN~70.3 triathlons (1.9\,km swim, 90\,km bike, and 21.1\,km run) can support athlete pacing strategies, coaching decisions, and event-day planning. Although previous studies have investigated machine learning-based performance prediction using athlete demographics, geographic characteristics, and race split information, the predictive value of progressively available race information and the robustness of predictions across temporal periods and event locations warrant further investigation.
+\noindent\textbf{Abstract---} Accurate finish-time forecasting during long-distance triathlons such as IRONMAN~70.3 (1.9\,km swim, 90\,km bike, 21.1\,km run) supports athlete pacing and race operations. Although prior studies have applied machine learning to pre-race demographic and geographic variables~\cite{thuany2025} or modeled total performance from split disciplines~\cite{nikolaidis2023}, the isolated value of sequential mid-race updates, the cross-year and cross-source transferability of venue identifiers, and the calibration of out-of-period prediction intervals remain insufficiently quantified on a unified cohort.
 
-This study formulates finish-time estimation as a sequential supervised regression problem evaluated at three race-progression checkpoints on a unified cohort: $C_0$ (pre-race registration attributes: sex, age, athlete country, event location, and year), $C_1$ (post-swim, incorporating official swim time), and $C_2$ (post-bike, incorporating official bike time). Running splits, transition times, and final rankings are excluded from the predictive features to prevent information leakage. Following demographic filtering of age-group athletes aged 18--74 with sex recorded as M or F, a total of 1{,}152{,}658 eligible entries were audited; a data-consistency check identified and excluded 113 records from 2021--2023 whose recorded finish time was less than or equal to the combined swim and bike times, retaining 1{,}152{,}545 individual finishes for analysis spanning 2004--2023.
+We formulate finish-time prediction as supervised regression evaluated across three checkpoints on an identical paired cohort: $C_0$ (pre-race), $C_1$ (post-swim, adding swim time), and $C_2$ (post-bike, adding bike time). Feature set $F_2$ comprises athlete gender (M/F), age band, athlete country ISO, event year, and checkpoint splits; $F_3$ adds the raw \texttt{eventlocation} string. Run splits, transitions, rankings, and post-race statistics are strictly excluded. Combining Kaggle (2004--2020) and Endurance-Data (2021--2023) records for age-group athletes (gender M/F, ages 18--24 to 70--74, finite positive swim, bike, and finish times) yielded 1{,}152{,}658 eligible entries. Auditing $\text{FinishTime} > \text{SwimTime} + \text{BikeTime}$ found zero violations in 2004--2020 and excluded 113 inconsistent records in 2021--2023, leaving 1{,}152{,}545 finishes across 1{,}028 races (a 144-record sensitivity check shifted MAE by $\le 0.025$\,min with zero rank changes).
 
-Models were evaluated across two temporally separated phases. Phase~I used records from 2004--2016 for training ($N=495{,}489$) and 2019--2020 for out-of-period testing ($N=125{,}912$ across 127 races), with the intervening 2017--2018 period reserved for subsequent prediction-interval calibration. Phase~II used 2004--2018 for training ($N=697{,}267$), reserved 2019--2020 for calibration, and evaluated on 2021--2023 records sourced from Endurance-Data ($N=329{,}366$ across 258 races), providing an out-of-period assessment that may also reflect differences in data-source coverage and event composition. Linear Regression (LR), Random Forest (RF; 200 trees, depth 12, minimum leaf size 50), and a fixed, un-tuned CatBoost reference configuration (\texttt{CatBoost\_ref}; 120 iterations, seed 42) were benchmarked against three historical-median baselines: a global median ($B_0$), a sex--age median ($B_1$), and a checkpoint-aware median-remaining-time baseline adding observed swim/bike split(s) to the training-set conditional median remaining time ($B_2$, strictly excluding transition times).
+Evaluation spanned two chronological, race-disjoint phases: Phase~I (Kaggle within-source: train 2004--2016, $N=495{,}489$; calibration 2017--2018, $N=201{,}778$; test 2019--2020, $N=125{,}912$, 127 races) and Phase~II (cross-source: train 2004--2018, $N=697{,}267$; calibration 2019--2020, $N=125{,}912$; test 2021--2023 Endurance-Data, $N=329{,}366$, 258 races). Hyperparameters for Random Forest (\texttt{RF\_tuned}, 300 trees)~\cite{breiman2001}, CatBoost point (\texttt{CB\_point}, RMSE)~\cite{prokhorenkova2018}, and CatBoost quantile models (\texttt{q05/q10/q50/q90/q95}) on $F_3$ were tuned on two development folds (2004--2012/2013--2014; 2004--2014/2015--2016) and evaluated over three seeds (42, 2026, 31415). Comparators included Linear Regression (LR, $F_3$), un-tuned RF (\texttt{RF\_fixed}, $F_3$), REML Hierarchical Regression (\texttt{Hier}, random \texttt{eventlocation} intercept over $F_2$, unseen venues zeroed), and historical-median baselines ($B_0$: global median; $B_1$: gender--age median; $B_2$: observed split sum plus training gender--age median remaining time, with $B_1=B_2$ at $C_0$ and fallback below 30 observations). Paired $\Delta\mathrm{MAE}$ significance used 10{,}000 within-year race-cluster bootstraps.
 
-Results demonstrate that progressively incorporating race information substantially improves finish-time prediction. For \texttt{CatBoost\_ref}, Mean Absolute Error (MAE) decreased from 36.37\,min at $C_0$ to 28.43\,min at $C_1$, corresponding to a 7.94-min reduction associated with the addition of swim-time information, and further decreased by 13.64\,min to 14.79\,min at $C_2$ in Phase~I. In Phase~II, MAE decreased from 41.72\,min at $C_0$ to 33.45\,min at $C_1$, corresponding to an 8.27-min reduction, and further decreased by 17.67\,min to 15.79\,min at $C_2$. \texttt{CatBoost\_ref} also achieved lower MAE than the checkpoint-aware baseline $B_2$ by 6.11\,min at $C_1$ and 6.44\,min at $C_2$ in Phase~I, and by 6.10\,min at $C_1$ and 7.36\,min at $C_2$ in Phase~II, suggesting that the learned model captures predictive relationships beyond those represented by the baseline.
+For RQ1 (checkpoint value and models), sequential swim ($C_0 \to C_1$) and bike ($C_1 \to C_2$) splits monotonically lowered error across every method. \texttt{CB\_point} MAE fell from 36.22 ($C_0$) to 28.41 ($C_1$, $\Delta = -7.80$\,min, 95\% CI $[-8.58, -6.96]$) and 14.33\,min ($C_2$, $-14.08$, $[-15.55, -12.32]$) in Phase~I, and from 42.13 ($C_0$) to 33.82 ($C_1$, $-8.31$, $[-9.19, -7.33]$) and 15.72\,min ($C_2$, $-18.11$, $[-19.24, -17.10]$) in Phase~II. All learned models beat $B_2$ at all checkpoints (all 95\% CIs excluding zero): \texttt{CB\_point} improved over $B_2$ by 1.81, 6.13, and 6.90\,min in Phase~I ($C_0$--$C_2$), and 0.93, 5.73, and 7.43\,min in Phase~II. In Phase~I, \texttt{RF\_tuned} led at $C_0$ (36.06\,min, tied statistically with \texttt{q50} at 36.17 and \texttt{CB\_point} at 36.22\,min), whereas \texttt{q50} led at $C_1$ (27.96\,min, significantly beating \texttt{CB\_point} by $-0.45$\,min, $[-0.75, -0.15]$) and $C_2$ (14.15\,min, tied statistically with \texttt{CB\_point} at 14.33\,min, $[-0.37, +0.01]$, both beating \texttt{RF\_tuned}). In Phase~II, \texttt{RF\_tuned} led across all checkpoints (41.67, 33.40, 15.69\,min), beating \texttt{CB\_point} at $C_0$--$C_1$ and matching it at $C_2$ ($\Delta = +0.03$\,min, $[-0.07, +0.12]$). \texttt{Hier} closely tracked LR ($|\Delta\mathrm{MAE}| \le 0.15$\,min). Across five random race-level 70/15/15 splits in 2004--2020 (training seed 42), \texttt{CB\_point} MAE was 0.72--1.35\,min lower than in chronological Phase~I, confirming that temporal splits are stricter.
 
-These findings highlight the practical value of checkpoint-based finish-time forecasting and the importance of evaluating predictive models under temporally separated race conditions. Further analyses are planned to examine geographic generalization using location-based hierarchical modeling and to quantify prediction uncertainty through conformal prediction intervals.
+For RQ2 (venue contribution $F_3$ vs.\ $F_2$), adding raw \texttt{eventlocation} improved \texttt{CB\_point} MAE at seen training venues in Phase~I at $C_2$ ($\Delta = -1.02$\,min, $[-1.71, -0.38]$, $N=77{,}565$), but significantly degraded MAE at unseen raw strings at $C_0$ ($+2.10$\,min, $[+0.82, +3.56]$ in Phase~I, $N=20{,}519$; $+0.83$\,min, $[+0.56, +1.09]$ in Phase~II, $N=329{,}366$) and $C_1$ ($+0.93$\,min, $[+0.01, +1.97]$; $+0.87$\,min, $[+0.57, +1.18]$), with null differences at $C_2$ ($-0.28$ and $+0.14$\,min, CIs spanning zero). Because 2021--2023 Endurance-Data names differed in casing and naming conventions from 2004--2018 Kaggle strings under exact un-normalized matching, all Phase~II test records defaulted to unseen status, demonstrating the need for cross-source venue standardization.
+
+For RQ3 (80\%/90\% prediction intervals, seed 42), Conformalized Quantile Regression (CQR)~\cite{romano2019} achieved the lowest interval score~\cite{gneiting2007} (penalizing both width and miscoverage; lower is better) across all six Phase~I settings and Phase~II $C_0$--$C_1$ (e.g., 64.88\,min vs.\ 66.67\,min Residual and 65.09\,min Quantile at Phase~I $C_2$, 80\%), shrinking CQR median width from 113.94 ($C_0$) to 45.06\,min ($C_2$). Due to chronological non-exchangeability between calibration and test years, Phase~I coverage stayed slightly below nominal targets (CQR: 78.4--79.0\% vs.\ 80\%; 88.3--89.0\% vs.\ 90\%). In Phase~II, temporal and cross-source shift induced under-coverage across all methods at $C_0$--$C_1$ (CQR $C_0$: 76.2\%/86.7\%); at $C_2$, Quantile slightly edged CQR on interval score (71.48/85.68 vs.\ 71.61/85.76\,min; coverage 81.7\%/89.9\%), while CQR strictly met both nominal targets (82.7\% vs.\ 80\%; 90.9\% vs.\ 90\%) and Residual remained under-covered (73.8\%/84.8\%). These results support mid-race checkpoint updating via point and conformal intervals while highlighting cross-source location normalization and shift monitoring as deployment prerequisites.
 
 \medskip
-\noindent\textbf{Keywords---} Sports analytics; finish-time prediction; supervised learning; IRONMAN~70.3; temporal validation.
+\noindent\textbf{Keywords---} Sports analytics; finish-time prediction; IRONMAN~70.3; sequential checkpoints; conformalized quantile regression.
 
-\section*{References}
-\begin{enumerate}[label={[\arabic*]},leftmargin=*,itemsep=1pt]
-\item M. Thuany, D. Valero, E. Villiger, P. Forte, K. Weiss, M. S. Andrade, P. T. Nikolaidis, I. Cuk, T. Rosemann, and B. Knechtle, ``Modeling performance in IRONMAN 70.3 age group triathletes,'' \emph{Sports Medicine -- Open}, vol. 11, no. 1, Art. no. 148, 2025, doi: 10.1186/s40798-025-00948-0.
-\item P. T. Nikolaidis, D. Valero, K. Weiss, E. Villiger, M. Thuany, C. V. Sousa, M. Andrade, and B. Knechtle, ``Predicting overall performance in Ironman 70.3 age group triathletes through split disciplines,'' \emph{Scientific Reports}, vol. 13, Art. no. 11492, 2023, doi: 10.1038/s41598-023-38181-y.
-\item L. Prokhorenkova, G. Gusev, A. Vorobev, A. V. Dorogush, and A. Gulin, ``CatBoost: Unbiased boosting with categorical features,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol. 31, 2018, pp. 6639--6649.
-\end{enumerate}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}
+\bibitem{thuany2025} M.~Thuany, D.~Valero, E.~Villiger, P.~Forte, K.~Weiss, M.~S.~Andrade, P.~T.~Nikolaidis, I.~Cuk, T.~Rosemann, and B.~Knechtle, ``Modeling performance in IRONMAN 70.3 age group triathletes,'' \emph{Sports Medicine -- Open}, vol.~11, no.~1, Art.\ no.~148, 2025, doi: 10.1186/s40798-025-00948-0.
+\bibitem{nikolaidis2023} P.~T.~Nikolaidis, D.~Valero, K.~Weiss, E.~Villiger, M.~Thuany, C.~V.~Sousa, M.~Andrade, and B.~Knechtle, ``Predicting overall performance in Ironman 70.3 age group triathletes through split disciplines,'' \emph{Scientific Reports}, vol.~13, Art.\ no.~11492, 2023, doi: 10.1038/s41598-023-38181-y.
+\bibitem{breiman2001} L.~Breiman, ``Random forests,'' \emph{Machine Learning}, vol.~45, no.~1, pp.~5--32, 2001, doi: 10.1023/A:1010933404324.
+\bibitem{prokhorenkova2018} L.~Prokhorenkova, G.~Gusev, A.~Vorobev, A.~V.~Dorogush, and A.~Gulin, ``CatBoost: Unbiased boosting with categorical features,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol.~31, 2018, pp.~6639--6649.
+\bibitem{romano2019} Y.~Romano, E.~Patterson, and E.~J.~Cand\`{e}s, ``Conformalized quantile regression,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol.~32, 2019, pp.~3538--3548.
+\bibitem{gneiting2007} T.~Gneiting and A.~E.~Raftery, ``Strictly proper scoring rules, prediction, and estimation,'' \emph{Journal of the American Statistical Association}, vol.~102, no.~477, pp.~359--378, 2007, doi: 10.1198/016214506000001437.
+\end{thebibliography}
 
 \end{document}
