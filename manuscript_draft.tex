@@ -167,7 +167,7 @@ $F_{\text{venue}}$ & Full feature set: $F_{\text{base}}$ plus raw \texttt{eventl
 
 \subsection{Study Cohort, Data Integration, and Quality Control}
 
-The analytical dataset integrates race records from Kaggle (2004--2020; 840{,}058 raw rows across 773 races) and Endurance-Data (2021--2023; 346{,}171 raw rows across 267 races), totaling 1{,}186{,}229 raw records across 1{,}040 races organized into three linked relational tables (\texttt{Results}, \texttt{Athletes}, \texttt{Races}) whose keys and counts match archived raw snapshots with zero discrepancy. Table~\ref{tab:waterfall} details the uniform cohort selection and quality-control (QC) waterfall:
+The analytical dataset integrates race records from Kaggle (2004--2020; 840{,}058 raw rows across 773 races)~\cite{kaggle_dataset} and Endurance-Data (2021--2023; 346{,}171 raw rows across 267 races)~\cite{endurance_dataset}, totaling 1{,}186{,}229 raw records across 1{,}040 races organized into three linked relational tables (\texttt{Results}, \texttt{Athletes}, \texttt{Races}) whose keys and counts match archived raw snapshots with zero discrepancy. Table~\ref{tab:waterfall} details the uniform cohort selection and quality-control (QC) waterfall:
 
 \begin{table}[htbp]
 \centering
@@ -649,13 +649,14 @@ vol.~102, no.~477, pp.~359--378, 2007.
 \newblock \doi{10.1198/016214506000001437}
 
 \bibitem{kaggle_dataset}
-``Ironman 70.3 races 2004--2020,''
-Kaggle Dataset (CC0: Public Domain). [Online].
-Available: \url{https://www.kaggle.com/datasets/2653786}
+aiaiaidavid,
+``Ironman 70.3 race data between 2004 and 2020,''
+Kaggle Dataset. [Online].
+Available: \url{https://www.kaggle.com/datasets/aiaiaidavid/ironman-703-race-data-between-2004-and-2020}
 
 \bibitem{endurance_dataset}
 Endurance-Data,
-``Endurance-data triathlon race results (2021--2023).'' [Online].
+``Endurance-Data triathlon race results (2021--2023).'' [Online].
 Available: \url{https://www.endurance-data.com}
 
 \bibitem{repo_artifact}
