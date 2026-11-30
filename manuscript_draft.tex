@@ -1,0 +1,692 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{cite}
+\usepackage{microtype}
+\usepackage{authblk}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[unicode]{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue,
+    pdftitle={Race-Progression Finish Time Prediction in IRONMAN 70.3 Triathlons: Evaluating Discipline Information Value, Venue Generalization, and Prediction Uncertainty via Supervised Learning}
+}
+\providecommand{\doi}[1]{doi: \href{https://doi.org/#1}{#1}}
+
+% ---------------------------------------------------------------
+% Title
+% ---------------------------------------------------------------
+\title{\textbf{Race-Progression Finish Time Prediction in IRONMAN 70.3 Triathlons: Evaluating Discipline Information Value, Venue Generalization, and Prediction Uncertainty via Supervised Learning}}
+
+% ---------------------------------------------------------------
+% Authors (5 authors matching project submission)
+% ---------------------------------------------------------------
+\author[1]{Truong Minh Khue}
+\author[1]{Do Thi Gia Hoi}
+\author[1]{Nguyen Song Thu}
+\author[1]{Pham Phuong Thao}
+\author[1]{Pham Thi Anh Dao}
+\affil[1]{Department of Artificial Intelligence, FPT University Da Nang, Vietnam}
+\affil[ ]{\texttt{fudaresearch@gmail.com}}
+
+\date{}
+
+\begin{document}
+
+\maketitle
+
+% ---------------------------------------------------------------
+% Abstract
+% ---------------------------------------------------------------
+\begin{abstract}
+Accurate finish-time forecasting during long-distance multi-sport competitions such as IRONMAN~70.3 triathlons (1.9\,km swim, 90\,km bike, and 21.1\,km run) supports athlete pacing and race-day operations. Although prior studies have applied machine learning to pre-race covariates~\cite{thuany2025modeling} or modeled split-discipline correlations~\cite{nikolaidis2023predicting}, the isolated predictive gain of sequential mid-race updates, the cross-source transferability of un-normalized venue identifiers, and the calibration of out-of-period prediction intervals have not been jointly quantified on a unified, design-locked cohort.
+
+We formulate finish-time prediction as a supervised regression problem evaluated across three checkpoints on an identical paired cohort of 1{,}152{,}545 quality-controlled age-group finishes across 1{,}028 races (2004--2023; audited from 1{,}152{,}658 pre-QC entries after removing 113 records violating $\text{FinishTime} > \text{SwimTime} + \text{BikeTime}$ in 2021--2023): $C_0$ (pre-race attributes), $C_1$ (post-swim, adding swim time), and $C_2$ (post-bike, adding bike time), comparing the non-venue feature set $F_{\text{base}}$ (gender M/F, age band, athlete country ISO, event year, and active splits) against the full feature set $F_{\text{venue}}$ ($F_{\text{base}}$ plus raw \texttt{eventlocation}). Models are evaluated under two chronological, race-disjoint phases: Phase~I (Kaggle within-source: train 2004--2016, $N=495{,}489$; calibration 2017--2018, $N=201{,}778$; test 2019--2020, $N=125{,}912$, 127 races) and Phase~II (cross-period and cross-source: train 2004--2018, $N=697{,}267$; calibration 2019--2020, $N=125{,}912$; test 2021--2023 Endurance-Data, $N=329{,}366$, 258 races), with 10{,}000 within-year race-cluster bootstrap confidence intervals.
+
+Across every method, sequential swim and bike updates monotonically reduced prediction error. For development-tuned CatBoost (\texttt{CB\_point}, L2/RMSE loss, 3 seeds), MAE decreased from 36.22 ($C_0$) to 28.41 ($C_1$, $\Delta=-7.80$\,min, 95\% CI $[-8.58, -6.96]$) and 14.33\,min ($C_2$, $-14.08$\,min, $[-15.55, -12.32]$) in Phase~I, and from 42.13 ($C_0$) to 33.82 ($C_1$, $-8.31$\,min, $[-9.19, -7.33]$) and 15.72\,min ($C_2$, $-18.11$\,min, $[-19.24, -17.10]$) in Phase~II. All learned models outperformed the checkpoint-aware median-remaining-time baseline~$B_2$ at all checkpoints (95\% CIs excluding zero; improvement up to 7.08--7.46\,min at $C_2$ across learned models). In Phase~I, tuned Random Forest (\texttt{RF\_tuned}) led at $C_0$ (36.06\,min, statistically tied with \texttt{q50} and \texttt{CB\_point}) while CatBoost median regression (\texttt{q50}, L1/pinball loss $\alpha=0.50$, which directly targets conditional medians under right-skewed finish times) led at $C_1$ (27.96\,min) and $C_2$ (14.15\,min, tied statistically with \texttt{CB\_point}). Under Phase~II's slower test cohort, however, \texttt{q50}'s lower median predictions amplified negative bias, and \texttt{RF\_tuned} achieved the lowest MAE at all three checkpoints (41.67, 33.40, and 15.69\,min), matching \texttt{CB\_point} statistically at $C_2$ ($\Delta=+0.03$\,min, $[-0.07, +0.12]$). Including raw \texttt{eventlocation} ($F_{\text{venue}}$ vs.\ $F_{\text{base}}$) improved \texttt{CB\_point} MAE at seen Phase~I venues at $C_2$ ($\Delta=-1.02$\,min, $[-1.71, -0.38]$), but degraded MAE at unseen raw strings at $C_0$ and $C_1$ ($+0.83$ to $+2.10$\,min); casing/naming mismatches placed 100\% of Phase~II test records in the unseen raw tier. For 80\%/90\% prediction intervals (seed 42), Conformalized Quantile Regression (CQR) achieved the lowest interval score in all six Phase~I settings (outperforming homoscedastic \texttt{Residual} intervals on interval score via heteroscedastic width adaptation despite \texttt{Residual} sitting slightly closer to nominal marginal coverage in Phase~I: 78.8--79.7\%/89.3--89.8\% vs.\ 78.4--79.0\%/88.3--89.0\%) and in Phase~II $C_0$--$C_1$; under cross-source shift, CQR exhibited stronger under-coverage at Phase~II $C_0$--$C_1$ (75.6--76.2\% / 86.4--86.7\%) before recovering nominal coverage at $C_2$ (82.7\% / 90.9\%), whereas \texttt{Residual} dropped to 70.3--73.8\% / 82.6--84.8\%.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Sports analytics; finish-time prediction; supervised learning; IRONMAN~70.3; sequential checkpoints; venue transferability; conformalized quantile regression.
+
+% ---------------------------------------------------------------
+% 1. Introduction
+% ---------------------------------------------------------------
+\section{Introduction}
+
+The IRONMAN~70.3---commonly known as the Half-Ironman---is a global long-distance triathlon comprising three sequential disciplines: a 1.9\,km (1.2-mile) open-water swim, a 90\,km (56-mile) bicycle leg, and a 21.1\,km (13.1-mile) half-marathon run, totaling 113.0\,km (70.3\,miles). Because amateur age-group athletes typically take four to eight hours to finish, reliable finish-time prediction and uncertainty bounds are directly useful for race-day pacing decisions, hydration/nutrition planning, and course staffing or cut-off operations.
+
+From a supervised-learning perspective, race-day finish-time prediction is naturally structured as a sequential decision problem. Prior to the start ($C_0$), only static registration and event covariates are known: athlete gender category, age band, country ISO code, race venue, and calendar year. As an athlete crosses intermediate timing mats, official split measurements arrive incrementally: post-swim ($C_1$) reveals swimming pace and water conditions, whereas post-bike ($C_2$) accounts for cumulative performance across over 80\% of the race distance and leaves only transitions and the half-marathon remaining. Evaluating models sequentially at $C_0$, $C_1$, and $C_2$ under a strict temporal, leakage-free protocol isolates both the real-time value of mid-race splits and the operational fragility of venue features and uncertainty calibration across years and data providers.
+
+\subsection{Literature Review and Related Work}
+
+Four lines of research directly inform this study:
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Pre-race demographic and geographic modeling.}
+  Thuany et al.~\cite{thuany2025modeling} modeled IRONMAN~70.3 age-group performance across 823{,}464 historical records using regression models (including Decision Tree, Random Forest~\cite{breiman2001rf}, XGBoost, and CatBoost~\cite{prokhorenkova2018catboost}, with Random Forest achieving the highest predictive accuracy at $R^2 = 0.27$) trained on sex, age group, country, and event location. Their results demonstrated that pre-race demographic and course metadata explain baseline population heterogeneity, but their formulation operated at a single static pre-race horizon without evaluating sequential in-race updates or cross-source venue string breaks.
+
+  \item \textbf{Split-discipline performance modeling.}
+  Nikolaidis et al.~\cite{nikolaidis2023predicting} examined relationships between individual swim, bike, and run splits and total finish time across 823{,}459 age-group finishes using regression and variance analyses. While highlighting the strong predictive associations of intermediate splits across age groups, their study relied on retrospective full-cohort regression rather than prospective out-of-period evaluation or checkpoint-aware baseline comparisons.
+
+  \item \textbf{Gradient boosting and tree ensembles on tabular mixed features.}
+  Random Forests~\cite{breiman2001rf} and CatBoost~\cite{prokhorenkova2018catboost} provide complementary inductive biases for heterogeneous tabular sports records. Whereas Random Forests rely on bagged decision trees over one-hot-encoded categorical indicators, CatBoost uses ordered boosting and target-aware ordered categorical statistics to handle high-cardinality string variables (such as \texttt{countryiso} and \texttt{eventlocation}) natively without explicit one-hot expansion.
+
+  \item \textbf{Distribution-free prediction intervals and proper scoring.}
+  Romano, Patterson, and Cand\`{e}s~\cite{romano2019conformalized} introduced Conformalized Quantile Regression (CQR), combining quantile regression with split-conformal calibration to yield heteroscedastic prediction intervals with finite-sample marginal coverage guarantees under data exchangeability. Gneiting and Raftery~\cite{gneiting2007scoring} formalized strictly proper interval scores that jointly penalize interval width and out-of-interval misses. How well quantile regression and CQR retain calibration under chronological non-exchangeability and cross-source shift in real endurance-sport archives remains an open empirical question.
+\end{enumerate}
+
+\subsection{Exploratory Two-Checkpoint Pilot (TCE) and Methodological Gaps}
+\label{sec:tce}
+
+Prior to designing the proposed three-checkpoint framework, an exploratory two-checkpoint experiment (hereafter TCE pilot) was conducted on the integrated Kaggle and Endurance-Data dataset~\cite{kaggle_dataset,endurance_dataset}; the original pilot notebook and audit scripts are archived in the project repository~\cite{repo_artifact} and independently replayed for numerical verification. Table~\ref{tab:tce} reports both the originally documented TCE figures and our independent exact-count replay (agreeing within 0.004\,min MAE).
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Exploratory two-checkpoint pilot (TCE) configuration and results. Pre-race features ($C_0$): binary gender, age band, continent, athlete type, and calendar year. Post-bike ($C_2$) injected \texttt{SwimTime} and \texttt{BikeTime} simultaneously (no post-swim $C_1$). Data split: trained on 2004--2020 ($N = 814{,}715$); tested on 2021--2023 ($N = 323{,}967$). Finish times were trimmed to full-sample P1/P99 and label encoders were fit prior to splitting.}
+\label{tab:tce}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Checkpoint} & \textbf{Model} & $N_{\text{fit}}$ & $N_{\text{test}}$
+  & \textbf{Reported MAE} & \textbf{Replay MAE} & \textbf{RMSE (min)} \\
+\midrule
+$C_0$ (pre-race)  & Linear Regression & 814{,}715 & 323{,}967 & 41.44 & 41.44 & 51.30 \\
+$C_0$ (pre-race)  & Random Forest     & 814{,}715 & 323{,}967 & 40.89 & 40.89 & 51.16 \\
+$C_2$ (post-bike) & Linear Regression & 814{,}715 & 323{,}967 & 16.81 & 16.81 & 34.89 \\
+$C_2$ (post-bike) & Random Forest     & 814{,}715 & 323{,}967 & 15.39 & 15.39 & 20.34 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Although RF MAE fell by 25.50\,min from $C_0$ to $C_2$ in the TCE, three methodological flaws prevent treating those figures as an unbiased benchmark:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Preprocessing and target leakage.} Full-sample P1/P99 finish-time trimming filtered extreme test observations using test-set percentiles, retained \texttt{PRO} athletes, inadvertently coerced Namibia's ISO string \texttt{"NA"} to missing values via default CSV NA-parsing in \texttt{Country}/\texttt{Continent} encoding, and fit feature encoders across the unsplit cohort.
+  \item \textbf{Conflated discipline contributions and absent domain baselines.} Injecting swim and bike splits simultaneously masked the isolated value of the post-swim checkpoint ($C_1$), and no checkpoint-aware split-addition baseline ($B_2$) was evaluated to separate algorithmic learning from elementary split arithmetic.
+  \item \textbf{Unquantified venue transferability and prediction uncertainty.} The TCE used a single 2021--2023 cut without a within-source temporal benchmark, lacked paired statistical inference, omitted seen-versus-unseen venue evaluation, and produced point predictions without uncertainty intervals.
+\end{enumerate}
+
+This work resolves these limitations through a fully design-locked, reproducible three-checkpoint pipeline implementing all three research questions on a strictly leakage-free cohort. Specifically, our primary contributions are:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Leakage-free, unified paired benchmark at million-record scale:} We audit and lock an exact paired cohort of 1{,}152{,}545 finishes across 1{,}028 races (2004--2023) with identical SHA-256 sample membership across pre-race ($C_0$), post-swim ($C_1$), and post-bike ($C_2$) checkpoints, strictly eliminating target trimming, encoder leakage, and Namibia \texttt{"NA"} parsing errors while providing exact replay verification of the TCE pilot.
+  \item \textbf{Quantified incremental value of mid-race splits and regime-specific loss trade-offs:} Across 10{,}000 within-year race-cluster bootstraps, we separate true algorithmic learning from split arithmetic ($B_2$), showing up to $7.08$--$7.46$\,min ($28.5$--$33.4\%$) MAE gains post-bike and explaining why conditional-median boosting (\texttt{q50}) leads in-source ($C_1$--$C_2$) whereas depth-regularized Random Forests (\texttt{RF\_tuned}) excel under cross-source cohort slowdown.
+  \item \textbf{Empirical diagnosis of raw venue string fragility:} Paired $F_{\text{venue}}$ versus $F_{\text{base}}$ ablations and REML variance decompositions reveal that while venue variance share nearly triples from $8.2$--$9.8\%$ ($C_0$) to $26.1$--$27.4\%$ ($C_2$), raw \texttt{eventlocation} strings only significantly help seen Phase~I courses post-bike ($-1.02$\,min), hurt unseen strings at $C_0$--$C_1$ ($+0.83$ to $+2.10$\,min), and collapse completely across Kaggle and Endurance-Data casing/naming conventions ($100\%$ unseen).
+  \item \textbf{Out-of-period conformal uncertainty evaluation:} Evaluating split-conformal \texttt{Residual}, raw \texttt{Quantile}, and \texttt{CQR} intervals across chronological and cross-source shift shows \texttt{CQR} shrinks 80\% median width by $57.5$--$60.5\%$ from $C_0$ to $C_2$, achieves the lowest interval score in 10 of 12 settings, and restores nominal coverage at $C_2$ ($82.7\%/90.9\%$) even when cross-source drift degrades pre-race and post-swim bands.
+\end{enumerate}
+
+% ---------------------------------------------------------------
+% 2. Research Objectives and Questions
+% ---------------------------------------------------------------
+\section{Research Objectives and Questions}
+
+We evaluate three completed empirical Research Questions (RQ1--RQ3) alongside pre-registered sensitivity and robustness checks:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{RQ1 -- Discipline incremental value and algorithmic benchmarking.}
+  \begin{itemize}
+    \item \textbf{RQ1a.} Across an identical paired cohort, how much do MAE, RMSE, Bias, and $P_{90}$ improve when progressing from pre-race ($C_0$) to post-swim ($C_1$) and post-bike ($C_2$), and how do learned models compare against the checkpoint-aware historical-median remaining-time baseline $B_2$ under 10{,}000 within-year race-cluster bootstraps?
+    \item \textbf{RQ1b.} Under identical $F_{\text{venue}}$ feature access, how do Linear Regression (LR), fixed and development-tuned Random Forests (\texttt{RF\_fixed}, \texttt{RF\_tuned}), CatBoost RMSE point regression (\texttt{CB\_point}), CatBoost median quantile regression (\texttt{q50}), and REML Hierarchical Regression (\texttt{Hier}, using the same five pre-race predictors via fixed effects $F_{\text{base}}$ plus random \texttt{eventlocation} intercepts) compare across within-source (Phase~I) and cross-source (Phase~II) chronological splits?
+  \end{itemize}
+
+  \item \textbf{RQ2 -- Venue identity contribution and cross-source transferability.}
+  Adding the raw \texttt{eventlocation} string ($F_{\text{venue}}$ versus $F_{\text{base}}$ in CatBoost, and REML random intercepts in \texttt{Hier} versus \texttt{OLS}) changes error differently depending on whether a test venue string was observed in training (\texttt{seen\_fit}), held out in calibration (\texttt{calibration\_only}), or unseen (\texttt{new}). How does venue identity behave across these tiers, and how do cross-source naming differences between Kaggle and Endurance-Data affect venue generalization?
+
+  \item \textbf{RQ3 -- Uncertainty quantification and interval calibration.}
+  Evaluated on reserved out-of-period calibration splits (2017--2018 for Phase~I; 2019--2020 for Phase~II), what empirical coverage, median width, and interval score do split-conformal \texttt{Residual} intervals, uncalibrated CatBoost \texttt{Quantile} intervals, and Conformalized Quantile Regression (\texttt{CQR}) achieve relative to 80\% and 90\% nominal targets across checkpoints?
+\end{itemize}
+
+% ---------------------------------------------------------------
+% 3. Methodology
+% ---------------------------------------------------------------
+\section{Methodology}
+
+All experimental rules, sample IDs, hyperparameters, pairing definitions, and scoring formulas were frozen in a SHA-256-verified configuration archive prior to test-set model fitting and scoring. Table~\ref{tab:notation} summarizes checkpoint and feature-set notation.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Summary of locked checkpoint and feature-set notation.}
+\label{tab:notation}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Symbol} & \textbf{Definition} \\
+\midrule
+$C_0$ & Pre-race checkpoint: static athlete and event covariates only ($S_{0,i} = 0$) \\
+$C_1$ & Post-swim checkpoint: $C_0$ covariates plus official swim time $W_i$ ($S_{1,i} = W_i$) \\
+$C_2$ & Post-bike checkpoint: $C_1$ covariates plus official bike time $B_i$ ($S_{2,i} = W_i + B_i$) \\
+$F_{\text{base}}$ & Non-venue feature set: \texttt{gender}, \texttt{ageband}, \texttt{eventyear}, \texttt{countryiso} (plus active splits at $C_1/C_2$) \\
+$F_{\text{venue}}$ & Full feature set: $F_{\text{base}}$ plus raw \texttt{eventlocation} string (and active checkpoint splits) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Study Cohort, Data Integration, and Quality Control}
+
+The analytical dataset integrates race records from Kaggle (2004--2020; 840{,}058 raw rows across 773 races)~\cite{kaggle_dataset} and Endurance-Data (2021--2023; 346{,}171 raw rows across 267 races)~\cite{endurance_dataset}, totaling 1{,}186{,}229 raw records across 1{,}040 races organized into three linked relational tables (\texttt{Results}, \texttt{Athletes}, \texttt{Races}) whose keys and counts match archived raw snapshots with zero discrepancy. Table~\ref{tab:waterfall} details the uniform cohort selection and quality-control (QC) waterfall:
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Cohort construction and uniform quality-control waterfall across 2004--2023.}
+\label{tab:waterfall}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{l X r r r}
+\toprule
+\textbf{Step} & \textbf{Selection / Audit Rule} & \textbf{Excluded} & \textbf{Retained Rows} & \textbf{Races} \\
+\midrule
+0 & Raw integrated records (Kaggle 2004--2020 + Endurance 2021--2023) & --- & 1{,}186{,}229 & 1{,}040 \\
+1 & Exclude \texttt{AthleteType = Relay} (all in 2021--2023) & 3{,}455 & 1{,}182{,}774 & 1{,}039 \\
+2 & Exclude \texttt{AthleteType = Professional} (all in 2021--2023) & 3{,}360 & 1{,}179{,}414 & 1{,}037 \\
+3 & Exclude \texttt{AgeGroup = "00"} (all in 2004--2020) & 16{,}611 & 1{,}162{,}803 & 1{,}034 \\
+4 & Retain standardized 5-year brackets 18--24 through 70--74 & 542 & 1{,}162{,}261 & 1{,}034 \\
+5 & Retain valid gender $\in \{\text{M}, \text{F}\}$ & 0 & 1{,}162{,}261 & 1{,}034 \\
+6--8 & Require finite positive \texttt{SwimTime}, \texttt{BikeTime}, and \texttt{FinishTime} & 9{,}603 & 1{,}152{,}658 & 1{,}028 \\
+\midrule
+9 (QC) & Uniform audit: enforce $\text{FinishTime} > \text{SwimTime} + \text{BikeTime}$ & 113 & \textbf{1{,}152{,}545} & \textbf{1{,}028} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Key cohort and QC principles enforced throughout the main protocol include:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{String preservation without target trimming.} CSV ingestion used \texttt{keep\_default\_na=False} so Namibia's ISO code (\texttt{"NA"}) remained valid rather than being parsed as missing. In accordance with the frozen protocol, raw \texttt{eventlocation} strings were passed verbatim without whitespace stripping or manual alias substitution. Finish times were never percentile-trimmed.
+  \item \textbf{Complete-case paired guarantee across checkpoints.} Requiring finite positive swim, bike, and finish times simultaneously ensures identical record counts and sample SHA-256 hashes across $C_0$, $C_1$, and $C_2$, avoiding differential sample attrition across checkpoints.
+  \item \textbf{Uniform logical-consistency audit and 144-record sensitivity flag.} Applying $\text{FinishTime} > \text{SwimTime} + \text{BikeTime}$ uniformly across all 20 calendar years flagged zero records in 2004--2020 and excluded exactly 113 records in 2021--2023 (58 in 2021, 46 in 2022, 9 in 2023), leaving \textbf{1{,}152{,}545} finishes for main evaluation. Additionally, 144 Endurance-Data test records satisfied $\text{FinishTime} > \text{SwimTime} + \text{BikeTime}$ yet exhibited $\text{FinishTime} < \text{SwimTime} + \text{BikeTime} + \text{RunTime}$ (with $T_1 = T_2 = 0$ across all 329{,}479 eligible Endurance entries). Under a pre-registered QC sensitivity rule, those 144 records were retained in main scoring and audited via a paired drop-144 sensitivity run.
+\end{enumerate}
+
+\subsection{Race-Progression Checkpoints and Leakage Guardrail}
+
+For entry $i$, the prediction target is total official finish time $Y_i \in \mathbb{R}^+$ (stored and fit in seconds; evaluated in minutes). Under full feature set $F_{\text{venue}}$:
+\begin{align}
+  C_0: \quad & X_{0,i} = [\text{Gender}_i,\; \text{AgeBand}_i,\; \text{EventYear}_i,\; \text{CountryISO}_i,\; \text{EventLocation}_i], & S_{0,i} &= 0, \\
+  C_1: \quad & X_{1,i} = [X_{0,i},\; W_i], & S_{1,i} &= W_i, \\
+  C_2: \quad & X_{2,i} = [X_{0,i},\; W_i,\; B_i], & S_{2,i} &= W_i + B_i,
+\end{align}
+where $\text{AgeBand}_i \in \{18, 25, \dots, 70\}$ denotes the integer lower bound of the five-year bracket, $W_i$ is official \texttt{SwimTime}, and $B_i$ is official \texttt{BikeTime}. Feature set $F_{\text{base}}$ omits $\text{EventLocation}_i$. Running split (\texttt{RunTime}), transition times ($T_1$, $T_2$), rankings, split ratios, and any post-race derived fields are strictly excluded from all predictors; each run asserts exact feature-allowlist conformance prior to scoring.
+
+\subsection{Development and Evaluation Partitioning}
+\label{sec:temporal}
+
+Hyperparameter tuning was isolated from both calibration and test partitions using two chronological development folds drawn prior to 2017:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Development Fold D1:} fit 2004--2012, validation 2013--2014.
+  \item \textbf{Development Fold D2:} fit 2004--2014, validation 2015--2016.
+\end{itemize}
+
+Final models were evaluated on two strictly chronological, race-disjoint out-of-period phases (Table~\ref{tab:temporal_split}). All rows belonging to a given \texttt{raceid} fall into exactly one partition role.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Locked development and evaluation splits in the main protocol (post-QC counts).}
+\label{tab:temporal_split}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{l >{\hsize=1.15\hsize\raggedright\arraybackslash}X >{\hsize=0.95\hsize\centering\arraybackslash}X >{\hsize=0.95\hsize\centering\arraybackslash}X >{\hsize=0.95\hsize\centering\arraybackslash}X}
+\toprule
+\textbf{Phase} & \textbf{Sources (Fit / Calib / Test)} & \textbf{Fit Years ($N$, Races)} & \textbf{Calib Years ($N$, Races)} & \textbf{Test Years ($N$, Races)} \\
+\midrule
+Phase~I  & Kaggle / Kaggle / Kaggle    & 2004--2016 (495{,}489; 440) & 2017--2018 (201{,}778; 203) & 2019--2020 (125{,}912; 127) \\
+Phase~II & Kaggle / Kaggle / Endurance & 2004--2018 (697{,}267; 643) & 2019--2020 (125{,}912; 127) & 2021--2023 (329{,}366; 258) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Note that in Phase~II, both calendar period and data provider change simultaneously between calibration (2019--2020 Kaggle) and test (2021--2023 Endurance-Data), so Phase~II intentionally evaluates combined temporal drift, source-coverage shift, and event-composition changes.
+
+\subsection{Domain Baselines}
+\label{sec:baselines}
+
+Three historical-median baselines were fit exclusively on each training split (\texttt{fit}):
+\begin{itemize}[leftmargin=*]
+  \item $B_0$ \textbf{(Global median):} $\hat{Y}_{B_0,i} = \mathrm{Median}(Y_{\text{fit}})$.
+  \item $B_1$ \textbf{(Gender--age median, $C_0$ only):} $\hat{Y}_{B_1,i} = \mathrm{Median}(Y_{\text{fit}} \mid \text{Gender}_i, \text{AgeBand}_i)$ with fallback below 30 training observations to gender median and then global median.
+  \item $B_2$ \textbf{(Checkpoint-aware median-remaining-time baseline):}
+  \begin{equation}
+    \hat{Y}_{B_2,i} = S_{t,i} + \mathrm{Median}\bigl(Y_{\text{fit}} - S_t \mid \text{Gender}_i, \text{AgeBand}_i\bigr),
+  \end{equation}
+  using the same minimum-30 hierarchical fallback ($\text{Gender}\times\text{AgeGroup} \to \text{Gender} \to \text{Overall fit}$). At $C_0$ ($S_{0,i}=0$), $B_1$ and $B_2$ produce identical predictions.
+\end{itemize}
+
+\subsection{Supervised Models, Hyperparameter Tuning, and Hierarchical Regression}
+
+Experiments ran in Python~3.13.14 (\texttt{numpy==2.5.1}, \texttt{pandas==3.0.3}, \texttt{pyarrow==25.0.0}, \texttt{scipy==1.18.0}, \texttt{scikit-learn==1.9.0}, \texttt{catboost==1.2.10}).
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Shared preprocessing for LR, RF, and \texttt{Hier}:} Categorical predictors were transformed via \texttt{OneHotEncoder(handle\_unknown="ignore")} (unknown test categories map to all-zero indicator vectors), and numeric predictors were scaled via \texttt{StandardScaler}, both fit solely on the active training partition.
+  \item \textbf{Linear Regression (\texttt{LR}):} Ordinary least squares (\texttt{LinearRegression(tol=1e-9)}) on $F_{\text{venue}}$ (evaluated at seed 42; deterministic). An auxiliary fixed-effects \texttt{OLS} model ($F_{\text{base}}$, without \texttt{eventlocation}) was also recorded as the direct non-hierarchical comparator for \texttt{Hier} in RQ2.
+  \item \textbf{Fixed and Tuned Random Forests (\texttt{RF\_fixed}, \texttt{RF\_tuned}):} Both fit on $F_{\text{venue}}$ across three training seeds (42, 2026, 31415). \texttt{RF\_fixed} preserves the TCE pilot hyperparameters (\texttt{n\_estimators=200}, \texttt{max\_depth=12}, \texttt{min\_samples\_leaf=50}, \texttt{max\_features=1.0}). \texttt{RF\_tuned} fixes \texttt{n\_estimators=300} and selects \texttt{max\_depth}, \texttt{min\_samples\_leaf}, and \texttt{max\_features} on \texttt{D1/D2} using a parsimony rule within 0.1\,min of minimum validation MAE (preferring shallower depth, larger leaf size, then smaller \texttt{max\_features}).
+  \item \textbf{CatBoost Point and Quantile Models (\texttt{CB\_point}, \texttt{CB\_base}, \texttt{q05--q95}):} CatBoost models receive native categorical columns (\texttt{gender}, \texttt{countryiso}, and \texttt{eventlocation} when in $F_{\text{venue}}$) alongside unscaled numeric covariates. Grid search over \texttt{depth} $\in \{4,6,8\}$, \texttt{learning\_rate} $\in \{0.03,0.08\}$, and \texttt{l2\_leaf\_reg} $\in \{3,10\}$ with early stopping on \texttt{D1/D2} selected configurations and fixed refit tree counts (Table~\ref{tab:hyperparams}); final training did not access calibration or test labels. \texttt{CB\_point} (RMSE/L2 loss, $F_{\text{venue}}$), \texttt{CB\_base} (RMSE/L2 loss, $F_{\text{base}}$ without \texttt{eventlocation}), and \texttt{q50} ($F_{\text{venue}}$, L1/pinball quantile loss $\alpha=0.50$, included alongside \texttt{CB\_point} because conditional medians directly minimize MAE under right-skewed finish distributions) ran across seeds (42, 2026, 31415); bound quantiles (\texttt{q05}, \texttt{q10}, \texttt{q90}, \texttt{q95}) ran at seed 42 for main RQ3 tables and seeds (2026, 31415) for interval seed-sensitivity checks.
+  \item \textbf{Location-Based Hierarchical Regression (\texttt{Hier}):} A linear mixed-effects model $Y_{ij} = X_{ij}\boldsymbol{\beta} + u_j + \epsilon_{ij}$ with fixed effects $F_{\text{base}}$ (QR column-pivoted full-rank basis) and random venue intercept $u_j \sim \mathcal{N}(0, \sigma_u^2)$ grouped by raw \texttt{eventlocation}, estimated via Restricted Maximum Likelihood (REML)~\cite{patterson1971reml} using exact bounded scalar profiled log-likelihood optimization (\texttt{scipy.optimize.minimize\_scalar}, \texttt{xatol=1e-8}). All six development fold $\times$ checkpoint fits converged successfully (\texttt{converged=True}). Unseen test venue strings receive $u_j = 0$.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Locked model hyperparameters selected on development folds D1/D2 (prior to test evaluation).}
+\label{tab:hyperparams}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+\textbf{Model} & \textbf{CP} & \textbf{Selected Configuration} \\
+\midrule
+\texttt{RF\_fixed} & $C_0$--$C_2$ & \texttt{n\_estimators=200}, \texttt{max\_depth=12}, \texttt{min\_samples\_leaf=50}, \texttt{max\_features=1.0} \\
+\texttt{RF\_tuned} & $C_0$ / $C_1$ / $C_2$ & \texttt{300} trees; (\texttt{None}, 20, 0.7) / (20, 50, 1.0) / (20, 20, 0.7) for (\texttt{max\_depth}, \texttt{min\_leaf}, \texttt{max\_feat}) \\
+\texttt{CB\_point} & $C_0$ / $C_1$ / $C_2$ & \texttt{depth=4}, \texttt{l2\_leaf\_reg=10}; (\texttt{lr=0.03}, 457 rounds) / (\texttt{0.08}, 235) / (\texttt{0.03}, 764) \\
+\texttt{CB\_quantile} & $C_0$ / $C_1$ / $C_2$ & \texttt{depth=4}, (\texttt{lr=0.08, l2=10}) / (\texttt{0.03, 10}) / (\texttt{0.03, 3}); rounds 101--257 / 299--704 / 683--873 by $\alpha$ \\
+\texttt{Hier} (REML) & $C_0$--$C_2$ & Exact profiled REML with $F_{\text{base}}$ fixed effects and \texttt{eventlocation} random intercept \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Geographic Stratification, Prediction Intervals, Inference, and Robustness}
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Venue generalization tiers (\texttt{RQ2}).} Each test \texttt{raceid} was classified by exact un-normalized \texttt{eventlocation} string matching against training and calibration sets into \texttt{seen\_fit} (present in training), \texttt{calibration\_only} (absent in training, present in calibration), \texttt{new} (absent in both), or \texttt{unverified} (empty string; 0 rows). In Phase~I, test records split across \texttt{seen\_fit} (77{,}565 rows, 72 races), \texttt{calibration\_only} (27{,}828 rows, 34 races), and \texttt{new} (20{,}519 rows, 21 races). In Phase~II, because Endurance-Data strings differed in casing and naming conventions from Kaggle strings (e.g., \texttt{"Ironman 70.3 Augusta"} vs.\ \texttt{"IRONMAN 70.3 Augusta"}), all 329{,}366 test rows (258 races) fell into \texttt{new}. An auxiliary manual web-verified mapping confirmed 6 Endurance races (11{,}498 rows) matched previously seen physical host cities, leaving 252 races unverified at city level.
+  \item \textbf{Prediction interval methods (\texttt{RQ3}).} For nominal levels $1-\alpha \in \{0.80, 0.90\}$:
+    (i)~\emph{Residual} intervals form symmetric split-conformal bands~\cite{lei2018split} $\hat{Y}_i \pm r_{1-\alpha}$ around \texttt{CB\_point}, where $r_{1-\alpha}$ is the $\lceil (n_{\text{cal}}+1)(1-\alpha)\rceil$-th smallest absolute calibration error;
+    (ii)~\emph{Quantile} intervals use sorted raw CatBoost quantile predictions ($\hat{q}_{0.10},\hat{q}_{0.90}$ for 80\%; $\hat{q}_{0.05},\hat{q}_{0.95}$ for 90\%, sorting $\{\hat{q}_{0.05},\hat{q}_{0.10},\hat{q}_{0.90},\hat{q}_{0.95}\}$ per row to enforce non-crossing);
+    (iii)~\emph{CQR}~\cite{romano2019conformalized} adjusts sorted quantile bounds $[\hat{q}_{\text{lo}}, \hat{q}_{\text{hi}}]$ by adding a non-negative conformal margin $c_{1-\alpha} = \max(0, s_{(k)})$ obtained from calibration nonconformity scores $s_j = \max(\hat{q}_{\text{lo},j} - Y_j,\, Y_j - \hat{q}_{\text{hi},j})$.
+    Intervals are evaluated by inclusive empirical coverage, median width (min), and mean Winkler/Gneiting interval score~\cite{gneiting2007scoring}:
+    \begin{equation}
+      \mathrm{IS}_\alpha([l_i, u_i], Y_i) = (u_i - l_i) + \frac{2}{\alpha}(l_i - Y_i)\mathbf{1}\{Y_i < l_i\} + \frac{2}{\alpha}(Y_i - u_i)\mathbf{1}\{Y_i > u_i\}.
+    \end{equation}
+  \item \textbf{Point metrics and race-cluster bootstrap inference.} Letting $e_{i,s} = \hat{Y}_{i,s} - Y_i$ (in minutes) for record $i \in \{1,\dots,N\}$ and seed $s \in \{1,\dots,S\}$, per-record mean absolute error across seeds is $a_i = \frac{1}{S}\sum_{s=1}^S |e_{i,s}|$, yielding $\mathrm{MAE} = \frac{1}{N}\sum_{i=1}^N a_i$, $P_{90} = \mathrm{Quantile}_{0.90}(\{a_i\})$, $\mathrm{RMSE} = \sqrt{\frac{1}{NS}\sum_{i,s} e_{i,s}^2}$, $\mathrm{Bias} = \frac{1}{NS}\sum_{i,s} e_{i,s}$, equal-race MAE (unweighted mean of race-level mean $a_i$), and cross-seed SD of per-seed MAE. Skill over $B_2$ is $(1 - \mathrm{MAE}_{\mathrm{model}}/\mathrm{MAE}_{B_2})\times 100\%$. For paired differences $\Delta\mathrm{MAE} = \mathrm{MAE}_{\mathrm{left}} - \mathrm{MAE}_{\mathrm{right}}$, 95\% percentile confidence intervals were estimated using $10{,}000$ cluster bootstrap resamples of intact \texttt{raceid} clusters within each calendar year (\texttt{seed=42}).
+  \item \textbf{Robustness and alternative-target extensions.} Supplementary checks evaluated: (a) removing the 144 flagged Phase~II records; (b) five random race-level 70/15/15 splits within 2004--2020 with nested GroupKFold tuning at training seed 42, plus 5-group venue-name holdouts and checkpoint-wise availability rebuilding; (c) predicting remaining time $R_t = Y - S_t$ directly with \texttt{CB\_point} seed 42; (d) predicting \texttt{RunTime} directly at $C_2$; and (e) a common-cohort re-fit of the TCE pilot feature/encoder specification (without P1/P99 trimming or PRO entries) for historical reference rather than cross-representation superiority claims.
+\end{enumerate}
+
+% ---------------------------------------------------------------
+% 4. Results
+% ---------------------------------------------------------------
+\section{Results}
+
+\subsection{RQ1: Point-Prediction Accuracy, Checkpoint Value, and Model Comparison}
+
+Table~\ref{tab:rq1_main} summarizes complete test-set metrics across all baselines and learned models in Phase~I ($N=125{,}912$, 127 races) and Phase~II ($N=329{,}366$, 258 races), and Table~\ref{tab:rq1_deltas} reports paired 95\% race-cluster bootstrap confidence intervals for sequential checkpoint gains and pairwise model comparisons.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Complete RQ1 point-prediction results across Phase~I (test 2019--2020, $N=125{,}912$, 127 races) and Phase~II (test 2021--2023, $N=329{,}366$, 258 races). Metrics are in minutes ($\text{Bias} = \hat{Y}-Y$); Eq-Race is unweighted mean MAE across races; Skill is MAE reduction relative to same-checkpoint $B_2$. Bold indicates the best value in each error column (lowest MAE, RMSE, $P_{90}$, and Eq-Race, including ties) among primary models in each $(\text{Phase}, \text{CP})$ cell.}
+\label{tab:rq1_main}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{lllrrrrrr}
+\toprule
+\textbf{Phase} & \textbf{CP} & \textbf{Model} & \textbf{MAE} & \textbf{RMSE} & \textbf{Bias} & \textbf{$P_{90}$} & \textbf{Eq-Race} & \textbf{Skill vs.\ $B_2$} \\
+\midrule
+\multirow{24}{*}{I (2019--2020)}
+  & $C_0$ & $B_0$                  & 40.03 & 50.38 & $-2.21$ & 80.75 & 40.67 & --- \\
+  & $C_0$ & $B_1$ / $B_2$          & 38.03 & 47.94 & $-1.60$ & 75.87 & 38.99 & --- \\
+  & $C_0$ & LR                     & 36.73 & 45.78 & $+5.48$ & 74.52 & 37.87 & $+3.41\%$ \\
+  & $C_0$ & Hier (REML)            & 36.71 & 45.74 & $+5.42$ & 74.45 & 37.84 & $+3.48\%$ \\
+  & $C_0$ & \texttt{RF\_fixed}     & 37.06 & 46.74 & $-0.38$ & 75.07 & 38.15 & $+2.53\%$ \\
+  & $C_0$ & \textbf{\texttt{RF\_tuned}} & \textbf{36.06} & \textbf{45.43} & $-0.27$ & \textbf{73.56} & \textbf{37.10} & $+5.16\%$ \\
+  & $C_0$ & \texttt{CB\_point}     & 36.22 & 45.65 & $-0.39$ & 73.91 & 37.36 & $+4.76\%$ \\
+  & $C_0$ & \texttt{q50}           & 36.17 & 45.78 & $-3.19$ & 73.97 & 37.15 & $+4.89\%$ \\
+\cmidrule{2-9}
+  & $C_1$ & $B_0$                  & 40.03 & 50.38 & $-2.21$ & 80.75 & 40.67 & --- \\
+  & $C_1$ & $B_2$                  & 34.55 & 43.59 & $-1.64$ & 68.67 & 35.61 & --- \\
+  & $C_1$ & LR                     & 30.77 & 39.60 & $+7.25$ & 61.68 & 32.28 & $+10.94\%$ \\
+  & $C_1$ & Hier (REML)            & 30.62 & 39.20 & $+7.09$ & 61.57 & 32.14 & $+11.37\%$ \\
+  & $C_1$ & \texttt{RF\_fixed}     & 28.66 & 36.47 & $+0.87$ & 57.56 & 30.07 & $+17.05\%$ \\
+  & $C_1$ & \texttt{RF\_tuned}     & 28.42 & 36.28 & $+0.74$ & \textbf{57.34} & 29.86 & $+17.73\%$ \\
+  & $C_1$ & \texttt{CB\_point}     & 28.41 & \textbf{36.04} & $+1.95$ & 57.46 & 29.90 & $+17.76\%$ \\
+  & $C_1$ & \textbf{\texttt{q50}}  & \textbf{27.96} & 36.06 & $-2.17$ & 57.58 & \textbf{29.51} & $+19.06\%$ \\
+\cmidrule{2-9}
+  & $C_2$ & $B_0$                  & 40.03 & 50.38 & $-2.21$ & 80.75 & 40.67 & --- \\
+  & $C_2$ & $B_2$                  & 21.23 & 27.20 & $-2.37$ & 41.77 & 21.40 & --- \\
+  & $C_2$ & LR                     & 14.89 & 19.31 & $+2.68$ & 31.22 & 14.78 & $+29.88\%$ \\
+  & $C_2$ & Hier (REML)            & 14.88 & 19.30 & $+2.67$ & 31.22 & 14.78 & $+29.89\%$ \\
+  & $C_2$ & \texttt{RF\_fixed}     & 15.19 & 19.92 & $+0.13$ & 32.18 & 14.91 & $+28.45\%$ \\
+  & $C_2$ & \texttt{RF\_tuned}     & 15.00 & 19.65 & $+0.60$ & 31.86 & 14.69 & $+29.35\%$ \\
+  & $C_2$ & \texttt{CB\_point}     & 14.33 & \textbf{18.63} & $+1.01$ & \textbf{30.04} & 14.32 & $+32.48\%$ \\
+  & $C_2$ & \textbf{\texttt{q50}}  & \textbf{14.15} & 18.69 & $-1.46$ & 30.10 & \textbf{14.15} & $+33.35\%$ \\
+\midrule
+\multirow{24}{*}{II (2021--2023)}
+  & $C_0$ & $B_0$                  & 45.35 & 57.15 & $-11.97$ & 94.15 & 45.69 & --- \\
+  & $C_0$ & $B_1$ / $B_2$          & 43.06 & 54.31 & $-10.26$ & 88.08 & 43.68 & --- \\
+  & $C_0$ & LR                     & 41.70 & \textbf{51.86} & $-0.47$ & 83.92 & \textbf{41.69} & $+3.16\%$ \\
+  & $C_0$ & Hier (REML)            & 41.68 & 51.87 & $-0.76$ & \textbf{83.91} & 41.88 & $+3.21\%$ \\
+  & $C_0$ & \texttt{RF\_fixed}     & 42.06 & 52.71 & $-4.77$ & 85.28 & 42.54 & $+2.31\%$ \\
+  & $C_0$ & \textbf{\texttt{RF\_tuned}} & \textbf{41.67} & 52.47 & $-7.56$ & 85.49 & 42.02 & $+3.23\%$ \\
+  & $C_0$ & \texttt{CB\_point}     & 42.13 & 53.09 & $-9.18$ & 85.96 & 42.47 & $+2.15\%$ \\
+  & $C_0$ & \texttt{q50}           & 42.58 & 54.05 & $-13.23$ & 88.44 & 43.06 & $+1.10\%$ \\
+\cmidrule{2-9}
+  & $C_1$ & $B_0$                  & 45.35 & 57.15 & $-11.97$ & 94.15 & 45.69 & --- \\
+  & $C_1$ & $B_2$                  & 39.55 & 50.14 & $-9.91$ & 81.18 & 39.99 & --- \\
+  & $C_1$ & LR                     & 34.43 & 44.12 & $-0.50$ & 68.91 & 34.43 & $+12.96\%$ \\
+  & $C_1$ & Hier (REML)            & 34.40 & 44.13 & $-0.82$ & 68.96 & 34.41 & $+13.02\%$ \\
+  & $C_1$ & \texttt{RF\_fixed}     & 33.65 & 43.50 & $-4.69$ & 68.78 & 33.65 & $+14.94\%$ \\
+  & $C_1$ & \textbf{\texttt{RF\_tuned}} & \textbf{33.40} & \textbf{43.32} & $-4.56$ & \textbf{68.46} & \textbf{33.43} & $+15.57\%$ \\
+  & $C_1$ & \texttt{CB\_point}     & 33.82 & 43.87 & $-7.79$ & 69.94 & 33.84 & $+14.49\%$ \\
+  & $C_1$ & \texttt{q50}           & 33.96 & 44.50 & $-10.69$ & 71.98 & 33.98 & $+14.15\%$ \\
+\cmidrule{2-9}
+  & $C_2$ & $B_0$                  & 45.35 & 57.15 & $-11.97$ & 94.15 & 45.69 & --- \\
+  & $C_2$ & $B_2$                  & 23.15 & 30.03 & $-7.77$ & 49.10 & 23.14 & --- \\
+  & $C_2$ & LR                     & 16.55 & 22.53 & $-0.81$ & 34.57 & 16.50 & $+28.53\%$ \\
+  & $C_2$ & Hier (REML)            & 16.54 & 22.52 & $-0.85$ & 34.58 & 16.51 & $+28.55\%$ \\
+  & $C_2$ & \texttt{RF\_fixed}     & 15.81 & 21.04 & $-1.70$ & 33.57 & 15.93 & $+31.70\%$ \\
+  & $C_2$ & \textbf{\texttt{RF\_tuned}} & \textbf{15.69} & \textbf{20.88} & $-1.48$ & 33.29 & 15.81 & $+32.21\%$ \\
+  & $C_2$ & \texttt{CB\_point}     & 15.72 & 20.95 & $-1.77$ & \textbf{33.25} & \textbf{15.81} & $+32.10\%$ \\
+  & $C_2$ & \texttt{q50}           & 15.89 & 21.51 & $-4.97$ & 34.59 & 15.89 & $+31.36\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Paired $\Delta\mathrm{MAE}$ (minutes, left minus right) with 95\% percentile CIs from 10{,}000 within-year race-cluster bootstraps.}
+\label{tab:rq1_deltas}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{lllrrr}
+\toprule
+\textbf{Phase} & \textbf{Comparison} & \textbf{Scope} & $\Delta\mathrm{MAE}$ & \textbf{95\% CI} & \textbf{Excludes 0?} \\
+\midrule
+\multirow{16}{*}{I}
+  & \texttt{CB\_point} ($C_1 - C_0$) & Checkpoint gain & $-7.80$ & $[-8.58, -6.96]$ & Yes \\
+  & \texttt{CB\_point} ($C_2 - C_1$) & Checkpoint gain & $-14.08$ & $[-15.55, -12.32]$ & Yes \\
+  & \texttt{RF\_tuned} ($C_1 - C_0$) & Checkpoint gain & $-7.64$ & $[-8.50, -6.61]$ & Yes \\
+  & \texttt{RF\_tuned} ($C_2 - C_1$) & Checkpoint gain & $-13.42$ & $[-15.18, -11.19]$ & Yes \\
+  & \texttt{CB\_point} $-$ $B_2$ ($C_0$) & vs.\ $B_2$ & $-1.81$ & $[-2.49, -1.14]$ & Yes \\
+  & \texttt{CB\_point} $-$ $B_2$ ($C_1$) & vs.\ $B_2$ & $-6.13$ & $[-7.06, -5.16]$ & Yes \\
+  & \texttt{CB\_point} $-$ $B_2$ ($C_2$) & vs.\ $B_2$ & $-6.90$ & $[-7.76, -6.05]$ & Yes \\
+  & \texttt{CB\_point} $-$ \texttt{RF\_tuned} ($C_0$) & Model comparison & $+0.15$ & $[-0.18, +0.53]$ & No \\
+  & \texttt{CB\_point} $-$ \texttt{RF\_tuned} ($C_1$) & Model comparison & $-0.01$ & $[-0.60, +0.56]$ & No \\
+  & \texttt{CB\_point} $-$ \texttt{RF\_tuned} ($C_2$) & Model comparison & $-0.66$ & $[-1.22, -0.23]$ & Yes \\
+  & \texttt{q50} $-$ \texttt{CB\_point} ($C_0$) & Model comparison & $-0.05$ & $[-0.29, +0.26]$ & No \\
+  & \texttt{q50} $-$ \texttt{CB\_point} ($C_1$) & Model comparison & $-0.45$ & $[-0.75, -0.15]$ & Yes \\
+  & \texttt{q50} $-$ \texttt{CB\_point} ($C_2$) & Model comparison & $-0.18$ & $[-0.37, +0.01]$ & No \\
+  & \texttt{Hier} $-$ \texttt{LR} ($C_0$) & Mixed-effects vs.\ OLS & $-0.025$ & $[-0.080, +0.014]$ & No \\
+  & \texttt{Hier} $-$ \texttt{LR} ($C_1$) & Mixed-effects vs.\ OLS & $-0.149$ & $[-0.401, -0.006]$ & Yes \\
+  & \texttt{Hier} $-$ \texttt{LR} ($C_2$) & Mixed-effects vs.\ OLS & $-0.003$ & $[-0.004, -0.001]$ & Yes \\
+\midrule
+\multirow{16}{*}{II}
+  & \texttt{CB\_point} ($C_1 - C_0$) & Checkpoint gain & $-8.31$ & $[-9.19, -7.33]$ & Yes \\
+  & \texttt{CB\_point} ($C_2 - C_1$) & Checkpoint gain & $-18.11$ & $[-19.24, -17.10]$ & Yes \\
+  & \texttt{RF\_tuned} ($C_1 - C_0$) & Checkpoint gain & $-8.27$ & $[-9.18, -7.26]$ & Yes \\
+  & \texttt{RF\_tuned} ($C_2 - C_1$) & Checkpoint gain & $-17.70$ & $[-18.97, -16.60]$ & Yes \\
+  & \texttt{CB\_point} $-$ $B_2$ ($C_0$) & vs.\ $B_2$ & $-0.93$ & $[-1.13, -0.74]$ & Yes \\
+  & \texttt{CB\_point} $-$ $B_2$ ($C_1$) & vs.\ $B_2$ & $-5.73$ & $[-6.48, -4.90]$ & Yes \\
+  & \texttt{CB\_point} $-$ $B_2$ ($C_2$) & vs.\ $B_2$ & $-7.43$ & $[-7.98, -6.88]$ & Yes \\
+  & \texttt{CB\_point} $-$ \texttt{RF\_tuned} ($C_0$) & Model comparison & $+0.47$ & $[+0.18, +0.74]$ & Yes \\
+  & \texttt{CB\_point} $-$ \texttt{RF\_tuned} ($C_1$) & Model comparison & $+0.43$ & $[+0.17, +0.66]$ & Yes \\
+  & \texttt{CB\_point} $-$ \texttt{RF\_tuned} ($C_2$) & Model comparison & $+0.03$ & $[-0.07, +0.12]$ & No \\
+  & \texttt{q50} $-$ \texttt{CB\_point} ($C_0$) & Model comparison & $+0.45$ & $[+0.24, +0.65]$ & Yes \\
+  & \texttt{q50} $-$ \texttt{CB\_point} ($C_1$) & Model comparison & $+0.13$ & $[-0.10, +0.37]$ & No \\
+  & \texttt{q50} $-$ \texttt{CB\_point} ($C_2$) & Model comparison & $+0.17$ & $[-0.02, +0.36]$ & No \\
+  & \texttt{Hier} $-$ \texttt{LR} ($C_0$) & Mixed-effects vs.\ OLS & $-0.020$ & $[-0.052, +0.003]$ & No \\
+  & \texttt{Hier} $-$ \texttt{LR} ($C_1$) & Mixed-effects vs.\ OLS & $-0.023$ & $[-0.043, -0.003]$ & Yes \\
+  & \texttt{Hier} $-$ \texttt{LR} ($C_2$) & Mixed-effects vs.\ OLS & $-0.004$ & $[-0.007, +0.000]$ & No \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Key findings from RQ1 include:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Monotonic error reduction across checkpoints (RQ1a).} Every model and baseline improves significantly at each checkpoint (all 95\% CIs excluding zero). For \texttt{CB\_point}, adding \texttt{SwimTime} at $C_1$ reduces MAE by $7.80$\,min in Phase~I ($36.22 \to 28.41$\,min) and $8.31$\,min in Phase~II ($42.13 \to 33.82$\,min); adding \texttt{BikeTime} at $C_2$ lowers MAE by a further $14.08$\,min to $14.33$\,min in Phase~I and by $18.11$\,min to $15.72$\,min in Phase~II. Across $C_0 \to C_2$, $P_{90}$ error for \texttt{CB\_point} drops by $59.4\%$ in Phase~I ($73.91 \to 30.04$\,min) and $61.3\%$ in Phase~II ($85.96 \to 33.25$\,min).
+  \item \textbf{Consistent margin over $B_2$.} Across all 36 learned-model vs.\ $B_2$ comparisons (6 models $\times$ 2 phases $\times$ 3 checkpoints), every 95\% CI excludes zero. At $C_0$, learned models improve over $B_1/B_2$ by $0.47$--$1.96$\,min. At $C_1$ and $C_2$, tree ensembles extend this advantage substantially: \texttt{CB\_point} improves over $B_2$ by $6.13$\,min (Skill $+17.76\%$) and $6.90$\,min ($+32.48\%$) in Phase~I, and by $5.73$\,min ($+14.49\%$) and $7.43$\,min ($+32.10\%$) in Phase~II.
+  \item \textbf{Model regime differences across phases (RQ1b).} In Phase~I, \texttt{RF\_tuned} ($36.06$\,min), \texttt{q50} ($36.17$\,min), and \texttt{CB\_point} ($36.22$\,min) are statistically indistinguishable at $C_0$; at $C_1$, \texttt{q50} ($27.96$\,min) significantly outperforms \texttt{CB\_point} ($-0.45$\,min, $[-0.75, -0.15]$) and LR ($-2.80$\,min), while tying \texttt{RF\_tuned} ($-0.46$\,min, $[-0.99, +0.05]$); at $C_2$, \texttt{q50} ($14.15$\,min) and \texttt{CB\_point} ($14.33$\,min) tie statistically ($-0.18$\,min, $[-0.37, +0.01]$) and both outperform \texttt{RF\_tuned} ($15.00$\,min) and LR ($14.89$\,min). Because official finish-time residuals are right-skewed, optimizing L1/pinball loss ($\alpha=0.50$) yields lower predictions than L2/RMSE (\texttt{q50} bias $-3.19$, $-2.17$, $-1.46$\,min vs.\ $-0.39$, $+1.95$, $+1.01$\,min for \texttt{CB\_point} across Phase~I $C_0$--$C_2$) and aligns directly with MAE in-source. In Phase~II, where the test cohort finishes roughly $10$--$12$\,min slower than historical training medians, \texttt{q50}'s lower conditional-median predictions amplify negative bias ($-13.23$, $-10.69$, $-4.97$\,min vs.\ $-9.18$, $-7.79$, $-1.77$\,min for \texttt{CB\_point}), allowing \texttt{RF\_tuned} to lead at every checkpoint ($41.67$, $33.40$, and $15.69$\,min), outperforming \texttt{CB\_point} at $C_0$ ($-0.47$\,min) and $C_1$ ($-0.43$\,min) and matching it at $C_2$ ($\Delta=+0.03$\,min, $[-0.07, +0.12]$). Across both phases, \texttt{Hier} tracks LR within $|\Delta\mathrm{MAE}| \le 0.15$\,min, and cross-seed MAE SD remains low ($0.001$--$0.006$\,min for RF; $0.087$--$0.167$\,min for \texttt{CB\_point}; $0.039$--$0.180$\,min for \texttt{q50}).
+\end{enumerate}
+
+\subsection{RQ2: Venue Identity Value Across Seen and Unseen Raw Tiers}
+
+Table~\ref{tab:rq2} compares \texttt{CB\_point} ($F_{\text{venue}}$, with raw \texttt{eventlocation}) against \texttt{CB\_base} ($F_{\text{base}}$, the identical CatBoost architecture excluding \texttt{eventlocation}) stratified by exact raw string matching tier.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{RQ2 paired evaluation of raw \texttt{eventlocation} ($F_{\text{venue}}$ \texttt{CB\_point} minus $F_{\text{base}}$ \texttt{CB\_base}) across raw venue tiers.}
+\label{tab:rq2}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{lllrrrrrr}
+\toprule
+\textbf{Phase} & \textbf{CP} & \textbf{Raw Tier} & \textbf{Rows} & \textbf{Races} & \textbf{$F_{\text{venue}}$ MAE} & \textbf{$F_{\text{base}}$ MAE} & $\Delta\mathrm{MAE}$ & \textbf{95\% CI} \\
+\midrule
+\multirow{9}{*}{I}
+  & $C_0$ & \texttt{seen\_fit}         & 77{,}565 & 72 & 35.83 & 36.29 & $-0.46$ & $[-1.17, +0.25]$ \\
+  & $C_0$ & \texttt{calibration\_only} & 27{,}828 & 34 & 36.78 & 36.63 & $+0.15$ & $[-0.92, +1.31]$ \\
+  & $C_0$ & \texttt{new}               & 20{,}519 & 21 & 36.91 & 34.81 & $+2.10$ & $[+0.82, +3.56]$ \\
+\cmidrule{2-9}
+  & $C_1$ & \texttt{seen\_fit}         & 77{,}565 & 72 & 28.33 & 28.82 & $-0.50$ & $[-1.36, +0.41]$ \\
+  & $C_1$ & \texttt{calibration\_only} & 27{,}828 & 34 & 28.84 & 28.87 & $-0.03$ & $[-0.80, +0.82]$ \\
+  & $C_1$ & \texttt{new}               & 20{,}519 & 21 & 28.17 & 27.24 & $+0.93$ & $[+0.01, +1.97]$ \\
+\cmidrule{2-9}
+  & $C_2$ & \texttt{seen\_fit}         & 77{,}565 & 72 & 14.44 & 15.46 & $-1.02$ & $[-1.71, -0.38]$ \\
+  & $C_2$ & \texttt{calibration\_only} & 27{,}828 & 34 & 14.83 & 14.46 & $+0.37$ & $[-0.48, +1.37]$ \\
+  & $C_2$ & \texttt{new}               & 20{,}519 & 21 & 13.25 & 13.53 & $-0.28$ & $[-0.89, +0.37]$ \\
+\midrule
+\multirow{3}{*}{II}
+  & $C_0$ & \texttt{new} (all test)    & 329{,}366 & 258 & 42.13 & 41.30 & $+0.83$ & $[+0.56, +1.09]$ \\
+  & $C_1$ & \texttt{new} (all test)    & 329{,}366 & 258 & 33.82 & 32.95 & $+0.87$ & $[+0.57, +1.18]$ \\
+  & $C_2$ & \texttt{new} (all test)    & 329{,}366 & 258 & 15.72 & 15.58 & $+0.14$ & $[-0.08, +0.36]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two clear patterns emerge:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Benefit at seen venues only emerges significantly post-bike; unseen raw strings hurt early checkpoints.} In Phase~I \texttt{seen\_fit} venues ($N=77{,}565$), $F_{\text{venue}}$ yields non-significant differences at $C_0$ ($-0.46$\,min) and $C_1$ ($-0.50$\,min) before achieving a statistically significant reduction at $C_2$ ($\Delta=-1.02$\,min, $[-1.71, -0.38]$). Conversely, on \texttt{new} raw venue strings, including \texttt{eventlocation} significantly degrades performance at $C_0$ ($+2.10$\,min, $[+0.82, +3.56]$ in Phase~I; $+0.83$\,min, $[+0.56, +1.09]$ in Phase~II) and $C_1$ ($+0.93$\,min, $[+0.01, +1.97]$; $+0.87$\,min, $[+0.57, +1.18]$), while showing no statistically significant penalty at $C_2$ ($-0.28$ and $+0.14$\,min, CIs containing zero).
+  \item \textbf{Hierarchical REML vs.\ OLS and cross-source string breakdown.} Comparing \texttt{Hier} against fixed-effects \texttt{OLS} ($F_{\text{base}}$) in RQ2 diagnostics likewise improved Phase~I \texttt{seen\_fit} MAE at $C_2$ ($-0.95$\,min, $[-1.49, -0.43]$) while degrading unseen \texttt{new} venues at $C_0$ ($+0.33$\,min in Phase~I; $+0.19$\,min in Phase~II) and Phase~II $C_1$ ($+0.31$\,min) due to shifts in REML fixed-effect estimates. Because Endurance-Data formatted race titles differently from Kaggle (e.g., title-case \texttt{"Ironman 70.3 ..."} vs.\ uppercase \texttt{"IRONMAN 70.3 ..."}), exact string matching treated 100\% of Phase~II records as \texttt{new}---converting potential seen-city signal into un-aliased noise.
+\end{enumerate}
+
+\subsection{RQ3: Prediction Interval Calibration, Width, and Interval Score}
+
+Table~\ref{tab:rq3} reports main RQ3 interval performance (seed 42) across both phases, checkpoints, and nominal levels.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{RQ3 prediction interval results at seed 42 (calibrated on 2017--2018 for Phase~I and 2019--2020 for Phase~II). Cov.\ Diff = empirical coverage minus nominal target (percentage points, pp); lower Interval Score (IS, min) is better. Bold marks the lowest IS in each $(\text{Phase}, \text{CP}, \text{Target})$ group.}
+\label{tab:rq3}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{lll rrr rrr}
+\toprule
+\multirow{2}{*}{\textbf{Phase}} & \multirow{2}{*}{\textbf{CP}} & \multirow{2}{*}{\textbf{Method}}
+  & \multicolumn{3}{c}{\textbf{80\% Nominal Target}} & \multicolumn{3}{c}{\textbf{90\% Nominal Target}} \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}
+  & & & \textbf{Cov.\ (Diff)} & \textbf{Width} & \textbf{IS} & \textbf{Cov.\ (Diff)} & \textbf{Width} & \textbf{IS} \\
+\midrule
+\multirow{9}{*}{I}
+  & \multirow{3}{*}{$C_0$}
+    & Residual & 79.7\% ($-0.3$\,pp) & 114.33 & 160.20 & 89.8\% ($-0.2$\,pp) & 146.92 & 190.72 \\
+  & & Quantile & 75.3\% ($-4.7$\,pp) & 107.34 & 158.49 & 86.5\% ($-3.5$\,pp) & 137.67 & 184.40 \\
+  & & CQR      & 78.4\% ($-1.6$\,pp) & 113.94 & \textbf{157.46} & 89.0\% ($-1.0$\,pp) & 145.61 & \textbf{182.66} \\
+\cmidrule{2-9}
+  & \multirow{3}{*}{$C_1$}
+    & Residual & 78.8\% ($-1.2$\,pp) & 87.49 & 126.18 & 89.3\% ($-0.7$\,pp) & 112.79 & 151.16 \\
+  & & Quantile & 77.7\% ($-2.3$\,pp) & 91.47 & 124.89 & 87.8\% ($-2.2$\,pp) & 114.80 & 146.73 \\
+  & & CQR      & 79.0\% ($-1.0$\,pp) & 93.59 & \textbf{124.72} & 89.0\% ($-1.0$\,pp) & 117.98 & \textbf{146.24} \\
+\cmidrule{2-9}
+  & \multirow{3}{*}{$C_2$}
+    & Residual & 79.0\% ($-1.0$\,pp) & 44.51 & 66.67 & 89.8\% ($-0.2$\,pp) & 60.09 & 80.94 \\
+  & & Quantile & 76.6\% ($-3.4$\,pp) & 43.43 & 65.09 & 86.1\% ($-3.9$\,pp) & 54.09 & 77.91 \\
+  & & CQR      & 78.4\% ($-1.6$\,pp) & 45.06 & \textbf{64.88} & 88.3\% ($-1.7$\,pp) & 57.06 & \textbf{77.09} \\
+\midrule
+\multirow{9}{*}{II}
+  & \multirow{3}{*}{$C_0$}
+    & Residual & 71.8\% ($-8.2$\,pp) & 111.96 & 190.29 & 83.6\% ($-6.4$\,pp) & 143.68 & 230.87 \\
+  & & Quantile & 74.9\% ($-5.1$\,pp) & 120.54 & 183.09 & 85.9\% ($-4.1$\,pp) & 152.21 & 212.56 \\
+  & & CQR      & 76.2\% ($-3.8$\,pp) & 123.52 & \textbf{182.42} & 86.7\% ($-3.3$\,pp) & 154.94 & \textbf{211.54} \\
+\cmidrule{2-9}
+  & \multirow{3}{*}{$C_1$}
+    & Residual & 70.3\% ($-9.7$\,pp) & 85.25 & 158.77 & 82.6\% ($-7.4$\,pp) & 110.78 & 198.81 \\
+  & & Quantile & 74.2\% ($-5.8$\,pp) & 93.44 & 151.51 & 85.3\% ($-4.7$\,pp) & 120.24 & 181.25 \\
+  & & CQR      & 75.6\% ($-4.4$\,pp) & 96.02 & \textbf{150.85} & 86.4\% ($-3.6$\,pp) & 122.95 & \textbf{180.13} \\
+\cmidrule{2-9}
+  & \multirow{3}{*}{$C_2$}
+    & Residual & 73.8\% ($-6.2$\,pp) & 42.03 & 76.20 & 84.8\% ($-5.2$\,pp) & 56.10 & 95.96 \\
+  & & Quantile & 81.7\% ($+1.7$\,pp) & 51.43 & \textbf{71.48} & 89.9\% ($-0.1$\,pp) & 65.50 & \textbf{85.68} \\
+  & & CQR      & 82.7\% ($+2.7$\,pp) & 52.54 & 71.61 & 90.9\% ($+0.9$\,pp) & 67.48 & 85.76 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Key RQ3 findings include:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Checkpoint interval contraction and CQR score advantage.} Advancing from $C_0$ to $C_2$ shrinks CQR median width by $60.5\%$ in Phase~I ($113.94 \to 45.06$\,min at 80\%; $145.61 \to 57.06$\,min at 90\%) and $57.5\%$ in Phase~II ($123.52 \to 52.54$\,min at 80\%). CQR achieves the lowest interval score in 10 of 12 evaluation settings (all six Phase~I settings and Phase~II $C_0$--$C_1$), consistently improving over uncalibrated Quantile coverage ($+1.6$ to $+3.1$\,pp in Phase~I) and beating homoscedastic Residual bands on proper interval score in all 12 settings (e.g., Phase~I $157.46$ vs.\ $160.20$\,min at $C_0$ 80\% and $77.09$ vs.\ $80.94$\,min at $C_2$ 90\%) despite Residual sitting closer to nominal marginal coverage in Phase~I ($78.8$--$79.7\%$ and $89.3$--$89.8\%$).
+  \item \textbf{Chronological under-coverage and $C_2$ recovery in Phase~II.} Because calibration (2017--2018) and test (2019--2020) are non-exchangeable chronological splits, Phase~I empirical coverage stays slightly below nominal targets for CQR ($78.4$--$79.0\%$ vs.\ $80\%$; $88.3$--$89.0\%$ vs.\ $90\%$). Under simultaneous temporal and cross-source shift in Phase~II, all methods under-cover markedly at $C_0$ and $C_1$ (Residual: $70.3$--$71.8\%$ vs.\ $80\%$; CQR: $75.6$--$76.2\%$ vs.\ $80\%$). At $C_2$, however, CQR strictly reaches/exceeds both nominal targets ($82.7\%$ and $90.9\%$) while Quantile reaches $81.7\%$ and $89.9\%$ (slightly edging CQR on interval score, $71.48/85.68$ vs.\ $71.61/85.76$\,min), whereas Residual remains severely under-covered ($73.8\%/84.8\%$). Multi-seed checks (seeds 2026 and 31415) confirmed identical patterns (Phase~I CQR coverage $78.2$--$79.1\%$ and $88.5$--$89.3\%$; Phase~II $C_2$ CQR $81.9$--$82.7\%$ and $90.9$--$92.6\%$), with raw quantile-crossing rates before per-row sorting at most $1.21\%$ across all runs.
+\end{enumerate}
+
+\subsection{Sensitivity, Robustness, and Alternative Formulations}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Random race-level 70/15/15 split robustness across five split seeds (42, 2026, 31415, 27182, 16180) within 2004--2020 vs.\ chronological Phase~I (single training seed 42).}
+\label{tab:robustness}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{l l >{\hsize=0.95\hsize\raggedleft\arraybackslash}X >{\hsize=0.75\hsize\raggedleft\arraybackslash}X >{\hsize=1.35\hsize\raggedleft\arraybackslash}X >{\hsize=0.95\hsize\raggedleft\arraybackslash}X}
+\toprule
+\textbf{CP} & \textbf{Model} & \textbf{Random Mean MAE} & \textbf{Random SD} & \textbf{Chronological Phase~I (Seed 42)} & \textbf{Random $-$ Chrono} \\
+\midrule
+$C_0$ & $B_2$              & 37.90 & 0.71 & 38.03 & $-0.12$ \\
+$C_0$ & \texttt{RF\_fixed} & 36.13 & 0.58 & 37.06 & $-0.93$ \\
+$C_0$ & \texttt{CB\_point} & 35.08 & 0.54 & 36.15 & $-1.07$ \\
+\cmidrule{1-6}
+$C_1$ & $B_2$              & 34.43 & 0.58 & 34.55 & $-0.12$ \\
+$C_1$ & \texttt{RF\_fixed} & 28.15 & 0.47 & 28.66 & $-0.51$ \\
+$C_1$ & \texttt{CB\_point} & 27.16 & 0.50 & 28.51 & $-1.35$ \\
+\cmidrule{1-6}
+$C_2$ & $B_2$              & 21.08 & 0.35 & 21.23 & $-0.15$ \\
+$C_2$ & \texttt{RF\_fixed} & 15.01 & 0.31 & 15.19 & $-0.18$ \\
+$C_2$ & \texttt{CB\_point} & 13.71 & 0.11 & 14.43 & $-0.72$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{QC sensitivity to the 144 flagged records.} Dropping the 144 Phase~II records where $\text{FinishTime} < \text{SwimTime} + \text{BikeTime} + \text{RunTime}$ shifted MAE by at most $0.0254$\,min (LR at $C_2$: $16.5459 \to 16.5205$\,min), RMSE by at most $0.0828$\,min, empirical interval coverage by at most $0.024$\,pp, median interval width by at most $0.004$\,min, and interval score by at most $0.228$\,min, with zero sign, order, or model-rank changes across all evaluated models and pairs.
+  \item \textbf{Random splits, venue holdout, and availability.} As shown in Table~\ref{tab:robustness}, random race-level splitting yields lower MAE than chronological evaluation across every checkpoint ($0.72$--$1.35$\,min lower for \texttt{CB\_point}; $0.18$--$0.93$\,min lower for \texttt{RF\_fixed}), demonstrating that temporal partitioning provides a strictly harder generalization test. Across five random 20\%-location holdout folds, \texttt{CB\_point} beat $B_2$ in all $5/5$ folds across every phase and checkpoint, while \texttt{RF\_fixed} beat $B_2$ in $3/5$ folds at Phase~I $C_0$ and $5/5$ folds at all subsequent checkpoints and in Phase~II. Rebuilding checkpoint-specific available populations yielded sample IDs identical to the locked cohort in Phase~I ($N=125{,}912$; 127 races) and at Phase~II $C_1$--$C_2$ ($N=329{,}366$; 258 races); at Phase~II $C_0$, relaxing the positive-swim requirement retained 9{,}603 additional pre-race Endurance records across 6 extra races ($N=338{,}969$; 264 races), shifting seed-42 MAE slightly upward ($42.05 \to 42.29$\,min for \texttt{CB\_point}; $42.06 \to 42.38$\,min for \texttt{RF\_fixed}; $43.06 \to 43.27$\,min for $B_2$).
+  \item \textbf{Remaining-time and direct-run targets.} Predicting remaining time $R_t = Y - S_t$ with \texttt{CB\_point} (seed 42) produced near-identical accuracy to predicting total $Y$ directly ($\Delta=+0.21$\,min at $C_1$ and $-0.13$\,min at $C_2$ in Phase~I; $+0.12$ and $+0.20$\,min in Phase~II). At $C_2$, predicting \texttt{RunTime} directly (on valid positive finite \texttt{RunTime} rows) yielded $13.78$\,min (Phase~I) and $15.19$\,min MAE (Phase~II), compared against $17.06$ and $17.64$\,min implied error when comparing \texttt{CB\_point} total minus $(W_i+B_i)$ directly to \texttt{RunTime}, reflecting unmodeled transition time ($T_1+T_2$) and timing discrepancies in the implied residual.
+  \item \textbf{Common-cohort re-fit of the TCE pilot specification.} When the TCE pilot's pre-race/post-bike feature set (binary gender, age band, continent, athlete type, and calendar year encoded via \texttt{LabelEncoder}) was re-fit strictly on the locked cohort IDs (omitting TCE's full-sample P1/P99 trimming and PRO entries), OLS LR obtained $38.78$ ($C_0$) and $16.15$\,min ($C_2$) in Phase~I ($43.18$ and $16.67$\,min in Phase~II), while fixed 200-tree RF obtained $36.78$ and $15.25$\,min in Phase~I ($41.95$ and $15.79$\,min in Phase~II). Because feature representations and model families differ across frameworks, these figures provide a common-cohort reference without cross-study superiority claims.
+\end{enumerate}
+
+% ---------------------------------------------------------------
+% 5. Discussion
+% ---------------------------------------------------------------
+\section{Discussion}
+
+\subsection{Operational Value of Sequential Mid-Race Updates}
+
+A primary practical question was whether updating predictions immediately after the swim leg ($C_1$) delivers meaningful error reduction prior to completion of the 90\,km bike stage. On paired records, swim time alone cuts MAE by $7.64$--$8.63$\,min for tuned tree/quantile models, beating the split-addition baseline $B_2$ by $5.60$--$6.58$\,min ($+14.15\%$ to $+19.06\%$ skill). Adding bike time at $C_2$ cuts MAE further to $14.15$--$15.00$\,min (Phase~I) and $15.69$--$15.89$\,min (Phase~II), while contracting 80\% CQR interval widths to $45.06$--$52.54$\,min. Because $B_2$ already incorporates exact completed split sums, these margins prove that learned models exploit nonlinear coupling between observed early-stage pacing, athlete demographics, and remaining-time pacing.
+
+\subsection{Why Raw Venue Identity Helps Seen Courses Yet Fragilely Fails Across Sources}
+
+RQ2 and the REML variance decomposition explain why raw venue strings behave differently across checkpoints and sources. Across development folds \texttt{D1} and \texttt{D2}, REML residual variance drops roughly sixfold from $7.14$--$7.17 \times 10^6\,\text{s}^2$ at $C_0$ to $1.14$--$1.18 \times 10^6\,\text{s}^2$ at $C_2$, causing the proportion of remaining variance attributable to \texttt{eventlocation} (intra-class correlation, $\sigma_u^2 / (\sigma_u^2 + \sigma_\epsilon^2)$) to nearly triple from $8.2$--$9.8\%$ at $C_0$ and $17.0$--$17.2\%$ at $C_1$ to $26.1$--$27.4\%$ at $C_2$. Consequently, on \texttt{seen\_fit} courses in Phase~I, \texttt{eventlocation} achieves its only statistically significant benefit at $C_2$ ($\Delta=-1.02$\,min), where recurring venue-level differences matter most relative to reduced athlete heterogeneity. Conversely, on \texttt{new} raw strings, both CatBoost ($F_{\text{venue}}$ vs.\ $F_{\text{base}}$) and REML (\texttt{Hier} vs.\ \texttt{OLS}) suffer degradation at early checkpoints ($+0.83$ to $+2.10$\,min for CatBoost at $C_0$--$C_1$; $+0.19$ to $+0.33$\,min for REML at Phase~I $C_0$ and Phase~II $C_0$--$C_1$). Even more critically, differences in capitalization and event-title suffixes between Kaggle and Endurance-Data broke exact raw matching across 100\% of Phase~II test rows (258 races), turning recurring venues into unseen strings. Cross-source canonical venue normalization and external course metadata (when verified across editions) are therefore prerequisites for geographic generalization.
+
+\subsection{Distribution Shift and Interval Calibration}
+
+Comparing Phase~I and Phase~II reveals how shift interacts with prediction intervals and model bias. Negative baseline biases in Phase~II ($B_0$: $-11.97$\,min; $B_1/B_2$ at $C_0$: $-10.26$\,min) indicate slower average finish times in the 2021--2023 Endurance-Data cohort relative to 2004--2018 Kaggle medians. Because tree-based splits cannot extrapolate monotonic trends beyond the 2018 training boundary, \texttt{CB\_point} ($-9.18$\,min) and \texttt{q50} ($-13.23$\,min) inherit negative bias at $C_0$, whereas OLS \texttt{LR} remains nearly mean-unbiased ($-0.47$\,min)---consistent with unbounded linear trend extrapolation (whose fitted \texttt{eventyear} coefficients were not separately inspected) combined with LR's positive Phase~I bias ($+5.48$\,min). Moreover, because \texttt{q50} optimizes L1 conditional medians rather than L2 conditional means under right-skewed finish times, \texttt{q50} predicts slightly lower than \texttt{CB\_point} in every setting (e.g., Phase~I bias $-3.19$ to $-1.46$\,min vs.\ $-0.39$ to $+1.95$\,min for \texttt{CB\_point}), winning MAE in-source at Phase~I $C_1$--$C_2$ yet exacerbating negative bias under Phase~II's slower cohort ($-13.23$ to $-4.97$\,min).
+
+This mean and distributional shift directly explains RQ3 calibration behavior. Under chronological non-exchangeability in Phase~I, CQR improves coverage ($+1.6$ to $+3.1$\,pp) and interval score over raw Quantile intervals yet remains $1.0$--$1.7$\,pp below nominal coverage, while homoscedastic Residual bands achieve slightly higher marginal coverage ($78.8$--$79.7\%$ / $89.3$--$89.8\%$) at the cost of inferior interval scores across all six Phase~I settings. Under the larger shift of Phase~II, calibration thresholds from 2019--2020 underestimate error at $C_0$ and $C_1$ ($3.3$--$4.4$\,pp short for CQR; $6.4$--$9.7$\,pp short for Residual). At $C_2$, however, conditioning on observed swim and bike times substantially contracts point error, and raw Quantile prediction widths expand relative to Phase~I (e.g., $51.43$ vs.\ $43.43$\,min median width at 80\%), lifting Quantile coverage to $81.7\%/89.9\%$ and enabling CQR to achieve $82.7\%/90.9\%$, while homoscedastic Residual bands continue to under-cover ($73.8\%/84.8\%$).
+
+\subsection{Limitations}
+
+Four limitations bound interpretation of these results:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Simultaneous temporal and source shift in Phase~II.} Because Endurance-Data covers 2021--2023 and Kaggle covers 2004--2020, Phase~II shifts confound post-2020 performance drift with changes in source coverage and event mix.
+  \item \textbf{Prior test-set visibility.} Exploratory pilot and legacy aggregate error rates on 2019--2020 and 2021--2023 were inspected prior to freezing the final protocol; although all hyperparameter selection was subsequently confined strictly to pre-2017 development folds (\texttt{D1/D2}) and unlabeled prediction archives were verified before scoring, Phase~I and Phase~II are best viewed as design-locked out-of-period benchmarks rather than blinded prospective trials.
+  \item \textbf{Unverified venue alias completeness and missing athlete linkage.} Raw \texttt{eventlocation} strings were evaluated verbatim per protocol, and external edition-level web verification covered only 6 recurring Endurance races while leaving 252 races unverified at city level. Moreover, \texttt{athleteid} was not verified as a cross-year unique person identifier, so cluster bootstrap resampled races within years rather than repeated athletes.
+  \item \textbf{Single-seed main interval table and non-adaptive conformal calibration.} While interval seed sensitivity was verified across seeds 2026 and 31415, main RQ3 tables report seed 42 per protocol, and standard split conformal calibration does not apply adaptive online shift re-weighting.
+\end{enumerate}
+
+% ---------------------------------------------------------------
+% 6. Conclusion
+% ---------------------------------------------------------------
+\section{Conclusion}
+
+We presented a design-locked, leakage-free evaluation of sequential IRONMAN~70.3 finish-time prediction across 1{,}152{,}545 quality-controlled finishes (2004--2023). Incorporating sequential swim ($C_1$) and bike ($C_2$) splits monotonically reduces \texttt{CB\_point} MAE from $36.22 \to 28.41 \to 14.33$\,min in Phase~I and $42.13 \to 33.82 \to 15.72$\,min in Phase~II, with all learned models significantly outperforming the split-addition baseline $B_2$ (achieving up to $7.08$--$7.46$\,min MAE reductions and $28.5$--$33.4\%$ skill gains across learned models at $C_2$). While \texttt{q50}/\texttt{CB\_point} lead in-source at $C_1$--$C_2$ and \texttt{RF\_tuned} leads overall across Phase~II, raw venue strings improve only seen-course $C_2$ accuracy ($-1.02$\,min) while hurting unseen strings ($+0.83$ to $+2.10$\,min) and breaking under cross-source naming drift. Finally, Conformalized Quantile Regression delivers the lowest interval scores across 10 of 12 settings and recovers nominal coverage post-bike ($82.7\%/90.9\%$) even under cross-source shift, establishing both the utility of mid-race conformal updating and the necessity of cross-source location normalization and shift-aware recalibration prior to deployment.
+
+% ---------------------------------------------------------------
+% References
+% ---------------------------------------------------------------
+\bibliographystyle{IEEEtran}
+\begin{thebibliography}{12}
+\sloppy
+
+\bibitem{thuany2025modeling}
+M.~Thuany, D.~Valero, E.~Villiger, P.~Forte, K.~Weiss, M.~S.~Andrade,
+P.~T.~Nikolaidis, I.~Cuk, T.~Rosemann, and B.~Knechtle,
+``Modeling performance in {IRONMAN}~70.3 age group triathletes,''
+\emph{Sports Medicine~-- Open}, vol.~11, no.~1, Art.\ no.~148, 2025.
+\newblock \doi{10.1186/s40798-025-00948-0}
+
+\bibitem{nikolaidis2023predicting}
+P.~T.~Nikolaidis, D.~Valero, K.~Weiss, E.~Villiger, M.~Thuany,
+C.~V.~Sousa, M.~Andrade, and B.~Knechtle,
+``Predicting overall performance in {Ironman}~70.3 age group
+triathletes through split disciplines,''
+\emph{Scientific Reports}, vol.~13, Art.\ no.~11492, 2023.
+\newblock \doi{10.1038/s41598-023-38181-y}
+
+\bibitem{breiman2001rf}
+L.~Breiman,
+``Random forests,''
+\emph{Machine Learning}, vol.~45, no.~1, pp.~5--32, 2001.
+\newblock \doi{10.1023/A:1010933404324}
+
+\bibitem{prokhorenkova2018catboost}
+L.~Prokhorenkova, G.~Gusev, A.~Vorobev, A.~V.~Dorogush,
+and A.~Gulin,
+``{CatBoost}: Unbiased boosting with categorical features,''
+in \emph{Advances in Neural Information Processing Systems (NeurIPS)},
+vol.~31, 2018, pp.~6639--6649.
+
+\bibitem{romano2019conformalized}
+Y.~Romano, E.~Patterson, and E.~J.~Cand\`{e}s,
+``Conformalized quantile regression,''
+in \emph{Advances in Neural Information Processing Systems (NeurIPS)},
+vol.~32, 2019, pp.~3538--3548.
+
+\bibitem{gneiting2007scoring}
+T.~Gneiting and A.~E.~Raftery,
+``Strictly proper scoring rules, prediction, and estimation,''
+\emph{Journal of the American Statistical Association},
+vol.~102, no.~477, pp.~359--378, 2007.
+\newblock \doi{10.1198/016214506000001437}
+
+\bibitem{kaggle_dataset}
+aiaiaidavid,
+``Ironman 70.3 race data between 2004 and 2020,''
+Kaggle Dataset. [Online].
+Available: \url{https://www.kaggle.com/datasets/aiaiaidavid/ironman-703-race-data-between-2004-and-2020}
+
+\bibitem{endurance_dataset}
+Endurance-Data,
+``Endurance-Data triathlon race results (2021--2023).'' [Online].
+Available: \url{https://www.endurance-data.com}
+
+\bibitem{repo_artifact}
+T.~M.~Khue, D.~T.~G.~Hoi, N.~S.~Thu, P.~P.~Thao, and P.~T.~A.~Dao,
+``{IRONMAN}~70.3 finish-time prediction: Code, locked design protocols,
+and reproducibility artifacts,''
+GitHub repository, FPT University Da Nang, 2026. [Online].
+Available: \url{https://github.com/kaity121/ironman-70-3-finish-time}
+
+\bibitem{patterson1971reml}
+H.~D.~Patterson and R.~Thompson,
+``Recovery of inter-block information when block sizes are unequal,''
+\emph{Biometrika}, vol.~58, no.~3, pp.~545--554, 1971.
+\newblock \doi{10.1093/biomet/58.3.545}
+
+\bibitem{lei2018split}
+J.~Lei, M.~G'Sell, A.~Rinaldo, R.~J.~Tibshirani, and L.~Wasserman,
+``Distribution-free predictive inference for regression,''
+\emph{Journal of the American Statistical Association},
+vol.~113, no.~523, pp.~1094--1111, 2018.
+\newblock \doi{10.1080/01621459.2017.1307116}
+
+\end{thebibliography}
+
+\end{document}
