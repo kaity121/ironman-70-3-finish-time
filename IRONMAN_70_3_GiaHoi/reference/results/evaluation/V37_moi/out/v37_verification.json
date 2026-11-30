@@ -1,0 +1,160 @@
+{
+  "result_rows": 24,
+  "inputs": 64,
+  "label_units": "seconds",
+  "mae_units": "minutes",
+  "protocol_sha256": "e0c50630de58be89b8c0cc7728fcdb991af9d5c49c8e3f2b1fb2fc9834febf5a",
+  "v24_sha256": "15bb1397c7175ecdde2bdbbdedf95b561d330ca7192127935799fd296c8d9231",
+  "paired_predictions": {
+    "rows": 910556,
+    "sha256": "ca53b48b9e5db852b835c7783fc4706f69e99db6084d30864ac04c836b1d23cc",
+    "partitions": [
+      {
+        "evaluation": "I",
+        "checkpoint": "C0",
+        "rows": 125912,
+        "races": 127,
+        "test_id_sha256": "5fa6eecef84a25bcced78e5e99ac528ca45f3b4ea53047b5a28e517a43f8d56b",
+        "file": "pipeline/V24_V40/V37_moi/cache/I_C0_paired.parquet",
+        "sha256": "2626cda6bb2566ab6ccb1d7d25c5c36a91c651f86df0b745eaf7588dc19f288b",
+        "features": [
+          "Gender_enc",
+          "AgeBand",
+          "Continent_enc",
+          "AthleteType_enc",
+          "EventYear"
+        ],
+        "continents_fit": [
+          "Africa",
+          "Antarctica",
+          "Asia",
+          "Europe",
+          "North America",
+          "Oceania",
+          "Other",
+          "South America"
+        ],
+        "athlete_types_fit": [
+          "Age-Group"
+        ],
+        "unseen_continent_rows": 0,
+        "namibia_fit": 0,
+        "namibia_test": 0
+      },
+      {
+        "evaluation": "I",
+        "checkpoint": "C2",
+        "rows": 125912,
+        "races": 127,
+        "test_id_sha256": "5fa6eecef84a25bcced78e5e99ac528ca45f3b4ea53047b5a28e517a43f8d56b",
+        "file": "pipeline/V24_V40/V37_moi/cache/I_C2_paired.parquet",
+        "sha256": "eb985300f9cbc840d6555157b1c6807aa31fb9f6354ec5112576e664930eee7f",
+        "features": [
+          "Gender_enc",
+          "AgeBand",
+          "Continent_enc",
+          "AthleteType_enc",
+          "EventYear",
+          "SwimTime",
+          "BikeTime"
+        ],
+        "continents_fit": [
+          "Africa",
+          "Antarctica",
+          "Asia",
+          "Europe",
+          "North America",
+          "Oceania",
+          "Other",
+          "South America"
+        ],
+        "athlete_types_fit": [
+          "Age-Group"
+        ],
+        "unseen_continent_rows": 0,
+        "namibia_fit": 0,
+        "namibia_test": 0
+      },
+      {
+        "evaluation": "II",
+        "checkpoint": "C0",
+        "rows": 329366,
+        "races": 258,
+        "test_id_sha256": "1768a6cff9155648d155f82e9ba0d67ec494e12c63e533fe8f5989fb97372893",
+        "file": "pipeline/V24_V40/V37_moi/cache/II_C0_paired.parquet",
+        "sha256": "3354963ed335799c9eb163521a2726771cd5af7dbc8a575e9225591f59b12f97",
+        "features": [
+          "Gender_enc",
+          "AgeBand",
+          "Continent_enc",
+          "AthleteType_enc",
+          "EventYear"
+        ],
+        "continents_fit": [
+          "Africa",
+          "Antarctica",
+          "Asia",
+          "Europe",
+          "North America",
+          "Oceania",
+          "Other",
+          "South America"
+        ],
+        "athlete_types_fit": [
+          "Age-Group"
+        ],
+        "unseen_continent_rows": 0,
+        "namibia_fit": 0,
+        "namibia_test": 19
+      },
+      {
+        "evaluation": "II",
+        "checkpoint": "C2",
+        "rows": 329366,
+        "races": 258,
+        "test_id_sha256": "1768a6cff9155648d155f82e9ba0d67ec494e12c63e533fe8f5989fb97372893",
+        "file": "pipeline/V24_V40/V37_moi/cache/II_C2_paired.parquet",
+        "sha256": "7b90d2b38c7900c66e066bfd60204a84490407744d4d1887282be7db6e1b229a",
+        "features": [
+          "Gender_enc",
+          "AgeBand",
+          "Continent_enc",
+          "AthleteType_enc",
+          "EventYear",
+          "SwimTime",
+          "BikeTime"
+        ],
+        "continents_fit": [
+          "Africa",
+          "Antarctica",
+          "Asia",
+          "Europe",
+          "North America",
+          "Oceania",
+          "Other",
+          "South America"
+        ],
+        "athlete_types_fit": [
+          "Age-Group"
+        ],
+        "unseen_continent_rows": 0,
+        "namibia_fit": 0,
+        "namibia_test": 19
+      }
+    ]
+  },
+  "mismatched_ids_or_truth": 0,
+  "v2_mae_matches_locked_v29": true,
+  "bootstrap": {
+    "replicates": 10000,
+    "cluster": "raceid within eventyear",
+    "seed": 42
+  },
+  "environment": {
+    "python": "3.13.14",
+    "pandas": "3.0.3",
+    "numpy": "2.5.1",
+    "pyarrow": "25.0.0",
+    "sklearn": "1.9.0"
+  }
+}

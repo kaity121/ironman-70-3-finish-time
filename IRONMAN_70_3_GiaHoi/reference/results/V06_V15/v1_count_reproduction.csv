@@ -1,0 +1,15 @@
+stage,actual,reference,difference
+raw,1186229,1186229.0,0.0
+df = df[df['AthleteType'] != 'Relay'],1182774,1182774.0,0.0
+"df = df[df['Gender'].isin(['M', 'F'])]",1182774,1182774.0,0.0
+df = df[df['SwimTime'] > 0],1173112,1173112.0,0.0
+df  = df[(df['FinishTime'] >= Q1) & (df['FinishTime'] <= Q99)],1149658,1149658.0,0.0
+df = df[df['AgeGroup'].isin(VALID_AG + ['PRO'])],1138682,1138682.0,0.0
+train,814715,814715.0,0.0
+test,323967,323967.0,0.0
+2021,92233,92233.0,0.0
+2022,119016,119016.0,0.0
+2023,112718,112718.0,0.0
+Namibia raw literal NA,19,,
+Namibia raw parsed missing,19,,
+Namibia retained after filters,19,,

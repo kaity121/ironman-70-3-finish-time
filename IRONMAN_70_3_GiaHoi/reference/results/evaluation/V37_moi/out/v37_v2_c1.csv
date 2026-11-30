@@ -1,0 +1,13 @@
+evaluation,checkpoint,v2_model,rows,races,mae_v2_minutes,source
+I,C1,LR,125912,127,30.767605839137097,V38 final_rq1_numbers.csv
+I,C1,RF_fixed,125912,127,28.656269654115945,V38 final_rq1_numbers.csv
+I,C1,RF_tuned,125912,127,28.423202038384087,V38 final_rq1_numbers.csv
+I,C1,CB_point,125912,127,28.413401242670528,V38 final_rq1_numbers.csv
+I,C1,q50,125912,127,27.9641539942468,V38 final_rq1_numbers.csv
+I,C1,Hier,125912,127,30.61861866125712,V38 final_rq1_numbers.csv
+II,C1,LR,329366,258,34.42771842224682,V38 final_rq1_numbers.csv
+II,C1,RF_fixed,329366,258,33.647040783878936,V38 final_rq1_numbers.csv
+II,C1,RF_tuned,329366,258,33.395935065819096,V38 final_rq1_numbers.csv
+II,C1,CB_point,329366,258,33.824996794633904,V38 final_rq1_numbers.csv
+II,C1,q50,329366,258,33.95730478228379,V38 final_rq1_numbers.csv
+II,C1,Hier,329366,258,34.40488501855304,V38 final_rq1_numbers.csv

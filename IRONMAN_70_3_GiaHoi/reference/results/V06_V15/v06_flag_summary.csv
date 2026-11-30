@@ -1,0 +1,15 @@
+source,split_II,eventyear,rows,races,flag
+Endurance 2021-2023,excluded_total,2021,58,28,flag_qc113
+Endurance 2021-2023,excluded_total,2022,46,26,flag_qc113
+Endurance 2021-2023,excluded_total,2023,9,8,flag_qc113
+Endurance 2021-2023,test,2021,32,16,flag_inconsistent144
+Endurance 2021-2023,test,2022,72,28,flag_inconsistent144
+Endurance 2021-2023,test,2023,40,12,flag_inconsistent144
+Endurance 2021-2023,excluded_total,2021,32,22,flag_bike_gt_12h
+Endurance 2021-2023,excluded_total,2022,34,23,flag_bike_gt_12h
+Endurance 2021-2023,excluded_total,2023,9,8,flag_bike_gt_12h
+Endurance 2021-2023,excluded_total,2021,1,1,flag_swim_lt_10min
+Endurance 2021-2023,test,2021,52,5,flag_swim_lt_10min
+Endurance 2021-2023,test,2022,7,5,flag_swim_lt_10min
+Endurance 2021-2023,test,2023,1,1,flag_swim_lt_10min
+Kaggle 2004-2020,fit,2017,1,1,flag_other_finish_lt_sum

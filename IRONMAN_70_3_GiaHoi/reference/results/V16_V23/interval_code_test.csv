@@ -1,0 +1,35 @@
+case,level,expected,observed,passed
+finite sample rank,0.8,8,8.0,True
+residual interval,0.8,"[12, 28, 8]","[12.0, 28.0, np.float64(8.0)]",True
+CQR positive correction,0.8,"[2, 23, 8]","[2.0, 23.0, np.float64(8.0)]",True
+CQR clamp at zero,0.8,"[10, 15, 0]","[10.0, 15.0, 0.0]",True
+coverage and interval score,0.8,"[0.6666666666666666, 5, 8.333333333333334]","[np.float64(0.6666666666666666), np.float64(5.0), np.float64(8.333333333333334)]",True
+small calibration rank exceeds n,0.8,inf,inf,True
+finite sample rank,0.9,9,9.0,True
+residual interval,0.9,"[11, 29, 9]","[11.0, 29.0, np.float64(9.0)]",True
+CQR positive correction,0.9,"[1, 24, 9]","[1.0, 24.0, np.float64(9.0)]",True
+CQR clamp at zero,0.9,"[10, 15, 0]","[10.0, 15.0, 0.0]",True
+coverage and interval score,0.9,"[0.6666666666666666, 5, 11.666666666666668]","[np.float64(0.6666666666666666), np.float64(5.0), np.float64(11.666666666666666)]",True
+small calibration rank exceeds n,0.9,inf,inf,True
+sort four bounds per row and seed,0.0,"[1, 2, 3, 4, 10, 20, 30, 40]",[ 1  2  3  4 10 20 30 40],True
+residual order and width I/C0,0.8,114.16056296143438,114.16056296143438,True
+residual order and width I/C0,0.9,145.77907706505323,145.77907706505323,True
+residual order and width I/C1,0.8,87.2976675849136,87.2976675849136,True
+residual order and width I/C1,0.9,112.62427078481653,112.62427078481653,True
+residual order and width I/C2,0.8,44.326245716435324,44.326245716435324,True
+residual order and width I/C2,0.9,58.72802792210712,58.72802792210712,True
+residual order and width II/C0,0.8,113.76539463555082,113.76539463555082,True
+residual order and width II/C0,0.9,144.9420743163879,144.9420743163879,True
+residual order and width II/C1,0.8,87.23119814144661,87.23119814144661,True
+residual order and width II/C1,0.9,112.30037838644989,112.30037838644989,True
+residual order and width II/C2,0.8,45.56542633037759,45.56542633037759,True
+residual order and width II/C2,0.9,60.27538019389431,60.27538019389431,True
+sort monotonic D2/C0,0.0,0,0,True
+CQR width increases by twice radius C0,0.8,1.9310538141144207,1.9310538141144207,True
+CQR width increases by twice radius C0,0.9,3.5014246756612692,3.5014246756612692,True
+sort monotonic D2/C1,0.0,0,0,True
+CQR width increases by twice radius C1,0.8,3.2981895890018222,3.2981895890018222,True
+CQR width increases by twice radius C1,0.9,4.596732994748663,4.596732994748663,True
+sort monotonic D2/C2,0.0,0,0,True
+CQR width increases by twice radius C2,0.8,0.48714149652118977,0.48714149652118977,True
+CQR width increases by twice radius C2,0.9,0.8198211300708635,0.8198211300708635,True

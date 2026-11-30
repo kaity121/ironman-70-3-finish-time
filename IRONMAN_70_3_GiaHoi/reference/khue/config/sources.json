@@ -1,0 +1,5 @@
+{
+  "Athletes.csv": "data/legacy_cleaned/Athletes.csv",
+  "Races.csv": "data/legacy_cleaned/Races.csv",
+  "Results.csv": "data/legacy_cleaned/Results.csv"
+}

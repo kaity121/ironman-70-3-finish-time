@@ -1,0 +1,5 @@
+checkpoint,model,n_fit,n_test,mae_minutes,rmse_minutes,r2,reported_mae,rerun_mae,delta_mae,fit_years,test_years,source_v1,source_v09
+C0,LR,814715,323967,41.44,51.3,0.0566,41.44,41.43561258078229,-0.0043874192177071,2004–2020,2021–2023,2.IRONMAN_Khue_Modeling/v1/metrics_reported.csv,V06_V15/work_v2/out/v1_mae_reproduction.csv
+C0,RF,814715,323967,40.89,51.16,0.0619,40.89,40.89220732345835,0.0022073234583501,2004–2020,2021–2023,2.IRONMAN_Khue_Modeling/v1/metrics_reported.csv,V06_V15/work_v2/out/v1_mae_reproduction.csv
+C2,LR,814715,323967,16.81,34.89,0.5637,16.81,16.80623297168809,-0.0037670283119091,2004–2020,2021–2023,2.IRONMAN_Khue_Modeling/v1/metrics_reported.csv,V06_V15/work_v2/out/v1_mae_reproduction.csv
+C2,RF,814715,323967,15.39,20.34,0.8517,15.39,15.387386717505503,-0.0026132824944973,2004–2020,2021–2023,2.IRONMAN_Khue_Modeling/v1/metrics_reported.csv,V06_V15/work_v2/out/v1_mae_reproduction.csv

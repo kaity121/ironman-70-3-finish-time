@@ -1,0 +1,7 @@
+evaluation,role,checkpoint,total_rows,valid_rows,valid_races,valid_share,source
+I,fit,C2,495489,495489,440,1.0,Kaggle 2004-2020
+I,calibration,C2,201778,201778,203,1.0,Kaggle 2004-2020
+I,test,C2,125912,125912,127,1.0,Kaggle 2004-2020
+II,fit,C2,697267,697267,643,1.0,Kaggle 2004-2020
+II,calibration,C2,125912,125912,127,1.0,Kaggle 2004-2020
+II,test,C2,329366,329366,258,1.0,Endurance 2021-2023

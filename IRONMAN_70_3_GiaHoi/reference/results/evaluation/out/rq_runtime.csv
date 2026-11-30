@@ -1,0 +1,4 @@
+evaluation,checkpoint,sample,role,rows,races,direct_model,counterpart,mae_direct_minutes,mae_counterpart_minutes,delta_mae_minutes,id_sha256
+I,C2,main,test,125912,127,Direct RunTime CatBoost seed42,V26 FinishTime − SwimTime − BikeTime,13.780029297501574,17.059422105736925,-3.279392808235348,5fa6eecef84a25bcced78e5e99ac528ca45f3b4ea53047b5a28e517a43f8d56b
+II,C2,main,test,329366,258,Direct RunTime CatBoost seed42,V26 FinishTime − SwimTime − BikeTime,15.193984669625939,17.635803675613932,-2.4418190059879907,1768a6cff9155648d155f82e9ba0d67ec494e12c63e533fe8f5989fb97372893
+II,C2,drop144,test,329222,258,Direct RunTime CatBoost seed42,V26 FinishTime − SwimTime − BikeTime,15.146204015205521,17.58778911784573,-2.4415851026402104,33e32606c430be87fb36c81d1fa7fdcc65ded4213694bd7bf4519e0c65ad8a2b

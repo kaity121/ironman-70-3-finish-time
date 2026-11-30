@@ -1,0 +1,25 @@
+muc,so_tham_chieu,so_chay_lai,lech,trang_thai
+Tong dong results.csv,1186229,1186229,0,khop
+Kaggle 2004-2020 (tong),840058,840058,0,khop
+"Kaggle sau loc dan so, truoc QC",823179,823179,0,khop
+Endurance 2021-2023 (tong),346171,346171,0,khop
+Endurance sau bo Relay,342716,342716,0,khop
+Endurance sau bo PRO,339356,339356,0,khop
+Endurance sau bo nhom tuoi ngoai 18-74,339082,339082,0,khop
+Endurance sau bo SwimTime=0 (truoc QC),329479,329479,0,khop
+Endurance sau QC FinishTime>Swim+Bike,329366,329366,0,khop
+"SwimTime=0, tat ca dong",9724,9724,0,khop
+SwimTime=0 sau bo Relay/PRO,9609,9609,0,khop
+SwimTime=0 sau bo nhom tuoi ngoai 18-74,9603,9603,0,khop
+Hieu: Relay+PRO co SwimTime=0,115,115,0,khop
+Hieu: 75+ co SwimTime=0,6,6,0,khop
+Hieu 339082-329479 (bo swim=0),9603,9603,0,khop
+Hieu 329479-329366 (QC),113,113,0,khop
+Manifest: tong dong,1152658,1152658,0,khop
+Manifest: I fit,495489,495489,0,khop
+Manifest: I test,125912,125912,0,khop
+Manifest: II fit,697267,697267,0,khop
+Manifest: II test,329366,329366,0,khop
+Manifest: II excluded_total,113,113,0,khop
+Manifest: I test so giai,127,127,0,khop
+Manifest: II test so giai,258,258,0,khop

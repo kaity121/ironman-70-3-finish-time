@@ -1,0 +1,1 @@
+PASS: 304 evaluation/checkpoint/model/seed/role combinations; 59,505,568 prediction rows. Fit/actual/units/location/ID alignment checked. V31 quantile crossing and interval checks run separately.

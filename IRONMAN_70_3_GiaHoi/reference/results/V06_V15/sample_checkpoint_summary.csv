@@ -1,0 +1,16 @@
+checkpoint,source,split_I,split_II,main_scoring_eligible,valid,rows,races
+C0,Endurance 2021-2023,unused,excluded_total,False,True,113,62
+C0,Endurance 2021-2023,unused,test,True,True,329366,258
+C0,Kaggle 2004-2020,fit,fit,True,True,495489,440
+C0,Kaggle 2004-2020,test,unused,True,True,125912,127
+C0,Kaggle 2004-2020,unused,fit,True,True,201778,203
+C1,Endurance 2021-2023,unused,excluded_total,False,True,113,62
+C1,Endurance 2021-2023,unused,test,True,True,329366,258
+C1,Kaggle 2004-2020,fit,fit,True,True,495489,440
+C1,Kaggle 2004-2020,test,unused,True,True,125912,127
+C1,Kaggle 2004-2020,unused,fit,True,True,201778,203
+C2,Endurance 2021-2023,unused,excluded_total,False,False,113,62
+C2,Endurance 2021-2023,unused,test,True,True,329366,258
+C2,Kaggle 2004-2020,fit,fit,True,True,495489,440
+C2,Kaggle 2004-2020,test,unused,True,True,125912,127
+C2,Kaggle 2004-2020,unused,fit,True,True,201778,203

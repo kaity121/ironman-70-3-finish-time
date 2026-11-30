@@ -1,0 +1,9 @@
+{
+  "report_both": false,
+  "excluded_from_sensitivity": 144,
+  "max_abs_mae_change": 0.025376609658074756,
+  "sign_changes": 0,
+  "pair_order_changes": 0,
+  "T_rank_changes": 0,
+  "P_rank_changes": 0
+}

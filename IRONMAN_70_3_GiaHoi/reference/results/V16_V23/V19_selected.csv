@@ -1,0 +1,4 @@
+checkpoint,alpha,trial,metric_minutes,minimum_minutes,params,refit_rounds,reason
+C0,,1,35.64408185518435,35.64408185518435,"{""depth"": 4, ""learning_rate"": 0.03, ""l2_leaf_reg"": 10}",457,"Within 0.1 minute of best. Prefer lower depth, higher L2, then lower learning rate."
+C1,,3,28.007188736837715,27.95131764388477,"{""depth"": 4, ""learning_rate"": 0.08, ""l2_leaf_reg"": 10}",235,"Within 0.1 minute of best. Prefer lower depth, higher L2, then lower learning rate."
+C2,,1,13.929809255417055,13.927061495791271,"{""depth"": 4, ""learning_rate"": 0.03, ""l2_leaf_reg"": 10}",764,"Within 0.1 minute of best. Prefer lower depth, higher L2, then lower learning rate."

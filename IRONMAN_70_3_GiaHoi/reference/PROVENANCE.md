@@ -1,0 +1,7 @@
+# Nguồn và các bản đối chiếu
+
+- **Codex chính.** Source lấy từ các thư mục hoàn tất V01_V06, V06_V15/work_v2, V16_V23, V24_V40 và V24_V40/V37_moi. Phiên mới giữ khóa khoa học V24 theo `config/design_lock_reference.json`. Tệp [original_v24.sha256](original_v24.sha256) ghi SHA-256 bản gốc trước khi đổi đường dẫn. Tệp [source_provenance.csv](source_provenance.csv) ghi hash file nguồn trước đóng gói.
+- **Khuê và V1.** Model `CatBoost_ref` là phép đối chiếu của lượt Khuê. V1 gốc là LR/RF theo notebook, cấu hình trong `khue/v1/`. Module V08/V09 dùng chính cell code notebook, bản đóng gói bỏ metadata phụ và output. V37 refit V1 đồng điều kiện và dùng V2 đã khóa. Hash notebook ban đầu có trong danh sách xuất xứ.
+- **Hồ sơ kết quả.** `results/evaluation/out/` chứa bảng/số V24–V38 cơ sở dùng tạo lại Word/poster. `results/evaluation/V37_moi/out/` chứa đối chiếu, trạng thái, giao thức và V38 cuối. Bản Word và poster công bố lấy trực tiếp từ nhánh V37 mới. Các đường dẫn nguồn tại bảng kiểm được đổi thành đường dẫn gốc repo.
+- **Đối chiếu độc lập.** `alternatives/nhanh2_v2/` lấy từ ZIP lồng trong `nhanh2/nhanh2_V2.zip`. Phân tầng và cấu hình của nhánh này khác lượt Codex. Tệp Claude và các bản V37 cũ không cấp đầu vào cho báo cáo Codex cuối. Bản “tự chạy” V16–V23 là bản làm việc riêng, nội dung lượt dùng được truy theo nguồn Codex trong manifest.
+- **Phạm vi công bố.** Bộ đóng gói dùng danh sách file được chọn, giữ báo cáo, số tổng hợp, code và cấu hình. Dữ liệu từng lượt, định danh, cache, model tham chiếu và các ZIP nội bộ được giữ ở nơi lưu nguồn riêng.

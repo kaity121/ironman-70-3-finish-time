@@ -1,0 +1,9 @@
+step,completed_fits,expected_fits,verified_groups,expected_groups,prediction_rows,status
+V16,0.0,0.0,14,14,2262078.0,complete
+V17,12.0,12.0,12,12,1938924.0,complete
+V18,72.0,72.0,6,6,969462.0,complete
+V19,72.0,72.0,6,6,969462.0,complete
+V20,6.0,6.0,6,6,969462.0,complete
+V21,36.0,36.0,36,36,5816772.0,complete
+V22,360.0,360.0,30,30,4847310.0,complete
+V23,,,24,24,,complete
