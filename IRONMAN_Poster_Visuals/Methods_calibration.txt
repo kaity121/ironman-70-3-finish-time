@@ -1,0 +1,6 @@
+We fitted the point and quantile models on the training cohort. For each evaluation period and checkpoint, we used a separate calibration cohort to estimate the residual radius and the CQR adjustment. Raw quantile intervals used the sorted fitted bounds without a calibration adjustment. We evaluated all three methods on the same test finishes (seed 42).
+
+2019–2020 test: calibrated on 2017–2018 (201,778 finishes, 203 races).
+2021–2023 test: calibrated on 2019–2020 (125,912 finishes, 127 races).
+
+Sources: V24/design_lock_v2.json and scripts/score_locked.py (intervals), V31/rq3_final.csv.
