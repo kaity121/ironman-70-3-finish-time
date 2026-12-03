@@ -152,7 +152,7 @@ Khi biết thêm thời gian bơi ($C_1$) và đặc biệt là thời gian đ�
 ### 5.2. Giới hạn chính của RQ3
 - **Độ phủ biên (*marginal coverage*) chứ chưa phải theo từng nhóm nhỏ:** CQR và Residual được thiết kế để đạt độ phủ biên trên toàn bộ tập kiểm tra (Test) dưới giả định các mẫu Calibration và Test có tính trao đổi được (*exchangeability*). Kết quả này chưa đồng nghĩa với việc bảo đảm độ phủ cho từng nhóm tuổi hoặc từng giải đấu riêng lẻ (`Mondrian / group-conditional conformal`).
 - **Tác động lẫn giữa thời gian và nguồn ở Evaluation II:** Việc thiếu phủ ở $C_0, C_1$ của Evaluation II đi cùng với thay đổi đồng thời giữa mùa giải (2021–2023) và nguồn thu thập (Kaggle $\to$ Endurance), nên không tách riêng được phần đóng góp của *temporal drift* và *source shift*.
-- **Chưa có khoảng tin cậy thống kê cho độ phủ:** Bảng Phụ lục 1 báo cáo độ ổn định qua 3 seed huấn luyện (`42, 2026, 31415`), chưa tính khoảng tin cậy bootstrap cho tỷ lệ bao phủ từng tổ hợp.
+- **Chưa có khoảng tin cậy thống kê (cluster-bootstrap) cho độ phủ, độ rộng trung vị và Interval Score:** Bảng Phụ lục 2 mới báo cáo biên dao động qua 3 seed huấn luyện (`42, 2026, 31415`) trên cùng tập Test cố định, chưa tính khoảng tin cậy *cluster bootstrap* theo giải đấu cho tỷ lệ bao phủ, `median_width_minutes`, `interval_score_minutes` cũng như các mức chênh lệch giữa phương pháp. Do đó, các chênh lệch rất nhỏ về Interval Score — chẳng hạn **`71,5` vs `71,6 phút`** tại Evaluation II $C_2$ (80%), **`85,7` vs `85,8 phút`** tại Evaluation II $C_2$ (90%), hay **`124,7` vs `124,9 phút`** tại Evaluation I $C_1$ (80%) — cần được hiểu là xấp xỉ nhau về mặt thực nghiệm vì chưa đủ bằng chứng suy luận thống kê để khẳng định sự khác biệt có ý nghĩa.
 - **Vẫn còn một khoảng hụt nhỏ `1,0–1,7 pp` ở Evaluation I của CQR:** Dù hiệu chỉnh hữu hạn trên toàn tập Calibration, do khác biệt có thể có giữa 2017–2018 (Calibration) và 2019–2020 (Test), độ phủ của CQR vẫn thấp hơn danh nghĩa khoảng `1,0–1,7 pp`.
 
 ---
@@ -178,15 +178,16 @@ Khi biết thêm thời gian bơi ($C_1$) và đặc biệt là thời gian đ�
 | **QC144** | Loại đúng 144 dòng `flag_inconsistent144` khớp V06 ở Evaluation II Test (`329.366` $\to$ `329.222` lượt), số giải giữ nguyên **`258`** trước và sau khi loại. | `score_locked.py` (dòng 214–258); `qc_sensitivity_intervals.csv` |
 | **Cohort** | `check(r[["valid_C0","valid_C1","valid_C2"]].all().all())` khóa cùng tập lượt thi cho cả 3 mốc (`125.912`/`127` ở Eval I; `329.366`/`258` ở Eval II). | `locked_eval.py` (dòng 122–126); `final_rq3_numbers.csv` |
 
-*Phạm vi xác minh:* Các bảng CSV, công thức trong mã nguồn và biểu đồ đã được kiểm tra chéo đầy đủ; việc tái huấn luyện toàn bộ chuỗi từ dữ liệu thô chưa thực hiện tại chỗ vì repo không đóng gói các tệp CSV thô ban đầu (theo `docs/VERIFICATION.md`).
+*Phạm vi xác minh:* Các bảng CSV, công thức trong mã nguồn, giá trị trong bảng báo cáo và biểu đồ đã được kiểm tra chéo đầy đủ qua `tools/run_rq3_report.py`; việc tái huấn luyện toàn bộ chuỗi từ dữ liệu thô chưa thực hiện tại chỗ vì repo không đóng gói các tệp CSV thô ban đầu (theo `docs/VERIFICATION.md`).
 
 ### 6.3. Nguồn tệp truy vết trong repository (`IRONMAN_70_3_GiaHoi/`)
+- Báo cáo và script tái lập/kiểm tra tự động RQ3: `IRONMAN_70_3_GiaHoi/reports/RQ3/RQ3_REPORT.md`, `IRONMAN_70_3_GiaHoi/tools/run_rq3_report.py` (hỗ trợ `--validate-only`), và `IRONMAN_70_3_GiaHoi/reports/RQ3/rq3_validation_checks.json`
 - Số liệu bảng chính (seed 42): `IRONMAN_70_3_GiaHoi/reference/results/evaluation/out/final_rq3_numbers.csv` và `IRONMAN_70_3_GiaHoi/reference/results/evaluation/out/rq3_final.csv`
 - Chênh lệch cặp phương pháp (`CQR − Quantile`, `Quantile − Residual`): `IRONMAN_70_3_GiaHoi/reference/results/evaluation/out/rq3_method_deltas.csv`
 - Độ nhạy theo seed (`2026`, `31415`) và tỷ lệ giao cắt cận: `IRONMAN_70_3_GiaHoi/reference/results/evaluation/out/rq3_seed_sensitivity.csv`, `IRONMAN_70_3_GiaHoi/reference/results/evaluation/out/rq3_crossing_by_seed.csv`
 - Độ nhạy QC144 cho khoảng dự báo: `IRONMAN_70_3_GiaHoi/reference/results/evaluation/out/qc_sensitivity_intervals.csv`
 - Mã nguồn tính khoảng, chọn siêu tham số và quy chuẩn V38: `IRONMAN_70_3_GiaHoi/pipeline/V24_V40/scripts/score_locked.py`, `IRONMAN_70_3_GiaHoi/pipeline/V24_V40/scripts/locked_eval.py`, `IRONMAN_70_3_GiaHoi/pipeline/V16_V23/scripts/test_intervals.py`, `IRONMAN_70_3_GiaHoi/reference/results/V16_V23/V22_selected.csv`, `IRONMAN_70_3_GiaHoi/reference/results/evaluation/out/v38_conclusions.md`
-- Biểu đồ đi kèm báo cáo RQ3: `IRONMAN_70_3_GiaHoi/reports/RQ3/fig_rq3_coverage_by_checkpoint.png` (3 mốc $C_0, C_1, C_2$), `IRONMAN_70_3_GiaHoi/reports/RQ3/fig_rq3_width_and_is.png` (độ rộng trung vị & $\overline{\text{IS}}$ ở mức 80%), và `IRONMAN_70_3_GiaHoi/reports/poster_V40.pdf` (độ phủ tại $C_2$).
+- Biểu đồ đi kèm báo cáo RQ3: `IRONMAN_70_3_GiaHoi/reports/RQ3/fig_rq3_coverage_by_checkpoint.png` (3 mốc $C_0, C_1, C_2$, cả hai mức 80% và 90%), `IRONMAN_70_3_GiaHoi/reports/RQ3/fig_rq3_width_and_is.png` (độ rộng trung vị & $\overline{\text{IS}}$ ở cả hai mức danh nghĩa 80% và 90%), và `IRONMAN_70_3_GiaHoi/reports/poster_V40.pdf` (độ phủ tại $C_2$).
 
 ---
 
@@ -223,26 +224,81 @@ Khi biết thêm thời gian bơi ($C_1$) và đặc biệt là thời gian đ�
 
 ## 9. Phụ lục: Bảng và hình bổ sung
 
-### Bảng Phụ lục 1. Tác động của bước hiệu chỉnh CQR so với Quantile (`CQR − Quantile`, Seed 42) và độ nhạy theo seed
+### Bảng Phụ lục 1. Chênh lệch có hệ thống giữa các cặp phương pháp (`Quantile − Residual` và `CQR − Quantile`, Seed 42)
 
-| Kỳ | Mốc | Mức | $\Delta$ Phủ (`CQR − Q`, $pp$) | $\Delta$ Rộng TV (phút) | $\Delta$ $\overline{\text{IS}}$ (phút) | Khoảng biến thiên độ phủ của CQR qua 3 seed (`42 / 2026 / 31415`) |
-| :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **I** | $C_0$ | 80% | **`+3,10 pp`** | `+6,59` | **`-1,03`** | `78,17% – 78,98%` |
-| **I** | $C_0$ | 90% | **`+2,52 pp`** | `+7,94` | **`-1,75`** | `88,94% – 89,32%` |
-| **I** | $C_1$ | 80% | `+1,28 pp` | `+2,12` | `-0,18` | `78,41% – 78,98%` |
-| **I** | $C_1$ | 90% | `+1,24 pp` | `+3,18` | `-0,50` | `88,74% – 89,04%` |
-| **I** | $C_2$ | 80% | `+1,83 pp` | `+1,63` | `-0,20` | `78,38% – 79,06%` |
-| **I** | $C_2$ | 90% | `+2,25 pp` | `+2,97` | `-0,83` | `88,34% – 88,65%` |
-| **II** | $C_0$ | 80% | `+1,28 pp` | `+2,98` | `-0,67` | `74,01% – 76,16%` |
-| **II** | $C_0$ | 90% | `+0,80 pp` | `+2,73` | `-1,02` | `86,14% – 87,78%` |
-| **II** | $C_1$ | 80% | `+1,39 pp` | `+2,58` | `-0,66` | `75,59% – 77,07%` |
-| **II** | $C_1$ | 90% | `+1,01 pp` | `+2,71` | `-1,12` | `86,35% – 87,79%` |
-| **II** | $C_2$ | 80% | `+0,96 pp` | `+1,12` | `+0,12` | `81,94% – 82,66%` |
-| **II** | $C_2$ | 90% | `+1,07 pp` | `+1,98` | `+0,08` | `90,94% – 92,63%` |
+| Kỳ | Mốc | Mức | Phép so | $\Delta$ Phủ ($pp$) | $\Delta$ Rộng TV (phút) | $\Delta$ $\overline{\text{IS}}$ (phút) |
+| :---: | :---: | :---: | :--- | :---: | :---: | :---: |
+| **I** | $C_0$ | 80% | `Quantile − Residual` | `-4,42 pp` | `-6,99` | `-1,71` |
+| **I** | $C_0$ | 80% | `CQR − Quantile` | **`+3,10 pp`** | `+6,59` | **`-1,03`** |
+| **I** | $C_0$ | 90% | `Quantile − Residual` | `-3,35 pp` | `-9,25` | `-6,31` |
+| **I** | $C_0$ | 90% | `CQR − Quantile` | **`+2,52 pp`** | `+7,94` | **`-1,75`** |
+| **I** | $C_1$ | 80% | `Quantile − Residual` | `-1,10 pp` | `+3,99` | `-1,29` |
+| **I** | $C_1$ | 80% | `CQR − Quantile` | `+1,28 pp` | `+2,12` | `-0,18` |
+| **I** | $C_1$ | 90% | `Quantile − Residual` | `-1,55 pp` | `+2,01` | `-4,42` |
+| **I** | $C_1$ | 90% | `CQR − Quantile` | `+1,24 pp` | `+3,18` | `-0,50` |
+| **I** | $C_2$ | 80% | `Quantile − Residual` | `-2,44 pp` | `-1,07` | `-1,58` |
+| **I** | $C_2$ | 80% | `CQR − Quantile` | `+1,83 pp` | `+1,63` | `-0,20` |
+| **I** | $C_2$ | 90% | `Quantile − Residual` | `-3,70 pp` | `-6,00` | `-3,03` |
+| **I** | $C_2$ | 90% | `CQR − Quantile` | `+2,25 pp` | `+2,97` | `-0,83` |
+| **II** | $C_0$ | 80% | `Quantile − Residual` | `+3,09 pp` | `+8,58` | `-7,20` |
+| **II** | $C_0$ | 80% | `CQR − Quantile` | `+1,28 pp` | `+2,98` | `-0,67` |
+| **II** | $C_0$ | 90% | `Quantile − Residual` | `+2,26 pp` | `+8,53` | `-18,31` |
+| **II** | $C_0$ | 90% | `CQR − Quantile` | `+0,80 pp` | `+2,73` | `-1,02` |
+| **II** | $C_1$ | 80% | `Quantile − Residual` | `+3,91 pp` | `+8,19` | `-7,26` |
+| **II** | $C_1$ | 80% | `CQR − Quantile` | `+1,39 pp` | `+2,58` | `-0,66` |
+| **II** | $C_1$ | 90% | `Quantile − Residual` | `+2,78 pp` | `+9,46` | `-17,56` |
+| **II** | $C_1$ | 90% | `CQR − Quantile` | `+1,01 pp` | `+2,71` | `-1,12` |
+| **II** | $C_2$ | 80% | `Quantile − Residual` | `+7,92 pp` | `+9,40` | `-4,71` |
+| **II** | $C_2$ | 80% | `CQR − Quantile` | `+0,96 pp` | `+1,12` | `+0,12` |
+| **II** | $C_2$ | 90% | `Quantile − Residual` | `+5,03 pp` | `+9,40` | `-10,28` |
+| **II** | $C_2$ | 90% | `CQR − Quantile` | `+1,07 pp` | `+1,98` | `+0,08` |
 
-*Nguồn:* `IRONMAN_70_3_GiaHoi/reference/results/evaluation/out/rq3_method_deltas.csv` và `IRONMAN_70_3_GiaHoi/reference/results/evaluation/out/rq3_seed_sensitivity.csv`. *Lưu ý:* Cột cuối phản ánh **độ ổn định của mô hình qua 3 seed huấn luyện** (*seed sensitivity*), không phải khoảng tin cậy thống kê (*statistical confidence interval*) cho tỷ lệ độ phủ.
+*Nguồn:* `IRONMAN_70_3_GiaHoi/reference/results/evaluation/out/rq3_method_deltas.csv` (`seed == 42`). Dấu dương/âm tính theo chiều `Left − Right` (ví dụ `Quantile − Residual` âm nghĩa là `Quantile < Residual`).
 
-### Hình Phụ lục 1. Độ rộng trung vị và Interval Score trung bình tại mức độ phủ danh nghĩa 80% (Seed 42)
+### Bảng Phụ lục 2. Độ ổn định qua 3 seed huấn luyện (`42 / 2026 / 31415`) cho toàn bộ 36 tổ hợp
+
+| Kỳ | Mốc | Mức | Phương pháp | Độ phủ (%) | Độ rộng TV (phút) | Interval Score (phút) |
+| :---: | :---: | :---: | :--- | :--- | :--- | :--- |
+| **I** | $C_0$ | 80% | Residual | `79,51% – 79,74%` | `114,33 – 114,68` | `159,74 – 160,20` |
+| **I** | $C_0$ | 80% | Quantile | `74,60% – 77,10%` | `105,01 – 115,95` | `158,49 – 159,04` |
+| **I** | $C_0$ | 80% | CQR | `78,17% – 78,98%` | `112,47 – 119,98` | `157,46 – 158,44` |
+| **I** | $C_0$ | 90% | Residual | `89,76% – 89,85%` | `146,78 – 146,92` | `189,22 – 190,72` |
+| **I** | $C_0$ | 90% | Quantile | `86,38% – 87,69%` | `136,74 – 146,45` | `184,26 – 184,78` |
+| **I** | $C_0$ | 90% | CQR | `88,94% – 89,32%` | `144,77 – 151,70` | `182,40 – 184,00` |
+| **I** | $C_1$ | 80% | Residual | `78,77% – 79,06%` | `86,80 – 87,49` | `126,17 – 126,63` |
+| **I** | $C_1$ | 80% | Quantile | `76,31% – 77,70%` | `85,78 – 91,47` | `124,25 – 124,89` |
+| **I** | $C_1$ | 80% | CQR | `78,41% – 78,98%` | `89,17 – 93,59` | `123,81 – 124,72` |
+| **I** | $C_1$ | 90% | Residual | `89,34% – 89,40%` | `112,79 – 113,03` | `151,11 – 152,63` |
+| **I** | $C_1$ | 90% | Quantile | `86,98% – 87,79%` | `109,66 – 114,80` | `146,38 – 146,73` |
+| **I** | $C_1$ | 90% | CQR | `88,74% – 89,04%` | `113,89 – 117,98` | `145,49 – 146,24` |
+| **I** | $C_2$ | 80% | Residual | `78,99% – 79,14%` | `43,83 – 44,51` | `66,06 – 66,67` |
+| **I** | $C_2$ | 80% | Quantile | `76,55% – 78,13%` | `42,59 – 43,50` | `64,57 – 65,09` |
+| **I** | $C_2$ | 80% | CQR | `78,38% – 79,06%` | `44,08 – 45,06` | `64,52 – 64,88` |
+| **I** | $C_2$ | 90% | Residual | `89,72% – 89,78%` | `59,16 – 60,09` | `80,66 – 80,94` |
+| **I** | $C_2$ | 90% | Quantile | `86,08% – 87,66%` | `54,09 – 56,79` | `77,91 – 78,02` |
+| **I** | $C_2$ | 90% | CQR | `88,34% – 88,65%` | `57,06 – 58,13` | `77,09 – 77,76` |
+| **II** | $C_0$ | 80% | Residual | `71,72% – 71,85%` | `111,96 – 112,19` | `189,84 – 192,41` |
+| **II** | $C_0$ | 80% | Quantile | `72,57% – 74,94%` | `113,56 – 121,00` | `180,77 – 185,50` |
+| **II** | $C_0$ | 80% | CQR | `74,01% – 76,16%` | `116,78 – 123,58` | `180,18 – 184,42` |
+| **II** | $C_0$ | 90% | Residual | `83,40% – 83,60%` | `143,68 – 143,79` | `229,73 – 234,75` |
+| **II** | $C_0$ | 90% | Quantile | `85,27% – 87,29%` | `150,52 – 158,20` | `210,26 – 212,82` |
+| **II** | $C_0$ | 90% | CQR | `86,14% – 87,78%` | `153,44 – 159,92` | `209,83 – 211,56` |
+| **II** | $C_1$ | 80% | Residual | `70,28% – 71,12%` | `84,85 – 85,30` | `158,77 – 162,49` |
+| **II** | $C_1$ | 80% | Quantile | `74,19% – 76,22%` | `92,88 – 96,08` | `150,88 – 151,51` |
+| **II** | $C_1$ | 80% | CQR | `75,59% – 77,07%` | `95,12 – 97,73` | `150,60 – 150,85` |
+| **II** | $C_1$ | 90% | Residual | `82,26% – 82,72%` | `110,78 – 111,13` | `198,81 – 206,60` |
+| **II** | $C_1$ | 90% | Quantile | `85,35% – 87,17%` | `120,24 – 123,69` | `178,72 – 181,25` |
+| **II** | $C_1$ | 90% | CQR | `86,35% – 87,79%` | `122,95 – 125,58` | `178,25 – 180,13` |
+| **II** | $C_2$ | 80% | Residual | `73,45% – 73,94%` | `42,03 – 42,13` | `75,94 – 76,66` |
+| **II** | $C_2$ | 80% | Quantile | `80,84% – 81,69%` | `48,73 – 51,43` | `71,36 – 72,01` |
+| **II** | $C_2$ | 80% | CQR | `81,94% – 82,66%` | `50,02 – 52,54` | `71,44 – 72,10` |
+| **II** | $C_2$ | 90% | Residual | `84,84% – 84,94%` | `56,04 – 56,28` | `95,42 – 96,84` |
+| **II** | $C_2$ | 90% | Quantile | `89,87% – 91,93%` | `64,42 – 68,14` | `85,64 – 86,86` |
+| **II** | $C_2$ | 90% | CQR | `90,94% – 92,63%` | `66,30 – 69,85` | `85,76 – 87,24` |
+
+*Nguồn:* Tổng hợp từ `IRONMAN_70_3_GiaHoi/reference/results/evaluation/out/rq3_final.csv` (`seed = 42`) và `rq3_seed_sensitivity.csv` (`seed = 2026, 31415`). *Lưu ý:* Khoảng `min – max` trên phản ánh **độ ổn định của mô hình qua 3 seed huấn luyện** (*seed sensitivity*), không phải khoảng tin cậy thống kê (*cluster bootstrap*) cho tỷ lệ bao phủ, độ rộng hay Interval Score.
+
+### Hình Phụ lục 1. Độ rộng trung vị và Interval Score trung bình tại cả hai mức độ phủ danh nghĩa 80% và 90% (Seed 42)
 ![Độ rộng trung vị và Interval Score](fig_rq3_width_and_is.png)
 
 *Nguồn:* Tổng hợp từ `IRONMAN_70_3_GiaHoi/reference/results/evaluation/out/final_rq3_numbers.csv`; hình lưu tại `IRONMAN_70_3_GiaHoi/reports/RQ3/fig_rq3_width_and_is.png`.
