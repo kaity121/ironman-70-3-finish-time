@@ -1,0 +1,9 @@
+﻿evaluation,EventName_tier,raw_tier,test_records,share_of_test_records,test_races,unique_event_names,meets_scoring_threshold,diag_casefold_match_fit_races,diag_casefold_match_fit_records,diag_casefold_match_cal_only_races,diag_casefold_match_cal_only_records,diag_candidate_match_prior_races,diag_candidate_match_prior_records
+I,Seen in Training,seen_fit,77565,0.616025,72,62,True,72,77565,0,0,72,77565
+I,Calibration-only,calibration_only,27828,0.221012,34,30,True,0,0,34,27828,34,27828
+I,Unseen,new,20519,0.162963,21,18,True,0,0,0,0,1,1658
+I,Unverified (Empty),unverified,0,0.0,0,0,False,0,0,0,0,0,0
+II,Seen in Training,seen_fit,0,0.0,0,0,False,0,0,0,0,0,0
+II,Calibration-only,calibration_only,0,0.0,0,0,False,0,0,0,0,0,0
+II,Unseen,new,329366,1.0,258,128,True,136,178944,18,16141,164,206024
+II,Unverified (Empty),unverified,0,0.0,0,0,False,0,0,0,0,0,0

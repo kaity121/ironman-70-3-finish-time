@@ -1,0 +1,37 @@
+﻿fold,checkpoint,left,left_label,right,right_label,delta_mae_minutes
+D1,C0,CB_F1,CatBoost F1 (+Continent),CB_F0,CatBoost F0 (Base),-1.486538293843509
+D1,C1,CB_F1,CatBoost F1 (+Continent),CB_F0,CatBoost F0 (Base),-0.3951831401230059
+D1,C2,CB_F1,CatBoost F1 (+Continent),CB_F0,CatBoost F0 (Base),-0.8665873461418823
+D2,C0,CB_F1,CatBoost F1 (+Continent),CB_F0,CatBoost F0 (Base),-1.4611515978283407
+D2,C1,CB_F1,CatBoost F1 (+Continent),CB_F0,CatBoost F0 (Base),-0.8030089585823745
+D2,C2,CB_F1,CatBoost F1 (+Continent),CB_F0,CatBoost F0 (Base),-0.9837244999204522
+D1,C0,CB_F2,"CatBoost F2 (+CountryISO, No EventName)",CB_F0,CatBoost F0 (Base),-2.014620339523262
+D1,C1,CB_F2,"CatBoost F2 (+CountryISO, No EventName)",CB_F0,CatBoost F0 (Base),-0.7668330209339835
+D1,C2,CB_F2,"CatBoost F2 (+CountryISO, No EventName)",CB_F0,CatBoost F0 (Base),-0.8699307074368647
+D2,C0,CB_F2,"CatBoost F2 (+CountryISO, No EventName)",CB_F0,CatBoost F0 (Base),-2.268749114434818
+D2,C1,CB_F2,"CatBoost F2 (+CountryISO, No EventName)",CB_F0,CatBoost F0 (Base),-0.9660095324261349
+D2,C2,CB_F2,"CatBoost F2 (+CountryISO, No EventName)",CB_F0,CatBoost F0 (Base),-1.0406250713369776
+D1,C0,CB_F2,"CatBoost F2 (+CountryISO, No EventName)",CB_F1,CatBoost F1 (+Continent),-0.5280820456797528
+D1,C1,CB_F2,"CatBoost F2 (+CountryISO, No EventName)",CB_F1,CatBoost F1 (+Continent),-0.3716498808109776
+D1,C2,CB_F2,"CatBoost F2 (+CountryISO, No EventName)",CB_F1,CatBoost F1 (+Continent),-0.0033433612949824
+D2,C0,CB_F2,"CatBoost F2 (+CountryISO, No EventName)",CB_F1,CatBoost F1 (+Continent),-0.8075975166064779
+D2,C1,CB_F2,"CatBoost F2 (+CountryISO, No EventName)",CB_F1,CatBoost F1 (+Continent),-0.1630005738437603
+D2,C2,CB_F2,"CatBoost F2 (+CountryISO, No EventName)",CB_F1,CatBoost F1 (+Continent),-0.0569005714165253
+D1,C0,CB_F3,CatBoost F3 (+EventName),CB_F2,"CatBoost F2 (+CountryISO, No EventName)",-0.3840413835241705
+D1,C1,CB_F3,CatBoost F3 (+EventName),CB_F2,"CatBoost F2 (+CountryISO, No EventName)",-0.7427315280746782
+D1,C2,CB_F3,CatBoost F3 (+EventName),CB_F2,"CatBoost F2 (+CountryISO, No EventName)",-0.5564821918817255
+D2,C0,CB_F3,CatBoost F3 (+EventName),CB_F2,"CatBoost F2 (+CountryISO, No EventName)",-0.6633062779662637
+D2,C1,CB_F3,CatBoost F3 (+EventName),CB_F2,"CatBoost F2 (+CountryISO, No EventName)",-0.6870775667736915
+D2,C2,CB_F3,CatBoost F3 (+EventName),CB_F2,"CatBoost F2 (+CountryISO, No EventName)",-0.389519641678465
+D1,C0,Hier_REML,Hierarchical REML (With EventName RI),LR_name,Linear Regression (With One-Hot EventName),-0.0085856792423513
+D1,C1,Hier_REML,Hierarchical REML (With EventName RI),LR_name,Linear Regression (With One-Hot EventName),0.0177925750454157
+D1,C2,Hier_REML,Hierarchical REML (With EventName RI),LR_name,Linear Regression (With One-Hot EventName),-0.0035911407251862
+D2,C0,Hier_REML,Hierarchical REML (With EventName RI),LR_name,Linear Regression (With One-Hot EventName),-0.0020517349459083
+D2,C1,Hier_REML,Hierarchical REML (With EventName RI),LR_name,Linear Regression (With One-Hot EventName),0.0052870314829114
+D2,C2,Hier_REML,Hierarchical REML (With EventName RI),LR_name,Linear Regression (With One-Hot EventName),-0.0028367749437467
+D1,C0,Hier_REML,Hierarchical REML (With EventName RI),OLS_no_name,"OLS (Without EventName, F2)",-0.5057467575616386
+D1,C1,Hier_REML,Hierarchical REML (With EventName RI),OLS_no_name,"OLS (Without EventName, F2)",-1.4187866697085632
+D1,C2,Hier_REML,Hierarchical REML (With EventName RI),OLS_no_name,"OLS (Without EventName, F2)",-0.2689468337659946
+D2,C0,Hier_REML,Hierarchical REML (With EventName RI),OLS_no_name,"OLS (Without EventName, F2)",-0.8346464760578272
+D2,C1,Hier_REML,Hierarchical REML (With EventName RI),OLS_no_name,"OLS (Without EventName, F2)",-0.6569789566414528
+D2,C2,Hier_REML,Hierarchical REML (With EventName RI),OLS_no_name,"OLS (Without EventName, F2)",-0.3970368498435714

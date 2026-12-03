@@ -22,7 +22,7 @@ def conclusions():
     for row in geography.itertuples():
         if row.status=="scored":
             delta=float(row.delta_mae_minutes)
-            ci_zero=bool(row.ci_contains_zero)
+            ci_zero=str(row.ci_contains_zero).strip().lower()=="true"
         else:
             delta=None;ci_zero=None
         prepared.append(dict(evaluation=row.evaluation,checkpoint=row.checkpoint,tier=row.raw_tier,
