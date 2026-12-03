@@ -44,7 +44,11 @@
 - **Visual inspection of figures:** All 4 generated PNG figures (`fig1`–`fig4`) were visually inspected to verify legibility, non-overlapping annotations, accurate units (minutes), exact sample sizes, and `EventName` terminology.
 - **Scientific scope checks:**
   - Confirmed zero conflation between unseen competition name (`EventName`) and unseen physical city/venue.
-  - Confirmed strict separation between CI-supported effects (`ci_contains_zero == False`), observed directional effects whose 95% CI spans zero, and inconclusive/empty strata.
+  - Confirmed zero causal-identification claims (paired ablation explicitly framed as *incremental predictive contribution*).
+  - Confirmed explicit disclosure that all 95% cluster-bootstrap CIs are **nominal (unadjusted)** with no multiple-comparison adjustment, and that CI exclusion of zero provides evidence for an individual contrast rather than proof of a globally confirmed hypothesis.
+  - Confirmed all untested mechanistic explanations (variance absorption, CatBoost tree capacity, random-effect conditioning, run-course difficulty, heat/weather profiles) are explicitly labeled as plausible working hypotheses.
+  - Confirmed deployment/usage implications are restricted to the evaluated V2 test conditions without overly absolute claims.
+  - Confirmed strict separation between contrasts whose nominal 95% CI excludes zero, observed directional effects whose nominal 95% CI spans zero, and inconclusive/empty strata.
 
 ---
 
@@ -94,3 +98,18 @@ Follow `IRONMAN_70_3_GiaHoi/README.md` and `data/README.md`:
 2. Run `& '.\run_all.ps1' -Stage Check`, then `& '.\run_all.ps1' -Stage Full -Threads 4`.
 3. With the patched `pipeline/V24_V40/scripts/report_locked.py`, V38 will now serialize accurate `ci_contains_zero` booleans in `final_numbers.json`.
 4. Run `python tools/run_rq2_eventname.py` to regenerate standardized `EventName` RQ2 deliverables.
+
+---
+
+## 7. Scientific-Quality Revision Log (Post-Review Audit)
+
+Following scientific peer review on branch `task/rq2-eventname`, a targeted prose-and-rigor revision was applied strictly to `RQ2_REPORT.md`, `RQ2_SUMMARY_VI.md`, and `RQ2_VALIDATION.md` without modifying any data, predictions, frozen reference results, configs, figures, or numerical tables:
+
+1. **Causal language removed:** Replaced *"causal contribution of `EventName`"* with *"incremental predictive contribution of `EventName`"* in `RQ2_REPORT.md` (Section 2.2) and added explicit disclaimers in both `RQ2_REPORT.md` and `RQ2_SUMMARY_VI.md` that the paired ablation does not establish causal identification.
+2. **Multiple-comparison disclosure added:** Explicitly stated in `RQ2_REPORT.md` (Section 2.4, Tables 2–4, Limitations, Conclusion) and `RQ2_SUMMARY_VI.md` that all 95% cluster-bootstrap CIs are **nominal (unadjusted)** intervals without multiple-comparison adjustment, and that CI exclusion of zero represents evidence for an individual contrast under the locked bootstrap procedure rather than proof of a globally confirmed hypothesis. No adjusted p-values or adjusted CIs were invented.
+3. **Mechanistic explanations labeled as hypotheses:** Explicitly relabeled untested explanations regarding variance absorption, CatBoost tree capacity, random-effect conditioning, run-course difficulty, and local heat/weather profiles as plausible working hypotheses rather than empirically established findings in both `RQ2_REPORT.md` (Section 4 & Limitations) and `RQ2_SUMMARY_VI.md` (Sections 4–5).
+4. **Deployment wording bounded to evaluated conditions:** Replaced *"strictly safer"* and overly absolute operational statements with scope-restricted conclusions grounded specifically in the evaluated IRONMAN 70.3 V2 test conditions while preserving exact MAE and nominal 95% CI evidence.
+5. **Post-revision verification:**
+   - `python tools/run_rq2_eventname.py --validate-only` → **PASS (11/11 checks)**.
+   - `python -m py_compile tools/run_rq2_eventname.py pipeline/V24_V40/scripts/report_locked.py` → **PASS (exit code 0)**.
+   - `git diff --name-only` confirmed **zero modifications** to any `.csv`, `.json`, `.png`, `.py`, or frozen reference artifact (`reference/results/**`, `config/**`).
