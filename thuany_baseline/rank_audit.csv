@@ -1,0 +1,5 @@
+﻿split,feature,fit_unique,unseen_rank,test_rows,test_unseen_rows,test_unseen_pct,test_races,test_unseen_races
+I,countryiso,228,0,125912,51,0.0405,,
+I,eventlocation,135,0,125912,48347,38.3975,127.0,55.0
+II,countryiso,235,0,329366,892,0.2708,,
+II,eventlocation,177,0,329366,329366,100.0,258.0,258.0
