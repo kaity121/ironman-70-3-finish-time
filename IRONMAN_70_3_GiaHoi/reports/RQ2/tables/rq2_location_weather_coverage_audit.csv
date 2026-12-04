@@ -1,0 +1,9 @@
+﻿evaluation,role,tier,total_races,verified_location_races,era5_matched_single_day_races,total_records,verified_location_records,era5_matched_records,city_proxy_races,start_area_races,notes
+II,fit,all_verified,643,642,640,697267,696396,689346,610.0,30.0,"Excludes 1 unverified race (raceid 91, 871 rows) and 2 multi-day World Championships (541, 645; 7,050 rows)."
+I,test,calibration_only,31,31,23,30071,30071,20586,,,Verified location tier; partial ERA5 coverage (not evaluated with ERA5).
+I,test,new,17,17,12,16097,16097,11835,,,Below locked 20-race threshold (17 races); count_only in locked table.
+I,test,seen_fit,79,79,71,79744,79744,68271,,,Verified location tier; partial ERA5 coverage (not evaluated with ERA5).
+II,test,calibration_only,18,18,14,24154,24154,18687,,,Below locked 20-race threshold (18 races); count_only in locked table.
+II,test,new,85,85,85,92966,92966,92966,74.0,11.0,100% verified location and 100% single-day retrospective ERA5 coverage (matched 4-way ablation cohort).
+II,test,seen_fit,154,154,133,206199,206199,168292,,,Verified location tier; partial ERA5 coverage (not evaluated with ERA5).
+II,test,unverified,1,0,0,6047,0,0,,,"raceid 980 (Ironman 70.3 Lahti 2023, 6,047 rows) excluded before scoring due to ambiguous site_id."
