@@ -12,6 +12,7 @@ Dùng kết quả CatBoost điểm đã chạy để trả lời hai câu hỏi.
 
 2. Viết phương pháp
 
+- Lý do chọn CatBoost điểm. Kế hoạch V2 đã xác định trước CatBoost điểm cho phép so F2 với F3 của RQ2. Mục tiêu là dự báo một giá trị thời gian về đích cho mỗi lượt và đánh giá bằng MAE. CatBoost xử lý trực tiếp location_id dưới dạng biến phân loại có nhiều giá trị, như khai báo trong mã chạy. Giữ cùng thuật toán và cấu hình trong từng cặp, kể cả ở nhánh ERA5, để đo phần thay đổi MAE khi thêm nhóm biến.
 - F2 trước đua gồm giới tính, nhóm tuổi, năm tổ chức và quốc gia của VĐV. Sau bơi thêm thời gian bơi. Sau đạp thêm cả thời gian bơi và thời gian đạp.
 - Nhánh địa điểm thêm đúng một biến phân loại là location_id, mã thành phố hoặc khu vực đã xác minh. Giữ các nhóm như bảng nguồn: đã gặp trong huấn luyện, chỉ gặp trong hiệu chỉnh, mới hoàn toàn và chưa xác minh. Nhóm mới hoàn toàn gồm các mã vắng mặt trong cả tập huấn luyện lẫn tập hiệu chỉnh.
 - Nhánh thời tiết thêm nhiệt độ, độ ẩm, tốc độ gió, sin/cos của hướng gió và lượng mưa tổng hợp theo ngày địa phương. Đây là phân tích hồi cứu ở cả ba mốc vì dùng điều kiện thời tiết thực tế của cả ngày thi.
