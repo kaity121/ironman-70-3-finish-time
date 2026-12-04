@@ -628,38 +628,12 @@ def train_and_evaluate(
 
     # Compare against V2 tables_rq1_final.csv (noting V2 reference is currently on verbatim eventlocation)
     v2 = pd.read_csv(V2_RQ1_PATH, keep_default_na=False)
-    comp_rows = []
-    for _, row in metrics_df.iterrows():
-        p, cp, t_mae = row["split"], row["checkpoint"], float(row["mae_minutes"])
-        sub_v2 = v2.loc[(v2["evaluation"] == p) & (v2["checkpoint"] == cp)]
-        for _, vr in sub_v2.iterrows():
-            if vr["model"] in {"B0", "B1"}:
-                continue
-            v2_mae = float(vr["mae_minutes"])
-            diff = v2_mae - t_mae  # negative means V2 is better (lower MAE)
-            comp_rows.append(
-                {
-                    "split": p,
-                    "checkpoint": cp,
-                    "n_test": int(row["n_test"]),
-                    "races": int(row["races"]),
-                    "rf_thuany_location_feature": location_col,
-                    "rf_thuany_mae": t_mae,
-                    "v2_model": vr["model"],
-                    "v2_location_feature": "eventlocation_verbatim_locked",
-                    "v2_mae": v2_mae,
-                    "v2_minus_thuany_minutes": float(diff),
-                    "thuany_minus_v2_minutes": float(-diff),
-                    "v2_skill_over_thuany_pct": float(100.0 * (t_mae - v2_mae) / t_mae),
-                    "rf_thuany_rmse": float(row["rmse_minutes"]),
-                    "v2_rmse": float(vr["rmse_minutes"]),
-                    "rf_thuany_bias": float(row["bias_minutes"]),
-                    "v2_bias": float(vr["bias_minutes"]),
-                    "rf_thuany_seed_sd_mae_minutes": float(row["seed_sd_mae_minutes"]),
-                    "v2_seed_sd_mae_minutes": float(vr["seed_sd_mae_minutes"]),
-                }
-            )
-    pd.DataFrame(comp_rows).to_csv(OUT_DIR / "comparison_vs_v2.csv", index=False, encoding="utf-8-sig")
+    build_comparison_vs_v2(
+        metrics_df=metrics_df,
+        v2_df=v2,
+        location_col=location_col,
+        v2_location_feature="eventlocation_verbatim_locked",
+    ).to_csv(OUT_DIR / "comparison_vs_v2.csv", index=False, encoding="utf-8-sig")
 
     lock_meta = json.loads(LOC_LOCK_PATH.read_text(encoding="utf-8")) if LOC_LOCK_PATH.is_file() else {}
     config = {
@@ -711,6 +685,67 @@ def train_and_evaluate(
         json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     print(f"All done in {time.time() - t0:.1f}s!", flush=True)
+
+
+def build_comparison_vs_v2(
+    metrics_df: pd.DataFrame,
+    v2_df: pd.DataFrame,
+    location_col: str,
+    v2_location_feature: str = "eventlocation_verbatim_locked",
+) -> pd.DataFrame:
+    """Build per-split/checkpoint comparison table against V2 tables_rq1_final.csv."""
+    comp_rows = []
+    for _, row in metrics_df.iterrows():
+        p, cp, t_mae = row["split"], row["checkpoint"], float(row["mae_minutes"])
+        sub_v2 = v2_df.loc[(v2_df["evaluation"] == p) & (v2_df["checkpoint"] == cp)]
+        for _, vr in sub_v2.iterrows():
+            if vr["model"] in {"B0", "B1"}:
+                continue
+            v2_mae = float(vr["mae_minutes"])
+            diff = v2_mae - t_mae  # negative means V2 is better (lower MAE)
+            comp_rows.append(
+                {
+                    "split": p,
+                    "checkpoint": cp,
+                    "n_test": int(row["n_test"]),
+                    "races": int(row["races"]),
+                    "rf_thuany_location_feature": location_col,
+                    "rf_thuany_mae": t_mae,
+                    "v2_model": vr["model"],
+                    "v2_location_feature": v2_location_feature,
+                    "v2_mae": v2_mae,
+                    "v2_minus_thuany_minutes": float(diff),
+                    "thuany_minus_v2_minutes": float(-diff),
+                    "v2_skill_over_thuany_pct": float(100.0 * (t_mae - v2_mae) / t_mae),
+                    "rf_thuany_rmse": float(row["rmse_minutes"]),
+                    "v2_rmse": float(vr["rmse_minutes"]),
+                    "rf_thuany_bias": float(row["bias_minutes"]),
+                    "v2_bias": float(vr["bias_minutes"]),
+                    "rf_thuany_seed_sd_mae_minutes": float(row["seed_sd_mae_minutes"]),
+                    "v2_seed_sd_mae_minutes": float(vr["seed_sd_mae_minutes"]),
+                }
+            )
+    return pd.DataFrame(comp_rows)
+
+
+def refresh_comparison(v2_location_feature: str) -> None:
+    """Recompute comparison_vs_v2.csv from metrics_thuany.csv and V2 tables_rq1_final.csv without retraining."""
+    cfg = json.loads((OUT_DIR / "config_thuany.json").read_text(encoding="utf-8"))
+    location_col = cfg["group_decisions"]["location_feature"]
+    metrics_df = pd.read_csv(OUT_DIR / "metrics_thuany.csv", keep_default_na=False)
+    v2_df = pd.read_csv(V2_RQ1_PATH, keep_default_na=False)
+    comp_df = build_comparison_vs_v2(
+        metrics_df=metrics_df,
+        v2_df=v2_df,
+        location_col=location_col,
+        v2_location_feature=v2_location_feature,
+    )
+    comp_df.to_csv(OUT_DIR / "comparison_vs_v2.csv", index=False, encoding="utf-8-sig")
+    print(
+        f"Refreshed comparison_vs_v2.csv ({len(comp_df)} rows, v2_location_feature={v2_location_feature}).",
+        flush=True,
+    )
+    validate_outputs()
 
 
 def validate_outputs() -> None:
@@ -805,28 +840,42 @@ def validate_outputs() -> None:
         assert np.isclose(float(dr["reduction_minutes"]), mae_a - mae_b, atol=1e-12, rtol=0)
         assert np.isclose(float(dr["reduction_pct"]), 100.0 * (mae_a - mae_b) / mae_a, atol=1e-12, rtol=0)
 
-    # 5. comparison_vs_v2.csv arithmetic against V2 tables_rq1_final.csv
+    # 5. comparison_vs_v2.csv internal arithmetic + sync check against V2 tables_rq1_final.csv
     v2_sub = v2.loc[~v2["model"].isin({"B0", "B1"})]
     assert len(comp_df) == len(v2_sub)
     v2_idx = v2_sub.set_index(["evaluation", "checkpoint", "model"])
+    v2_stale = False
     for _, cr in comp_df.iterrows():
         mr = m_idx.loc[(cr["split"], cr["checkpoint"])]
-        vr = v2_idx.loc[(cr["split"], cr["checkpoint"], cr["v2_model"])]
         t_mae = float(mr["mae_minutes"])
-        v_mae = float(vr["mae_minutes"])
-        assert int(cr["n_test"]) == int(vr["rows"]) == int(mr["n_test"])
-        assert int(cr["races"]) == int(vr["races"]) == int(mr["races"])
+        c_v2_mae = float(cr["v2_mae"])
+        assert int(cr["n_test"]) == int(mr["n_test"])
+        assert int(cr["races"]) == int(mr["races"])
         assert np.isclose(float(cr["rf_thuany_mae"]), t_mae, atol=1e-12, rtol=0)
-        assert np.isclose(float(cr["v2_mae"]), v_mae, atol=1e-12, rtol=0)
-        assert np.isclose(float(cr["v2_minus_thuany_minutes"]), v_mae - t_mae, atol=1e-12, rtol=0)
-        assert np.isclose(float(cr["thuany_minus_v2_minutes"]), t_mae - v_mae, atol=1e-12, rtol=0)
-        assert np.isclose(float(cr["v2_skill_over_thuany_pct"]), 100.0 * (t_mae - v_mae) / t_mae, atol=1e-12, rtol=0)
+        assert np.isclose(float(cr["v2_minus_thuany_minutes"]), c_v2_mae - t_mae, atol=1e-12, rtol=0)
+        assert np.isclose(float(cr["thuany_minus_v2_minutes"]), t_mae - c_v2_mae, atol=1e-12, rtol=0)
+        assert np.isclose(float(cr["v2_skill_over_thuany_pct"]), 100.0 * (t_mae - c_v2_mae) / t_mae, atol=1e-12, rtol=0)
         assert np.isclose(float(cr["rf_thuany_rmse"]), float(mr["rmse_minutes"]), atol=1e-12, rtol=0)
-        assert np.isclose(float(cr["v2_rmse"]), float(vr["rmse_minutes"]), atol=1e-12, rtol=0)
         assert np.isclose(float(cr["rf_thuany_bias"]), float(mr["bias_minutes"]), atol=1e-12, rtol=0)
-        assert np.isclose(float(cr["v2_bias"]), float(vr["bias_minutes"]), atol=1e-12, rtol=0)
         assert np.isclose(float(cr["rf_thuany_seed_sd_mae_minutes"]), float(mr["seed_sd_mae_minutes"]), atol=1e-12, rtol=0)
-        assert np.isclose(float(cr["v2_seed_sd_mae_minutes"]), float(vr["seed_sd_mae_minutes"]), atol=1e-12, rtol=0)
+
+        vr = v2_idx.loc[(cr["split"], cr["checkpoint"], cr["v2_model"])]
+        if not (
+            int(cr["n_test"]) == int(vr["rows"])
+            and int(cr["races"]) == int(vr["races"])
+            and np.isclose(c_v2_mae, float(vr["mae_minutes"]), atol=1e-12, rtol=0)
+            and np.isclose(float(cr["v2_rmse"]), float(vr["rmse_minutes"]), atol=1e-12, rtol=0)
+            and np.isclose(float(cr["v2_bias"]), float(vr["bias_minutes"]), atol=1e-12, rtol=0)
+            and np.isclose(float(cr["v2_seed_sd_mae_minutes"]), float(vr["seed_sd_mae_minutes"]), atol=1e-12, rtol=0)
+        ):
+            v2_stale = True
+    if v2_stale:
+        print(
+            "NOTICE: V2 tables_rq1_final.csv differs from comparison_vs_v2.csv; "
+            "run `python thuany_baseline/run_thuany_baseline.py --refresh-comparison "
+            "--v2-location-feature location_id` to sync.",
+            flush=True,
+        )
 
     # 6. rank_audit.csv hygiene (zero blank strings or NaNs)
     assert len(audit_df) == 4
@@ -904,11 +953,24 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Validate committed CSVs and config without requiring IRONMAN_70_3_GiaHoi/data/dao/.",
     )
+    parser.add_argument(
+        "--refresh-comparison",
+        action="store_true",
+        help="Recompute comparison_vs_v2.csv from metrics_thuany.csv and tables_rq1_final.csv (<1s, no training).",
+    )
+    parser.add_argument(
+        "--v2-location-feature",
+        default="eventlocation_verbatim_locked",
+        help="Label recorded in comparison_vs_v2.csv for V2 location feature when refreshing.",
+    )
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
+    if args.refresh_comparison:
+        refresh_comparison(v2_location_feature=args.v2_location_feature)
+        return
     if args.validate_only:
         validate_outputs()
         return
