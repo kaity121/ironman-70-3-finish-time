@@ -1,115 +1,120 @@
 # RQ2 Validation & Reproducibility Report
 
-- **Branch:** `task/rq2-eventname`
-- **Validation Script:** `tools/run_rq2_eventname.py`
-- **Configuration:** `config/rq2_eventname_config.json`
-- **Automated Check Output:** `reports/RQ2/tables/rq2_validation_checks.json`
-- **Overall Automated Validation Status:** **PASS (11 / 11 checks passed)**
+- **Baseline Branch (Preserved Untouched — PR #8):** `task/rq2-eventname` (`88bf981`)
+- **Updated Location + Weather Branch:** `task/rq2-location-weather`
+- **Validation Scripts:**
+  - `tools/run_rq2_eventname.py` (Layer A — Verbatim `EventName` baseline: **11 / 11 PASS**)
+  - `tools/run_rq2_location_weather.py` (Layers B & C — Verified `location_id` + Retrospective ERA5 4-way ablation: **10 / 10 PASS**)
+- **Configurations:**
+  - `config/rq2_eventname_config.json`
+  - `config/rq2_location_weather_config.json`
+- **Automated Check Outputs:**
+  - `reports/RQ2/tables/rq2_validation_checks.json` (`11 / 11 PASS`)
+  - `reports/RQ2/tables/rq2_location_weather_validation.json` (`10 / 10 PASS`)
 
 ---
 
-## 1. Code & Scope Verification
+## 1. Code, Branch Isolation & Scope Verification
 
 | Check Area | Verification Method | Result | Notes |
 |---|---|---|---|
-| **Branch isolation** | `git branch -vv`, `git status` | **PASS** | All edits confined to `task/rq2-eventname` branched from `origin/main` (`412dccd`). `main` untouched. |
-| **RQ2 script execution** | `python tools/run_rq2_eventname.py` & `--validate-only` | **PASS** | Exit code 0; zero import errors; zero path errors; deterministic output generation. |
-| **Syntax check on modified code** | `python -m py_compile tools/run_rq2_eventname.py pipeline/V24_V40/scripts/report_locked.py` | **PASS** | Both Python scripts compile cleanly. |
-| **Targeted fix in shared file (`report_locked.py`)** | Line-by-line diff review + unit test | **PASS** | Fixed line 25 (`ci_zero = str(row.ci_contains_zero).strip().lower() == "true"`) inside the RQ2-only loop (`for row in geography.itertuples()`). Zero impact on RQ1, RQ3, V37, or poster logic. |
-| **No overwrite of original results / RQ1 / RQ3** | `git diff --name-status origin/main` | **PASS** | Zero modifications to `reference/results/**`, `config/design_lock_reference.json`, `reports/Bao_cao_*.docx`, `reports/poster_V40.pdf`, or any RQ1/RQ3 tables. |
-| **No stale `EventLocation` headers in standardized RQ2 outputs** | Automated schema scan across all 10 generated CSVs | **PASS** | 0 columns containing `eventlocation` in `reports/RQ2/data/*.csv` or `reports/RQ2/tables/*.csv`. |
+| **Branch isolation** | `git branch -vv`, `git log --oneline -5`, `git diff --name-status` | **PASS** | `main` (`412dccd`), `task/rq2-eventname` (PR #8 @ `88bf981`), and `rq2-catboost-handoff-20261204-175918` (PR #12 @ `36f5b54`) are untouched. All Location+Weather additions live strictly on `task/rq2-location-weather`. |
+| **Layer A baseline script** | `python tools/run_rq2_eventname.py --validate-only` | **PASS** | `11 / 11` checks pass; zero drift in any original `EventName` table, config, or figure. |
+| **PR #12 handoff independent audit** | `python -B tai_lap.py all --output <scratch>/verify_out` on extracted PR #12 archive | **PASS** | Exit code 0: `PASS: location, 24 result rows and all scored intervals` (re-scored from all 36 saved prediction Parquets) and `PASS: ERA5, three checkpoints and paired intervals`. |
+| **Layer B & C full retraining + validation** | `python tools/run_rq2_location_weather.py --retrain --handoff-dir <scratch>/Ban_giao_Thao_RQ2_CatBoost_diem --threads 8` | **PASS** | All `36` CatBoost `1.2.10` point fits (`4` configs × `3` checkpoints × `3` seeds) completed on matched `640`-fit / `85`-test cohort; **10 / 10 checks pass**. |
+| **Layer B & C standalone verification** | `python tools/run_rq2_location_weather.py --validate-only` | **PASS** | Independently recomputes all `15` paired contrasts and `10,000`-rep cluster-bootstrap 95% CIs from committed `rq2_four_way_paired_clusters.csv` without requiring ~170 MB handoff binaries (`10 / 10 PASS`). |
+| **Python syntax checks** | `python -m py_compile tools/run_rq2_eventname.py tools/run_rq2_location_weather.py pipeline/V24_V40/scripts/report_locked.py` | **PASS** | All three scripts compile cleanly with exit code 0. |
+| **No overwrite of frozen reference / RQ1 / RQ3 / poster** | `git diff --name-status task/rq2-eventname` & `git diff --name-status origin/main` | **PASS** | Zero modifications to `reference/results/**`, `config/design_lock_reference.json`, `reports/Bao_cao_*.docx`, `reports/poster_V40.pdf`, or any RQ1/RQ3 tables. |
 
 ---
 
-## 2. Data & Metric Integrity Checks (Section 4.2 Compliance)
+## 2. Layer A Integrity Checks — Verbatim `EventName` Baseline (11 / 11 PASS)
 
 | Integrity Criterion | Expected | Verified Result | Status |
 |---|---|---|---|
 | **Row counts** | `location_map`: 1,028; `location_tiers`: 385; `name_holdout`: 323 | `1,028`, `385`, `323` | **PASS** |
-| **Cell-by-cell value identity (`EventName == eventlocation`)** | 100% exact string match; no strip/casefold/alias | `np.array_equal` = `True` on all 3 datasets; 0 empty; 0 whitespace diffs | **PASS** |
-| **Race IDs** | Identical IDs & ordering | `np.array_equal` = `True` on all 1,028 map races & 385 test races | **PASS** |
-| **Training / Calibration / Test splits** | Locked V24 dimensions (`I`: 125,912 / 127; `II`: 329,366 / 258) | Exact match with `config/design_lock_reference.json` | **PASS** |
-| **Competition-name tier assignment (`raw_tier` → `EventName_tier`)** | Independent recomputation from `EventName` matches `location_tiers.csv` 100%; mutually exclusive; zero temporal leakage | Exact match for Eval I & II; 0 cross-tier overlaps of `raceid` or `EventName` | **PASS** |
-| **MAE parity before vs. after standardization** | Exact match (`0.0` drift) against `final_rq2_numbers.csv` and `rq2_final.csv` | Max diff = `0.0e+00` across all 24 primary rows & 72 total rows | **PASS** |
-| **Arithmetic & CI consistency** | `MAE_left − MAE_right == Delta_MAE`; `lo95 <= Delta_MAE <= hi95`; `ci_contains_zero == (lo95 <= 0 <= hi95)` | Max arithmetic diff = `1.34e-14`; 36/36 scored rows exact | **PASS** |
-| **Pooled overall MAE cross-check** | Record-weighted tier average matches `v28_prediction_checks.csv` and `tables_rq1_final.csv` | Max diff = `7.11e-15` min across all 18 evaluation × checkpoint × contrast rows | **PASS** |
-| **Derived CI cross-check (`Hier vs LR_name`)** | Exact match with `ci_dmae_final.csv` (`group=P`, `Hier vs LR`) | Max diff `< 1e-12` across all 6 evaluation × checkpoint rows | **PASS** |
-| **No fabricated data or CIs** | Missing Eval II tiers (`Seen in Training`, `Calibration-only`) and unavailable pooled Eval I CIs explicitly marked `N/A` / empty | Verified in `rq2_tier_primary_catboost.csv`, `rq2_mae_overall.csv`, and `RQ2_REPORT.md` | **PASS** |
+| **Cell-by-cell value identity (`EventName == eventlocation`)** | 100% exact match; zero alteration | `np.array_equal = True` across all 3 datasets; 0 empty; 0 whitespace diffs | **PASS** |
+| **Race IDs & V24 splits** | `I`: 125,912 / 127; `II`: 329,366 / 258 | Exact match with `config/design_lock_reference.json` | **PASS** |
+| **Tier assignment (`EventName_tier`)** | Independent recomputation matches `location_tiers.csv` 100% | Zero cross-tier overlaps of `raceid` or `EventName` | **PASS** |
+| **MAE parity before vs. after standardization** | `0.0` drift vs. `final_rq2_numbers.csv` and `rq2_final.csv` | Max diff = `0.0e+00` across all 24 primary & 72 total rows | **PASS** |
+| **Arithmetic & CI consistency** | `MAE_left − MAE_right == Delta_MAE`; exact CI flags | Max arithmetic diff = `1.34e-14`; 36/36 scored rows exact | **PASS** |
+| **Pooled overall MAE cross-check** | Matches `v28_prediction_checks.csv` and `tables_rq1_final.csv` | Max diff = `7.11e-15` min across all 18 rows | **PASS** |
+| **Derived CI cross-check (`Hier vs LR_name`)** | Matches `ci_dmae_final.csv` (`group=P`, `Hier vs LR`) | Max diff `< 1e-12` across all 6 rows | **PASS** |
+| **No stale `EventLocation` headers** | 0 columns containing `eventlocation` in standardized CSVs | Verified across all 10 Layer A CSVs | **PASS** |
+| **No fabricated data or CIs** | Missing Eval II tiers & pooled Eval I CIs explicitly `N/A` | Verified in CSVs and reports | **PASS** |
 
 ---
 
-## 3. Report & Figure Audit
+## 3. Layers B & C Integrity Checks — Verified Location & Retrospective ERA5 (10 / 10 PASS)
 
-- **Number traceability:** Every MAE, $\Delta\text{MAE}$, 95% CI, record count, race count, and unique `EventName` count in `RQ2_REPORT.md` and `RQ2_SUMMARY_VI.md` traces directly to `reports/RQ2/tables/*.csv`, which in turn trace to frozen `reference/results/evaluation/out/{rq2_final,final_rq2_numbers,v28_prediction_checks,ci_dmae_final,qc_sensitivity_pairs}.csv` and `reference/results/V06_V15/{location_map,location_tiers}.csv`.
-- **Visual inspection of figures:** All 4 generated PNG figures (`fig1`–`fig4`) were visually inspected to verify legibility, non-overlapping annotations, accurate units (minutes), exact sample sizes, and `EventName` terminology.
-- **Scientific scope checks:**
-  - Confirmed zero conflation between unseen competition name (`EventName`) and unseen physical city/venue.
-  - Confirmed zero causal-identification claims (paired ablation explicitly framed as *incremental predictive contribution*).
-  - Confirmed explicit disclosure that all 95% cluster-bootstrap CIs are **nominal (unadjusted)** with no multiple-comparison adjustment, and that CI exclusion of zero provides evidence for an individual contrast rather than proof of a globally confirmed hypothesis.
-  - Confirmed all untested mechanistic explanations (variance absorption, CatBoost tree capacity, random-effect conditioning, run-course difficulty, heat/weather profiles) are explicitly labeled as plausible working hypotheses.
-  - Confirmed deployment/usage implications are restricted to the evaluated V2 test conditions without overly absolute claims.
-  - Confirmed strict separation between contrasts whose nominal 95% CI excludes zero, observed directional effects whose nominal 95% CI spans zero, and inconclusive/empty strata.
+Recorded in `reports/RQ2/tables/rq2_location_weather_validation.json`:
 
----
+| Check ID | Verification Scope | Verified Result | Status |
+|---|---|---|---|
+| `pr8_eventname_baseline_preserved` | Layer A `rq2_tier_primary_catboost.csv` untouched | 24 rows, 12 scored strata intact | **PASS** |
+| `pr12_location_branch_integrity` | Layer B `rq2_location_verified_tiers.csv` arithmetic & CI flags | 24 rows (12 scored); max arithmetic diff = `9.77e-15`; exact CI flags | **PASS** |
+| `four_way_cluster_cohort_dimensions` | Matched Eval II `new` 4-way cohort dimensions | `3` checkpoints × `85` test editions = `92,966` rows; `36` seed runs; `15` pairwise contrasts | **PASS** |
+| `four_way_bootstrap_exact_recomputation` | Standalone `10,000`-rep cluster bootstrap (seed `42`) from `rq2_four_way_paired_clusters.csv` | Max MAE diff = `7.11e-15`, ΔMAE diff = `6.66e-16`, CI diff = `5.55e-16` across all 15 contrasts | **PASS** |
+| `exact_reproduction_of_pr12_era5_branch` | Retrained `F2` and `F2+ERA5` vs. PR #12 Branch 02 `mae.csv` | Exact reproduction across `C0`, `C1`, `C2` (`max diff = 1.42e-14` min) | **PASS** |
+| `seed_mean_mae_consistency` | Mean across seeds `42, 2026, 31415` matches cluster MAE | Max diff = `7.11e-15` min across all 12 model × checkpoint pairs | **PASS** |
+| `identical_fit_test_cohort_sha256` | Exact cohort identity across all 4 configurations | Identical `fit_sha256 = b1a9b4936cc612a098d2f98d045e02f105b79d47d32eab47bf43d4c01ffeece1` (`689,346` rows) and `test_sha256 = f8152073cdf4b6b146456b24b62a672ab2365d7ef7f7aedc7ac0c2a50979f141` (`92,966` rows) | **PASS** |
+| `retrospective_weather_properly_flagged` | Temporal availability metadata | All ERA5 models/contrasts flagged `retrospective = True`; `location_id` flagged `prospective_available = True` | **PASS** |
+| `no_target_leakage_in_feature_config` | Feature schema check | Zero target or post-bike split columns (`finishtime`, `runtime`, `transition*`, `gap_min`, `percentilerank`) in feature lists | **PASS** |
+| `coverage_audit_verified` | `rq2_location_weather_coverage_audit.csv` completeness | Confirms `85/85` Eval II `new` races (`92,966` rows) have 100% verified `location_id` + 100% single-day ERA5 | **PASS** |
 
-## 4. Checks That Could Not Be Executed Locally (External Restricted Data)
-
-Per `IRONMAN_70_3_GiaHoi/data/README.md`, 17 required raw/prediction files (`data/dao/*.csv`, `data/legacy_cleaned/*.csv`, `data/v1/ironman_cleaned_final.csv`, `reference/khue/predictions.parquet`, `cohort_manifest.parquet`, `models/*.cbm`) and per-record locked prediction Parquets (`pred_locked_*.parquet`) are excluded from the Git repository. Consequently:
-
-1. **Full end-to-end model retraining (`run_all.ps1 -Stage Full`)** was not executed locally.
-2. **Independent replay of the 10,000-iteration cluster bootstrap from per-record residuals** was not executed locally; instead, full arithmetic, hash, and cross-table consistency of the frozen V30 bootstrap outputs was verified.
-3. **Pooled Evaluation I overall 95% CIs** for `CB_point − CB_F2` and `Hier − OLS` cannot be computed without per-record Parquets and are therefore documented as `N/A`.
-
----
-
-## 5. Known Upstream / Repository-Level Issues Documented (Not Introduced by RQ2)
-
-1. **Frozen `final_numbers.json` `ci_contains_zero` Bug (Documented & Code Patched):**
-   - Both `reference/results/evaluation/out/final_numbers.json` and `reference/results/evaluation/V37_moi/out/final_numbers.json` erroneously record `"ci_contains_zero": true` for 5 RQ2 rows where the 95% CI excludes zero (`Eval I C0 Unseen`, `Eval I C1 Unseen`, `Eval I C2 Seen in Training`, `Eval II C0 Unseen`, `Eval II C1 Unseen`), catalogued in `reports/RQ2/tables/rq2_audit_discrepancies.csv`.
-   - **Action taken:** Frozen reference JSONs were preserved untouched per no-overwrite policy; the root cause in `pipeline/V24_V40/scripts/report_locked.py` (line 25) was fixed so all future pipeline runs serialize the exact boolean values.
-2. **Pre-existing `tools/verify_package.py` Failure (Out of RQ2 Scope):**
-   - Running `python tools/verify_package.py` currently raises `ValueError: Missing packaged source alternatives/nhanh2_v2/README_RUN.md` because commit `abe73b9` deleted `IRONMAN_70_3_GiaHoi/alternatives/nhanh2_v2/` without updating `reference/source_provenance.csv`. Left untouched as it is outside RQ2 scope.
+**Training Environment Record (Layer C Retraining):**
+- Python `3.14`, `catboost == 1.2.10` (exact match to PR #12 `requirements.txt`), `pandas == 3.0.3`, `numpy == 2.4.6`, `pyarrow == 26.0.1`, `matplotlib == 3.11.0`, `--threads 8`.
+- **Feature-ordering verification note:** During initial Layer C retraining, placing ERA5 columns before checkpoint splits (`swimtime`/`biketime`) caused a minor CatBoost tie-breaking shift at `C1` (`0.172` min) and `C2` (`0.005` min) relative to PR #12 Branch 02, immediately caught by `exact_reproduction_of_pr12_era5_branch`. Aligning feature order strictly to PR #12 (`base_f2 [+ location_id] + splits[cp] [+ weather]`) reduced the discrepancy across all checkpoints to machine precision (`1.42e-14` min).
 
 ---
 
-## 6. Reproducibility Guide
+## 4. Report & Figure Audit
 
-### 6.1 Reproducing Standardized RQ2 Tables, Figures, and Validation (No Raw Data Required)
+- **Number traceability:** Every MAE, $\Delta\text{MAE}$, nominal 95% CI, record count, race count, and unique location count in `RQ2_REPORT.md`, `RQ2_SUMMARY_VI.md`, and `RQ2_LOCATION_WEATHER_AUDIT.md` traces directly to `reports/RQ2/tables/*.csv`.
+- **Visual inspection of all 7 figures:** Original figures `fig1`–`fig4` remain preserved; new figures `fig5_rq2_verified_location_delta_by_tier.png`, `fig6_rq2_four_way_ablation_eval2_new.png`, and `fig7_rq2_four_way_mae_bars.png` were visually inspected to verify crisp legibility, zero overlapping annotations, explicit nominal 95% CI labels, and prominent retrospective-weather disclosures.
+- **Scientific-rigor audit:**
+  - Zero causal-identification claims (all paired comparisons framed as *incremental predictive contribution*).
+  - Explicit disclosure that all 95% CIs are **nominal (unadjusted)** without multiple-comparison adjustment.
+  - Explicit **retrospective / post-hoc temporal leakage disclosure** for full-local-day (`00:00–23:00`) ERA5 weather at all checkpoints (`C0`, `C1`, `C2`), including explicit caution on the `C2` combined `F2+Location+ERA5` result.
+  - Explicit warning not to compare raw MAE across different test populations (Layer A Eval II `258` races vs. Layer B/C Eval II `new` `85` races).
+  - All untested mechanistic explanations labeled explicitly as working hypotheses.
+  - Conclusions bounded strictly to evaluated V2 test conditions.
+
+---
+
+## 5. Limitations on What Could Not Be Executed / Re-run
+
+1. **Layer A original V01–V40 full upstream retraining (`run_all.ps1 -Stage Full`)** was not re-executed because the 17 restricted upstream files (`data/README.md`) are absent from Git; Layer A tables remain locked and verified (`11/11 PASS`) against frozen `reference/results/`.
+2. **ERA5 weather on Eval I (`106/127` races), Eval II `seen_fit` (`133/154`), and Eval II `calibration_only` (`14/18`)** was intentionally **not** trained because incomplete weather coverage across those tiers would create non-random subset bias; full-coverage weather modeling is therefore scoped strictly to Eval II `new` (`85/85` races).
+3. **Linear/Hierarchical (`Hier`, `OLS`, `LR_name`) retraining with ERA5 weather** was not part of PR #12's CatBoost point handoff and was not added; Layer B/C focus strictly on locked CatBoost point comparisons, while Layer A linear/hierarchical contrasts are preserved intact.
+4. **Repository binary size hygiene:** PR #12's ~170 MB binary/raw artifacts (`sample_master.csv.gz`, `36` `.parquet` files, `era5_phan_hoi_goc.zip`) are NOT duplicated into `task/rq2-location-weather`; instead, compact per-edition cluster sums (`rq2_four_way_paired_clusters.csv`, ~25 KB) enable full exact `10,000`-rep bootstrap verification in `<1` second directly from Git.
+
+---
+
+## 6. Known Pre-Existing Upstream Issues (Not Introduced by RQ2)
+
+1. **Frozen `final_numbers.json` `ci_contains_zero` bug (Layer A):** Preserved untouched in frozen reference JSONs; root cause patched in `pipeline/V24_V40/scripts/report_locked.py` (line 25).
+2. **Pre-existing `tools/verify_package.py` failure (out of RQ2 scope):** Raises `ValueError: Missing packaged source alternatives/nhanh2_v2/README_RUN.md` due to commit `abe73b9` on `main`. Left untouched.
+
+---
+
+## 7. Reproducibility Commands
 
 From `IRONMAN_70_3_GiaHoi/`:
 
 ```powershell
-# 1. Regenerate all standardized EventName datasets, tables, figures, and run 11/11 checks
-python tools/run_rq2_eventname.py
-
-# 2. Run validation checks only (without rewriting figures/tables)
+# 1. Standalone validation of original EventName baseline (PR #8) — 11/11 PASS
 python tools/run_rq2_eventname.py --validate-only
 
-# 3. Verify Python syntax of updated scripts
-python -m py_compile tools/run_rq2_eventname.py pipeline/V24_V40/scripts/report_locked.py
+# 2. Standalone validation of Verified Location + 4-way ERA5 ablation (recomputes 10,000-rep CIs) — 10/10 PASS
+python tools/run_rq2_location_weather.py --validate-only
+
+# 3. Regenerate figures fig5-fig7 without retraining (uses committed tables)
+python tools/run_rq2_location_weather.py
+
+# 4. Full 36-model CatBoost 1.2.10 retraining from PR #12 handoff directory
+python tools/run_rq2_location_weather.py --retrain --handoff-dir "<path-to>/Ban_giao_Thao_RQ2_CatBoost_diem" --threads 8
+
+# 5. Python syntax checks
+python -m py_compile tools/run_rq2_eventname.py tools/run_rq2_location_weather.py pipeline/V24_V40/scripts/report_locked.py
 ```
-
-**Expected runtime:** ~5–10 seconds on Python 3.13+ with `pandas`, `numpy`, and `matplotlib`.
-
-### 6.2 Reproducing the Full Upstream V01–V40 Pipeline (When Restricted Raw Data Is Available)
-
-Follow `IRONMAN_70_3_GiaHoi/README.md` and `data/README.md`:
-1. Place the 17 required input files verified against `data/inputs.csv` (SHA-256).
-2. Run `& '.\run_all.ps1' -Stage Check`, then `& '.\run_all.ps1' -Stage Full -Threads 4`.
-3. With the patched `pipeline/V24_V40/scripts/report_locked.py`, V38 will now serialize accurate `ci_contains_zero` booleans in `final_numbers.json`.
-4. Run `python tools/run_rq2_eventname.py` to regenerate standardized `EventName` RQ2 deliverables.
-
----
-
-## 7. Scientific-Quality Revision Log (Post-Review Audit)
-
-Following scientific peer review on branch `task/rq2-eventname`, a targeted prose-and-rigor revision was applied strictly to `RQ2_REPORT.md`, `RQ2_SUMMARY_VI.md`, and `RQ2_VALIDATION.md` without modifying any data, predictions, frozen reference results, configs, figures, or numerical tables:
-
-1. **Causal language removed:** Replaced *"causal contribution of `EventName`"* with *"incremental predictive contribution of `EventName`"* in `RQ2_REPORT.md` (Section 2.2) and added explicit disclaimers in both `RQ2_REPORT.md` and `RQ2_SUMMARY_VI.md` that the paired ablation does not establish causal identification.
-2. **Multiple-comparison disclosure added:** Explicitly stated in `RQ2_REPORT.md` (Section 2.4, Tables 2–4, Limitations, Conclusion) and `RQ2_SUMMARY_VI.md` that all 95% cluster-bootstrap CIs are **nominal (unadjusted)** intervals without multiple-comparison adjustment, and that CI exclusion of zero represents evidence for an individual contrast under the locked bootstrap procedure rather than proof of a globally confirmed hypothesis. No adjusted p-values or adjusted CIs were invented.
-3. **Mechanistic explanations labeled as hypotheses:** Explicitly relabeled untested explanations regarding variance absorption, CatBoost tree capacity, random-effect conditioning, run-course difficulty, and local heat/weather profiles as plausible working hypotheses rather than empirically established findings in both `RQ2_REPORT.md` (Section 4 & Limitations) and `RQ2_SUMMARY_VI.md` (Sections 4–5).
-4. **Deployment wording bounded to evaluated conditions:** Replaced *"strictly safer"* and overly absolute operational statements with scope-restricted conclusions grounded specifically in the evaluated IRONMAN 70.3 V2 test conditions while preserving exact MAE and nominal 95% CI evidence.
-5. **Post-revision verification:**
-   - `python tools/run_rq2_eventname.py --validate-only` → **PASS (11/11 checks)**.
-   - `python -m py_compile tools/run_rq2_eventname.py pipeline/V24_V40/scripts/report_locked.py` → **PASS (exit code 0)**.
-   - `git diff --name-only` confirmed **zero modifications** to any `.csv`, `.json`, `.png`, `.py`, or frozen reference artifact (`reference/results/**`, `config/**`).
