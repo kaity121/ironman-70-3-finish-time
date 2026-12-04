@@ -2,6 +2,7 @@ __pycache__/
 .venv/
 .env
 .env.*
+!.env.example
 *.parquet
 predictions/
 catboost_info/
