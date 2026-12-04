@@ -22,7 +22,7 @@
 | **Layer A baseline script** | `python tools/run_rq2_eventname.py --validate-only` | **PASS** | `11 / 11` checks pass; zero drift in any original `EventName` table, config, or figure. |
 | **PR #12 handoff independent audit** | `python -B tai_lap.py all --output <scratch>/verify_out` on extracted PR #12 archive | **PASS** | Exit code 0: `PASS: location, 24 result rows and all scored intervals` (re-scored from all 36 saved prediction Parquets) and `PASS: ERA5, three checkpoints and paired intervals`. |
 | **Layer B & C full retraining + validation** | `python tools/run_rq2_location_weather.py --retrain --handoff-dir <scratch>/Ban_giao_Thao_RQ2_CatBoost_diem --threads 8` | **PASS** | All `36` CatBoost `1.2.10` point fits (`4` configs × `3` checkpoints × `3` seeds) completed on matched `640`-fit / `85`-test cohort; **10 / 10 checks pass**. |
-| **Layer B & C standalone verification** | `python tools/run_rq2_location_weather.py --validate-only` | **PASS** | Independently recomputes all `15` paired contrasts and `10,000`-rep cluster-bootstrap 95% CIs from committed `rq2_four_way_paired_clusters.csv` without requiring ~170 MB handoff binaries (`10 / 10 PASS`). |
+| **Layer B & C standalone verification** | `python tools/run_rq2_location_weather.py --validate-only` | **PASS** | Independently recomputes all `15` prespecified matched pairwise contrasts (5 per checkpoint out of 18 mathematically possible pairs; excludes non-nested cross-modality `F2+Location − F2+ERA5`) and `10,000`-rep cluster-bootstrap 95% CIs from committed `rq2_four_way_paired_clusters.csv` without requiring ~170 MB handoff binaries (`10 / 10 PASS`). |
 | **Python syntax checks** | `python -m py_compile tools/run_rq2_eventname.py tools/run_rq2_location_weather.py pipeline/V24_V40/scripts/report_locked.py` | **PASS** | All three scripts compile cleanly with exit code 0. |
 | **No overwrite of frozen reference / RQ1 / RQ3 / poster** | `git diff --name-status task/rq2-eventname` & `git diff --name-status origin/main` | **PASS** | Zero modifications to `reference/results/**`, `config/design_lock_reference.json`, `reports/Bao_cao_*.docx`, `reports/poster_V40.pdf`, or any RQ1/RQ3 tables. |
 
@@ -53,8 +53,8 @@ Recorded in `reports/RQ2/tables/rq2_location_weather_validation.json`:
 |---|---|---|---|
 | `pr8_eventname_baseline_preserved` | Layer A `rq2_tier_primary_catboost.csv` untouched | 24 rows, 12 scored strata intact | **PASS** |
 | `pr12_location_branch_integrity` | Layer B `rq2_location_verified_tiers.csv` arithmetic & CI flags | 24 rows (12 scored); max arithmetic diff = `9.77e-15`; exact CI flags | **PASS** |
-| `four_way_cluster_cohort_dimensions` | Matched Eval II `new` 4-way cohort dimensions | `3` checkpoints × `85` test editions = `92,966` rows; `36` seed runs; `15` pairwise contrasts | **PASS** |
-| `four_way_bootstrap_exact_recomputation` | Standalone `10,000`-rep cluster bootstrap (seed `42`) from `rq2_four_way_paired_clusters.csv` | Max MAE diff = `7.11e-15`, ΔMAE diff = `6.66e-16`, CI diff = `5.55e-16` across all 15 contrasts | **PASS** |
+| `four_way_cluster_cohort_dimensions` | Matched Eval II `new` 4-way cohort dimensions | `3` checkpoints × `85` test editions = `92,966` rows; `36` seed runs; `15` prespecified matched pairwise contrasts (out of `18` possible pairs) | **PASS** |
+| `four_way_bootstrap_exact_recomputation` | Standalone `10,000`-rep cluster bootstrap (seed `42`) from `rq2_four_way_paired_clusters.csv` | Max MAE diff = `7.11e-15`, ΔMAE diff = `6.66e-16`, CI diff = `5.55e-16` across all 15 prespecified contrasts | **PASS** |
 | `exact_reproduction_of_pr12_era5_branch` | Retrained `F2` and `F2+ERA5` vs. PR #12 Branch 02 `mae.csv` | Exact reproduction across `C0`, `C1`, `C2` (`max diff = 1.42e-14` min) | **PASS** |
 | `seed_mean_mae_consistency` | Mean across seeds `42, 2026, 31415` matches cluster MAE | Max diff = `7.11e-15` min across all 12 model × checkpoint pairs | **PASS** |
 | `identical_fit_test_cohort_sha256` | Exact cohort identity across all 4 configurations | Identical `fit_sha256 = b1a9b4936cc612a098d2f98d045e02f105b79d47d32eab47bf43d4c01ffeece1` (`689,346` rows) and `test_sha256 = f8152073cdf4b6b146456b24b62a672ab2365d7ef7f7aedc7ac0c2a50979f141` (`92,966` rows) | **PASS** |
@@ -72,13 +72,15 @@ Recorded in `reports/RQ2/tables/rq2_location_weather_validation.json`:
 
 - **Number traceability:** Every MAE, $\Delta\text{MAE}$, nominal 95% CI, record count, race count, and unique location count in `RQ2_REPORT.md`, `RQ2_SUMMARY_VI.md`, and `RQ2_LOCATION_WEATHER_AUDIT.md` traces directly to `reports/RQ2/tables/*.csv`.
 - **Visual inspection of all 7 figures:** Original figures `fig1`–`fig4` remain preserved; new figures `fig5_rq2_verified_location_delta_by_tier.png`, `fig6_rq2_four_way_ablation_eval2_new.png`, and `fig7_rq2_four_way_mae_bars.png` were visually inspected to verify crisp legibility, zero overlapping annotations, explicit nominal 95% CI labels, and prominent retrospective-weather disclosures.
-- **Scientific-rigor audit:**
+- **Scientific-rigor & post-audit refinement checks:**
   - Zero causal-identification claims (all paired comparisons framed as *incremental predictive contribution*).
-  - Explicit disclosure that all 95% CIs are **nominal (unadjusted)** without multiple-comparison adjustment.
-  - Explicit **retrospective / post-hoc temporal leakage disclosure** for full-local-day (`00:00–23:00`) ERA5 weather at all checkpoints (`C0`, `C1`, `C2`), including explicit caution on the `C2` combined `F2+Location+ERA5` result.
-  - Explicit warning not to compare raw MAE across different test populations (Layer A Eval II `258` races vs. Layer B/C Eval II `new` `85` races).
-  - All untested mechanistic explanations labeled explicitly as working hypotheses.
-  - Conclusions bounded strictly to evaluated V2 test conditions.
+  - Explicit disclosure that all 95% CIs are **nominal (unadjusted)** without multiple-comparison adjustment, with contrast counts cleanly distinguished (`15` prespecified Layer C contrasts out of `18` possible pairs; `39` scored CatBoost contrasts across Layers A–C vs. `63` total per-tier/ablation contrasts when including the `24` Layer A linear/hierarchical contrasts across distinct model families).
+  - Explicit **retrospective / post-hoc temporal leakage disclosure** for full-local-day (`00:00–23:00`) ERA5 weather at all checkpoints (`C0`, `C1`, `C2`), separating future causal weather research into `C0` pre-race forecasts vs. `C1`/`C2` strictly up-to-checkpoint weather observations.
+  - Explicit scope boundary distinguishing unseen categorical `location_id` generalization under CatBoost from general geographic or structured physical course attributes.
+  - Explicit documentation of bootstrap stratum sparsity (`Eval I calibration_only` has only `3` race clusters in `2020`), seed-to-seed variation (`~0.545` min across 3 seeds on `C1 F2+Location+ERA5` vs. `0.009–0.050` min for `F2`), DST non-24-hour local days (`3` races: two `25h` fit days and one `23h` test day), `545/640` fit `local_day_low_resolution` batch labels, `city_proxy` vs. `start_area` granularity, `1,026/1,028` active vs. `1,038/1,040` catalogued races, and `status == "verified"` filtering (excluding `raceid 980` despite its non-empty raw `location_id`).
+  - Explicit warning not to compare raw MAE across different test populations (Layer A Eval II `258` races vs. Layer B/C Eval II `new` `85` races), plus note on the expected `0.038–0.055` min `F2` MAE shift between Layer B (`642` fit) and Layer C (`640` fit).
+  - All untested mechanistic explanations labeled explicitly as working hypotheses; conclusions bounded strictly to evaluated V2 test conditions.
+  - **Zero numerical or artifact modification during refinement:** All CSVs, JSONs, figures (`fig1`–`fig7`), model configurations, and PR #8/PR #12 reference outputs remain byte-for-byte unchanged; post-refinement checks pass (`run_rq2_eventname.py --validate-only` `11/11 PASS`, `run_rq2_location_weather.py --validate-only` `10/10 PASS`, `py_compile` exit `0`).
 
 ---
 

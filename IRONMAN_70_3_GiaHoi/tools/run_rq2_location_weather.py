@@ -223,7 +223,7 @@ def prepare_matched_cohort(handoff: Path, cfg: dict[str, Any]) -> tuple[pd.DataF
             matched[c] = matched[c].astype(float)
         assert np.isfinite(matched[num_check].to_numpy()).all()
 
-        # Verify exact 24-hour local-day bounds
+        # Verify exact local-day bounds (typically 24h; 23h/25h on DST transition days)
         for row in matched.itertuples(index=False):
             day = date.fromisoformat(row.local_date)
             zone = ZoneInfo(row.timezone)
@@ -395,7 +395,7 @@ def run_four_way_training(
         total_rows = float(c_agg["rows"].sum())
         assert int(total_rows) == len(test_df)
 
-        # Compute all pairwise contrasts with exact 10,000-rep cluster bootstrap
+        # Compute 15 prespecified matched pairwise contrasts (5 per checkpoint: 3 baseline + 2 marginal; excludes non-nested F2+Location - F2+ERA5)
         for left, right in contrasts:
             delta_col = "_tmp_delta"
             tmp_c = c_agg.copy()
