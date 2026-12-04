@@ -2,12 +2,13 @@ Thảo – RQ2: Địa điểm tổ chức, thời tiết và khả năng dự b
 
 Mục tiêu
 
-Dùng kết quả CatBoost điểm đã chạy để trả lời hai câu hỏi. Thêm mã thành phố hoặc khu vực tổ chức có làm giảm sai số dự báo thời gian về đích ở các kỳ giải tương lai, đặc biệt tại địa điểm mới, hay không? Trên nhóm địa điểm mới kỳ II, sai số thay đổi ra sao khi thêm thời tiết thực tế của ngày thi?
+Dùng kết quả CatBoost điểm đã chạy để trả lời hai câu hỏi. Thêm mã thành phố hoặc khu vực tổ chức có làm giảm sai số dự báo thời gian về đích ở các kỳ giải tương lai, đặc biệt tại địa điểm mới, hay không? Khi dùng thời tiết ERA5 của cả ngày thi, sai số thay đổi ra sao trên toàn bộ 85 kỳ test thuộc nhóm địa điểm mới kỳ II?
 
 1. Kiểm tra nguồn và phạm vi
 
 - Thư mục 01_CatBoost_diem_ma_dia_diem chứa phép so F2 với F3 = F2 + location_id đã xác minh. Dùng mae.csv để lấy số liệu, bao_cao_RQ2_CatBoost_truoc_cai_tien.md để đọc thiết kế và verification.log để kiểm tra sáu cặp. Phạm vi gồm kỳ I (test 2019–2020), kỳ II (test 2021–2023) và ba mốc trước đua, sau bơi, sau đạp.
-- Thư mục 02_CatBoost_diem_ERA5_ca_ngay chứa lượt chạy mới nhất của phép so F2 với F2 + ERA5 cả ngày. Dùng mae.csv, bao_cao_catboost_era5_ky_II.md và matched_editions.csv. Lượt chạy này dùng 640 kỳ huấn luyện với 689.346 lượt và 85 kỳ test địa điểm mới với 92.966 lượt, đủ cả ba mốc. Hai kỳ huấn luyện nhiều ngày được loại khỏi cả hai bản vì dữ liệu chưa gán ngày thi cho từng lượt.
+- Thư mục 02_CatBoost_diem_ERA5_ca_ngay chứa lượt chạy mới nhất của phép so F2 với F2 + ERA5 cả ngày. Dùng mae.csv, bao_cao_catboost_era5_ky_II.md và matched_editions.csv. “Cả ngày” là khung thời gian tổng hợp thời tiết. Phạm vi đánh giá đã chọn là nhóm địa điểm mới kỳ II và lượt chạy đã chấm đủ 85/85 kỳ của nhóm này, tức 92.966 lượt, ở cả ba mốc. Kết quả này chỉ áp dụng cho nhóm test đó trong kỳ II. Có ERA5 cho 642/642 kỳ huấn luyện, trong đó 640 kỳ và 689.346 lượt được dùng để train. Hai kỳ nhiều ngày được loại khỏi cả hai bản vì dữ liệu chưa gán ngày thi cho từng lượt.
+- Mốc 17/20 thuộc nhánh mã địa điểm ở kỳ I. Cả 127 kỳ test kỳ I đều có mã địa điểm, trong đó 79 kỳ ở nơi đã gặp trong huấn luyện, 31 kỳ ở nơi chỉ gặp trong hiệu chỉnh và 17 kỳ ở nơi mới hoàn toàn. Cả 17 kỳ mới đã có dự báo. Nhóm này còn cách ngưỡng 20 kỳ đúng 3 kỳ, nên bảng chỉ báo số lượng. Đây là chênh lệch so với ngưỡng báo cáo của nhóm test cố định, tách biệt với độ bao phủ ERA5 và con số hai kỳ huấn luyện nhiều ngày.
 
 2. Viết phương pháp
 
