@@ -1,4 +1,5 @@
-"""Diagnostic C0 ablations for RF_Thuany to empirically isolate:
+"""Diagnostic C0 ablations for RF_Thuany across both eventlocation (verbatim) and
+verified location_id to empirically isolate:
 1. unseen encoding: max_rank + 1 vs 0
 2. tree regularization: sklearn defaults (depth=None, leaf=1) vs (depth=12, leaf=50)
 3. adding eventyear
@@ -23,12 +24,13 @@ OUT_DIR = Path(__file__).resolve().parent
 def run_variant(
     fit_df: pd.DataFrame,
     test_df: pd.DataFrame,
+    location_col: str,
     unseen_mode: str,
     add_year: bool,
     rf_kwargs: dict,
 ) -> dict[str, float]:
     country_map, country_max_p1 = rtb.fit_freq_rank_map(fit_df["countryiso"])
-    loc_map, loc_max_p1 = rtb.fit_freq_rank_map(fit_df["eventlocation"])
+    loc_map, loc_max_p1 = rtb.fit_freq_rank_map(fit_df[location_col])
 
     ctry_unseen = 0 if unseen_mode == "zero" else country_max_p1
     loc_unseen = 0 if unseen_mode == "zero" else loc_max_p1
@@ -38,7 +40,7 @@ def run_variant(
             (frame["gender"] == "M").astype(np.float32).to_numpy(),
             frame["ageband"].astype(np.float32).to_numpy(),
             frame["countryiso"].map(country_map).fillna(ctry_unseen).astype(np.float32).to_numpy(),
-            frame["eventlocation"].map(loc_map).fillna(loc_unseen).astype(np.float32).to_numpy(),
+            frame[location_col].map(loc_map).fillna(loc_unseen).astype(np.float32).to_numpy(),
         ]
         if add_year:
             cols.append(frame["eventyear"].astype(np.float32).to_numpy())
@@ -88,30 +90,31 @@ def main() -> None:
     ]
 
     rows = []
-    for period, win in rtb.PERIODS.items():
-        fit_df = m.loc[m["eventyear"].between(*win["fit"])].reset_index(drop=True)
-        test_df = m.loc[m["eventyear"].between(*win["test"])].reset_index(drop=True)
-        for name, unseen_mode, add_year, rf_kw in variants:
-            t1 = time.time()
-            res = run_variant(fit_df, test_df, unseen_mode, add_year, rf_kw)
-            elapsed = time.time() - t1
-            rows.append(
-                {
-                    "split": period,
-                    "variant": name,
-                    "unseen_mode": unseen_mode,
-                    "add_year": add_year,
-                    "max_depth": str(rf_kw["max_depth"]),
-                    "min_samples_leaf": rf_kw["min_samples_leaf"],
-                    **res,
-                    "seconds": round(elapsed, 2),
-                }
-            )
-            print(
-                f"Phase {period} | {name:28s} | MAE={res['mae_minutes']:.4f} | "
-                f"Bias={res['bias_minutes']:+.4f} | PredMean={res['pred_mean_minutes']:.2f} ({elapsed:.1f}s)",
-                flush=True,
-            )
+    for location_col in ("eventlocation", "location_id"):
+        for period in rtb.PERIODS:
+            fit_df, test_df = rtb.prepare_period_splits(m, period, location_col=location_col)
+            for name, unseen_mode, add_year, rf_kw in variants:
+                t1 = time.time()
+                res = run_variant(fit_df, test_df, location_col, unseen_mode, add_year, rf_kw)
+                elapsed = time.time() - t1
+                rows.append(
+                    {
+                        "split": period,
+                        "location_feature": location_col,
+                        "variant": name,
+                        "unseen_mode": unseen_mode,
+                        "add_year": add_year,
+                        "max_depth": str(rf_kw["max_depth"]),
+                        "min_samples_leaf": rf_kw["min_samples_leaf"],
+                        **res,
+                        "seconds": round(elapsed, 2),
+                    }
+                )
+                print(
+                    f"Phase {period} | {location_col:13s} | {name:26s} | "
+                    f"MAE={res['mae_minutes']:.4f} | Bias={res['bias_minutes']:+.4f} | ({elapsed:.1f}s)",
+                    flush=True,
+                )
 
     out_path = OUT_DIR / "c0_diagnostics.csv"
     pd.DataFrame(rows).to_csv(out_path, index=False, encoding="utf-8-sig")

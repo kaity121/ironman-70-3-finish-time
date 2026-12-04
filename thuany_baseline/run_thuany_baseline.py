@@ -345,7 +345,10 @@ def prepare_period_splits(
     assert sha256_ids(test_df["resultid"]) == exp["test_sha256"]
 
     if location_col == "location_id":
-        assert "location_id" in fit_all.columns and "status" in fit_all.columns
+        if "location_id" not in fit_all.columns or "status" not in fit_all.columns:
+            raise FileNotFoundError(
+                f"Missing {RACE_LOC_PATH}. Run `python scripts/pull_supabase.py --location-only` first."
+            )
         fit_df = fit_all.loc[fit_all["status"] == "verified"].reset_index(drop=True)
         assert (len(fit_df), fit_df["raceid"].nunique()) == exp["fit_verified"]
         assert not fit_df["location_id"].eq("").any()
@@ -772,6 +775,7 @@ def validate_outputs() -> None:
 
     # 3. rq2_tiers_thuany.csv consistency
     assert len(rq2_df) == 27
+    m_idx = metrics_df.set_index(["split", "checkpoint"])
     for p in ["I", "II"]:
         for cp in CHECKPOINTS:
             sub = rq2_df.loc[(rq2_df["split"] == p) & (rq2_df["checkpoint"] == cp)].set_index("tier")
@@ -782,10 +786,15 @@ def validate_outputs() -> None:
             unver_rows = int(sub.loc["unverified", "n_test"]) if "unverified" in sub.index else 0
             unver_races = int(sub.loc["unverified", "races"]) if "unverified" in sub.index else 0
             assert (ver_sum + unver_rows, ver_races + unver_races) == EXPECTED_COUNTS[p]["test"]
+            if p == "I":
+                mr = m_idx.loc[(p, cp)]
+                vo = sub.loc["verified_overall"]
+                for k in ["mae_minutes", "rmse_minutes", "bias_minutes", "p90_minutes", "equal_race_mae_minutes", "seed_sd_mae_minutes"]:
+                    assert np.isclose(float(vo[k]), float(mr[k]), atol=1e-12, rtol=0)
+                assert vo["id_sha256"] == mr["id_sha256"]
 
     # 4. checkpoint_deltas_thuany.csv arithmetic
     assert len(deltas_df) == 6
-    m_idx = metrics_df.set_index(["split", "checkpoint"])
     for _, dr in deltas_df.iterrows():
         a, b = [x.strip() for x in dr["transition"].split("->")]
         mae_a = float(m_idx.loc[(dr["split"], a), "mae_minutes"])
@@ -812,6 +821,12 @@ def validate_outputs() -> None:
         assert np.isclose(float(cr["v2_minus_thuany_minutes"]), v_mae - t_mae, atol=1e-12, rtol=0)
         assert np.isclose(float(cr["thuany_minus_v2_minutes"]), t_mae - v_mae, atol=1e-12, rtol=0)
         assert np.isclose(float(cr["v2_skill_over_thuany_pct"]), 100.0 * (t_mae - v_mae) / t_mae, atol=1e-12, rtol=0)
+        assert np.isclose(float(cr["rf_thuany_rmse"]), float(mr["rmse_minutes"]), atol=1e-12, rtol=0)
+        assert np.isclose(float(cr["v2_rmse"]), float(vr["rmse_minutes"]), atol=1e-12, rtol=0)
+        assert np.isclose(float(cr["rf_thuany_bias"]), float(mr["bias_minutes"]), atol=1e-12, rtol=0)
+        assert np.isclose(float(cr["v2_bias"]), float(vr["bias_minutes"]), atol=1e-12, rtol=0)
+        assert np.isclose(float(cr["rf_thuany_seed_sd_mae_minutes"]), float(mr["seed_sd_mae_minutes"]), atol=1e-12, rtol=0)
+        assert np.isclose(float(cr["v2_seed_sd_mae_minutes"]), float(vr["seed_sd_mae_minutes"]), atol=1e-12, rtol=0)
 
     # 6. rank_audit.csv hygiene (zero blank strings or NaNs)
     assert len(audit_df) == 4
@@ -821,7 +836,8 @@ def validate_outputs() -> None:
     assert audit_df["test_unseen_races"].astype(int).ge(0).all()
 
     # 7. Diagnostics presence
-    assert len(c0_df) == 10
+    assert len(c0_df) == 20
+    assert set(c0_df["location_feature"]) == {"eventlocation", "location_id"}
     assert len(c1_df) == 8
     assert set(c1_df["unseen_mode"]) == {"zero", "max_rank_plus_1"}
     assert set(c1_df["location_feature"]) == {"eventlocation", "location_id"}

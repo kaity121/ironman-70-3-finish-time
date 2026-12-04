@@ -90,13 +90,13 @@ Phân tầng theo đúng bảng `location_tiers.csv` (`location_map_lock codex-v
 | **II** | **$C_1$** | **34.17** (`206,199`, `154`) | **36.93** (`24,154`, `18`) | **43.20** (`92,966`, `85`) | **36.98** (`323,319`, `257`) | `32.46` (`6,047`, `1`) |
 | **II** | **$C_2$** | **15.89** (`206,199`, `154`) | **15.38** (`24,154`, `18`) | **16.84** (`92,966`, `85`) | **16.12** (`323,319`, `257`) | `11.36` (`6,047`, `1`) |
 
-**Nhận xét RQ2:** Ở $C_0$ và $C_1$, hai nhóm địa điểm mới (`calibration_only` và `new`) bị thiên lệch dương rất rõ (`Bias` $+13.12$ đến $+26.68$ phút, MAE cao hơn `seen_fit` từ `+5` đến `+12` phút) do quy tắc `max_rank + 1` dồn địa điểm chưa gặp về rìa giải hiếm nhất; nhưng ngay khi có đủ thông tin hai chặng ở $C_2$, chênh lệch giữa `new` và `seen_fit` thu hẹp còn chưa tới **`1.0` phút** (`14.34` vs `15.26` ở Phase I; `15.89` vs `16.84` ở Phase II).
+**Nhận xét RQ2:** Ở $C_0$ và $C_1$, hai nhóm địa điểm mới (`calibration_only` và `new`) bị thiên lệch dương rất rõ (`Bias` $+13.12$ đến $+26.68$ phút, MAE cao hơn `seen_fit` từ `+5` đến `+12` phút) do quy tắc `max_rank + 1` với cây chưa ràng buộc độ sâu dồn địa điểm chưa gặp về rìa giải hiếm nhất; nhưng ngay khi có đủ thông tin hai chặng ở $C_2$, chênh lệch giữa `new` và `seen_fit` thu hẹp còn chưa tới **`1.0` phút** (`14.34` vs `15.26` ở Phase I; `15.89` vs `16.84` ở Phase II). Riêng ở Phase I $C_2$, nhóm `calibration_only` cao hơn `new` (`20.21` vs `15.26`) là do chứa giải `raceid=752 IRONMAN 70.3 World Championship` (`fr-nice`, `4,762` lượt, trung bình thực tế nhanh `338.17` phút) nằm ở `unseen` (`max_rank + 1 = 135`) nên bị dự báo chậm hơn `+35.99` phút (`MAE = 36.23` ở `seed=42`).
 
 ---
 
-## 5. Đối chiếu với kết quả V2 hiện có trong repo (`comparison_vs_v2.csv`)
+## 5. Đối chiếu tham chiếu tạm thời với V2 cũ trong repo (`comparison_vs_v2.csv`)
 
-> **Lưu ý quan trọng về điều kiện so sánh:** Các con số V2 trong [tables_rq1_final.csv](../IRONMAN_70_3_GiaHoi/reference/results/evaluation/out/tables_rq1_final.csv) hiện là bản khóa chạy trên **`eventlocation` nguyên văn** (`v2_location_feature = eventlocation_verbatim_locked`), chưa chạy lại trên `location_id`. Bảng dưới đây dùng để tham chiếu tạm thời trước khi V2 cập nhật kết quả theo `location_id` (khi đó cần ghép `predictions_thuany.parquet` với predictions mới của V2 để tính 95% CI ghép cặp).
+> **Cảnh báo điều kiện so sánh (bắt buộc lưu ý):** Các con số V2 trong [tables_rq1_final.csv](../IRONMAN_70_3_GiaHoi/reference/results/evaluation/out/tables_rq1_final.csv) hiện là bản khóa cũ khác `RF_Thuany` ở **hai điều kiện cùng lúc**: (1) V2 cũ dùng **`eventlocation` nguyên văn** (`v2_location_feature = eventlocation_verbatim_locked`) thay vì `location_id`, và (2) tập `fit` của V2 cũ giữ cả `871` dòng chưa xác minh của `raceid=91` (`495,489` / `697,267`) thay vì lọc `verified` (`494,618` / `696,396`). Vì vậy, bảng dưới đây **chỉ dùng để tham chiếu tạm thời**, **không đủ căn cứ kết luận hơn/thua giữa các mô hình** (kể cả cặp Phase II $C_2$ `16.04` vs `LR 16.55` / `Hier 16.54`) cho tới khi V2 rerun trên `location_id` và tính 95% CI ghép cặp từ `predictions_thuany.parquet`.
 
 | Kỳ | Mốc | `RF_Thuany` (`location_id`) | `B2` ($\Delta$) | `LR` ($\Delta$) | `RF_fixed` ($\Delta$) | `RF_tuned` ($\Delta$) | `CB_point` ($\Delta$) | `q50` ($\Delta$) |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -107,13 +107,26 @@ Phân tầng theo đúng bảng `location_tiers.csv` (`location_map_lock codex-v
 | **II** | **$C_1$** | **36.89** | 39.55 (`+2.66`) | 34.43 (`-2.47`) | 33.65 (`-3.25`) | **33.40** (`-3.50`) | 33.82 (`-3.07`) | 33.96 (`-2.94`) |
 | **II** | **$C_2$** | **16.04** | 23.15 (`+7.11`) | 16.55 (`+0.51`) | 15.81 (`-0.22`) | **15.69** (`-0.34`) | 15.72 (`-0.32`) | 15.89 (`-0.15`) |
 
-*(Ở Phase II $C_2$, `RF_Thuany` với `location_id` + `max_rank + 1` đạt `16.04` phút, cải thiện gần `3` phút so với `18.87` phút khi dùng `eventlocation` nguyên văn + `unseen=0`, đồng thời tiệm cận các mô hình V2 trong khoảng `0.15–0.34` phút và vượt `LR`/`B2`.)*
-
 ---
 
 ## 6. Kiểm chứng thực nghiệm tại $C_0$ (`c0_diagnostics.csv`) và $C_1$ (`c1_unseen_diagnostics.csv`)
 
-### 6.1. Tái lập đầy đủ độ nhạy `unseen = 0` vs `max_rank + 1` tại $C_1$ (`c1_unseen_diagnostics.csv`, `seed = 42`)
+### 6.1. Ablation tách biến tại $C_0$ trên cả `eventlocation` và `location_id` (`c0_diagnostics.csv`, `seed = 42`)
+
+| Trường địa điểm | Biến thể tại $C_0$ | Phase I MAE (Bias) | Phase II MAE (Bias) |
+| :--- | :--- | ---: | ---: |
+| `eventlocation` | `max_rank + 1`, `depth=None, leaf=1` | 39.23 (`+3.04`) | 48.62 (`+11.41`) |
+| `eventlocation` | `unseen = 0`, `depth=None, leaf=1` | 37.72 (`-0.44`) | 44.42 (`-8.85`) |
+| `eventlocation` | `max_rank + 1`, **`depth=12, leaf=50`** | **36.80** (`+0.17`) | **42.27** (`-5.42`) |
+| `eventlocation` | `unseen = 0`, `depth=12, leaf=50` | 36.86 (`-0.36`) | 42.48 (`-8.83`) |
+| `eventlocation` | `max_rank + 1` + `eventyear`, mặc định | 38.20 (`+1.53`) | 47.78 (`+7.91`) |
+| **`location_id`** | **`max_rank + 1`, `depth=None, leaf=1` (chính)** | **40.93** (`+6.42`) | **45.84** (`+2.36`) |
+| `location_id` | `unseen = 0`, `depth=None, leaf=1` | 37.67 (`-2.13`) | 43.32 (`-8.56`) |
+| `location_id` | `max_rank + 1`, **`depth=12, leaf=50`** | **36.81** (`+1.12`) | **42.11** (`-3.97`) |
+| `location_id` | `unseen = 0`, `depth=12, leaf=50` | 36.85 (`-1.25`) | 42.19 (`-7.55`) |
+| `location_id` | `max_rank + 1` + `eventyear`, mặc định | 41.24 (`+8.29`) | 45.21 (`-1.71`) |
+
+### 6.2. Tái lập độ nhạy `unseen = 0` vs `max_rank + 1` tại $C_1$ (`c1_unseen_diagnostics.csv`, `seed = 42`)
 
 | Trường địa điểm | Kỳ ($C_1$) | Quy tắc `unseen` | Tổng MAE (Bias) | `seen` MAE (Bias) | `unseen` MAE (Bias) |
 | :--- | :--- | :--- | ---: | ---: | ---: |
@@ -126,17 +139,20 @@ Phân tầng theo đúng bảng `location_tiers.csv` (`location_map_lock codex-v
 | `location_id` (chuẩn hóa) | **Phase II** | `zero` (`0`) | **40.00** (`+8.61`) | `34.14` (`-2.45`) | **`50.62`** (`+28.65`) |
 | `location_id` (chuẩn hóa) | **Phase II** | `max_rank_plus_1` (`174`) | **36.91** (`+4.35`) | `34.12` (`-2.49`) | **`41.96`** (`+16.73`) |
 
-### 6.2. Ý nghĩa kỹ thuật rút ra từ `c0_diagnostics.csv` & `c1_unseen_diagnostics.csv`
-1. **Lý do bắt buộc chọn `max_rank + 1` thay vì `unseen = 0` kể cả khi đã có `location_id`:** Trên tập `location_id` đã chuẩn hóa, dù tỷ lệ unseen Phase II chỉ còn `35.56%` (`117,120` dòng), việc gán `unseen = 0` vẫn ép toàn bộ `117,120` dòng unseen vào chung ngưỡng cắt `rank <= 1.5` (**`us-ga-augusta`**, nơi bơi xuôi dòng trung bình chỉ `30.70` phút nhưng tổng thời gian `Swim 38–42` phút lại đạt `415.44` phút so với mức chung `358.73` phút). Kết quả là `unseen_MAE` vọt lên `50.62` phút (`Bias = +28.65` phút), kéo MAE toàn Phase II $C_1$ lên `40.00` phút so với `36.91` phút khi dùng `max_rank + 1`.
-2. **Tái lập chính xác con số `36.97` phút:** Bảng `c1_unseen_diagnostics.csv` ghi nhận trực tiếp `36.9710` phút (`Bias = +5.60`) ở Phase II $C_1$ (`eventlocation`, `max_rank + 1`) so với `49.1112` phút (`Bias = +29.50`) khi `unseen = 0`.
-3. **Thử nghiệm tách biến tại $C_0$ (`c0_diagnostics.csv`, trên `eventlocation` nguyên văn):** Ràng buộc độ sâu cây (`max_depth=12, min_samples_leaf=50`) giúp giảm MAE $C_0$ rõ rệt ở cả hai kỳ (`39.23 -> 36.80` ở Phase I; `48.62 -> 42.27` ở Phase II), cho thấy một phần chênh lệch với `RF_tuned` của V2 còn đến từ việc giữ cấu hình không giới hạn độ sâu (`max_depth=None, min_samples_leaf=1`) của `sklearn` mặc định.
+### 6.3. Kết luận kỹ thuật khách quan rút ra từ hai bảng đối chứng
+1. **Không có giá trị sentinel nào của `1D frequency rank` là tối ưu trên mọi kỳ — cả `0` lẫn `max_rank + 1` đều mang lỗi cấu trúc ở hai đầu rìa:**
+   - Khi gán `unseen = 0`, cây buộc toàn bộ giải chưa gặp dùng chung nhánh với **`rank = 1`**. Ở Phase II `location_id`, `rank = 1` là `us-ga-augusta` (`N = 21,576`, bơi xuôi dòng trung bình chỉ `30.70` phút nhưng nhóm bơi `38–42` phút lại về đích `415.44` phút so với mức chung `358.72`), nên Phase II $C_1$ sập biên nặng (`unseen_MAE = 50.62`, `Bias = +28.65`, tổng `40.00` vs `36.91`). Ngược lại ở Phase I `location_id`, `rank = 1` là `us-ca-oceanside` (`N = 17,863`, `Swim = 38.47`, `Finish = 353.88`), vô tình rất gần trung bình tập unseen Phase I (`39.49 / 351.84`), nên `unseen = 0` lại có MAE thấp hơn `max_rank + 1` ở cả Phase I $C_0$ (`37.67` vs `40.93`) lẫn Phase I $C_1$ (`30.61` vs `32.69`).
+   - Khi gán `max_rank + 1`, cây đẩy giải chưa gặp sang nhánh các giải **ít lượt nhất** (như `rank = 132 us-st-croix` `397.45` phút, `rank = 134 ae-dubai` `376.28` phút ở Phase I; `rank = 171 mp-saipan` `395.61`, `rank = 172 kr-jeju` `431.09` ở Phase II), tránh được thảm họa `Augusta` tại Phase II $C_1$ nhưng tạo bias dương ở Phase I $C_0/C_1$ (`+15.66` đến `+19.17` phút ở nhóm unseen). Vì vậy, dùng `max_rank + 1` là **quy ước bảo thủ ở rìa ít gặp** để không ghép giải mới vào top-1 địa điểm lớn nhất, không phải giải pháp loại bỏ được lỗi cơ bản của `1D frequency rank` khi tỷ lệ OOD unseen ~`36%`.
+2. **Overfitting của RF mặc định (`max_depth=None, min_samples_leaf=1`) khuếch đại mạnh sai số rìa ở $C_0$:** Trên chính `location_id`, chỉ riêng việc giới hạn độ sâu (`depth=12, leaf=50`) giúp giảm MAE $C_0$ từ `40.93 -> 36.81` (`-4.12` phút) ở Phase I và `45.84 -> 42.11` (`-3.73` phút) ở Phase II, đồng thời làm `max_rank + 1` và `unseen = 0` hội tụ sát nhau (`36.81` vs `36.85`; `42.11` vs `42.19`) do lá cây không còn ghi nhớ riêng các giải nhỏ 1–41 dòng ở đuôi rank.
+3. **Tái lập chính xác con số `36.97` phút:** `c1_unseen_diagnostics.csv` tái lập `36.9710` phút (`Bias = +5.60`) ở Phase II $C_1$ (`eventlocation`, `max_rank + 1`) so với `49.1112` phút (`Bias = +29.50`) khi `unseen = 0`.
+4. **Phạm vi thực nghiệm tách biến:** Ablation đơn biến đầy đủ được thực hiện tại $C_0$ (`20` tổ hợp) và $C_1$ (`8` tổ hợp) trên `seed = 42`; tại $C_2$ chưa chạy lại ablation riêng vì sai số `3-seed` (`15.86` và `16.04` phút) đã hội tụ ổn định giữa `seen` và `new`.
 
 ---
 
 ## 7. Danh sách tệp bàn giao & Kiểm tra không cần dữ liệu ngoài
 
 * `thuany_baseline/run_thuany_baseline.py`: Script chạy chính (`--location-col location_id`, `--unseen-mode max_rank_plus_1`, 3 seeds `42, 2026, 31415`), hỗ trợ `--n-jobs`, `--reuse-existing`, và `--validate-only` (xác minh toàn bộ CSV và `config_thuany.json` mà không cần `data/dao/`).
-* `thuany_baseline/run_c0_diagnostics.py` & `c0_diagnostics.csv`: Ablation tại $C_0$ (`unseen=0` vs `max_rank+1`, `depth=12/leaf=50`, `+ eventyear`).
+* `thuany_baseline/run_c0_diagnostics.py` & `c0_diagnostics.csv`: Ablation tại $C_0$ trên cả `eventlocation` nguyên văn và `location_id` (`unseen=0` vs `max_rank+1`, `depth=12/leaf=50`, `+ eventyear`).
 * `thuany_baseline/run_c1_diagnostics.py` & `c1_unseen_diagnostics.csv`: Ablation tại $C_1$ trên cả `eventlocation` nguyên văn và `location_id`.
 * `thuany_baseline/config_thuany.json`: Cấu hình đầy đủ và lock version `codex-v13-20261202.2`.
 * `thuany_baseline/metrics_thuany.csv` & `metrics_by_seed_thuany.csv`: Điểm 3-seed tổng hợp và chi tiết 18 tổ hợp từng seed.
