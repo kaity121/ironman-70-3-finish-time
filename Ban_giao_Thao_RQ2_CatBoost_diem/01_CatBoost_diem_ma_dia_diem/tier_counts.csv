@@ -1,0 +1,9 @@
+evaluation,tier,rows,races,location_ids
+I,seen_fit,79744,79,66
+I,calibration_only,30071,31,28
+I,new,16097,17,14
+I,unverified,0,0,0
+II,seen_fit,206199,154,71
+II,calibration_only,24154,18,8
+II,new,92966,85,46
+II,unverified,6047,1,0

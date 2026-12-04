@@ -1,0 +1,3 @@
+Validated 3 checkpoints, 18 model/seed scores, all frozen weather and cohort input tables.
+Recomputed all MAE, paired differences and 95% intervals from 85 year/edition clusters per checkpoint.
+Fit: 640 editions, 689346 rows; new-location test: 85 editions, 92966 rows.

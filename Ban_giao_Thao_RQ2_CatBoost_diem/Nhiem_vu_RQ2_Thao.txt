@@ -1,0 +1,27 @@
+Thảo – RQ2: Địa điểm tổ chức, thời tiết và khả năng dự báo cho các kỳ giải tương lai
+
+Mục tiêu
+
+Dùng kết quả CatBoost điểm đã chạy để trả lời hai câu hỏi. Thêm mã thành phố hoặc khu vực tổ chức có làm giảm sai số dự báo thời gian về đích ở các kỳ giải tương lai, đặc biệt tại địa điểm mới, hay không? Trên nhóm địa điểm mới kỳ II, sai số thay đổi ra sao khi thêm thời tiết thực tế của ngày thi?
+
+1. Kiểm tra nguồn và phạm vi
+
+- Thư mục 01_CatBoost_diem_ma_dia_diem chứa phép so F2 với F3 = F2 + location_id đã xác minh. Dùng mae.csv để lấy số liệu, bao_cao_RQ2_CatBoost_truoc_cai_tien.md để đọc thiết kế và verification.log để kiểm tra sáu cặp. Phạm vi gồm kỳ I (test 2019–2020), kỳ II (test 2021–2023) và ba mốc trước đua, sau bơi, sau đạp.
+- Thư mục 02_CatBoost_diem_ERA5_ca_ngay chứa lượt chạy mới nhất của phép so F2 với F2 + ERA5 cả ngày. Dùng mae.csv, bao_cao_catboost_era5_ky_II.md và matched_editions.csv. Lượt chạy này dùng 640 kỳ huấn luyện với 689.346 lượt và 85 kỳ test địa điểm mới với 92.966 lượt, đủ cả ba mốc. Hai kỳ huấn luyện nhiều ngày được loại khỏi cả hai bản vì dữ liệu chưa gán ngày thi cho từng lượt.
+
+2. Viết phương pháp
+
+- F2 trước đua gồm giới tính, nhóm tuổi, năm tổ chức và quốc gia của VĐV. Sau bơi thêm thời gian bơi. Sau đạp thêm cả thời gian bơi và thời gian đạp.
+- Nhánh địa điểm thêm đúng một biến phân loại là location_id, mã thành phố hoặc khu vực đã xác minh. Giữ các nhóm như bảng nguồn: đã gặp trong huấn luyện, chỉ gặp trong hiệu chỉnh, mới hoàn toàn và chưa xác minh. Nhóm mới hoàn toàn gồm các mã vắng mặt trong cả tập huấn luyện lẫn tập hiệu chỉnh.
+- Nhánh thời tiết thêm nhiệt độ, độ ẩm, tốc độ gió, sin/cos của hướng gió và lượng mưa tổng hợp theo ngày địa phương. Đây là phân tích hồi cứu ở cả ba mốc vì dùng điều kiện thời tiết thực tế của cả ngày thi.
+- CatBoost F2 là đối chứng của từng phép so. Trong từng cặp, giữ cùng lượt huấn luyện, lượt test, cấu hình và ba seed 42, 2026, 31415. Tính ΔMAE bằng MAE của bản thêm biến trừ MAE của F2, theo phút. Giá trị âm nghĩa là sai số giảm. KTC 95% dùng bootstrap ghép cặp 10.000 lần theo cụm kỳ giải, phân tầng theo năm. Đọc mỗi ΔMAE theo mẫu của chính phép so vì mẫu huấn luyện của hai nhánh khác nhau.
+
+3. Lập hai bảng và viết kết luận
+
+- Bảng mã địa điểm trình bày theo kỳ đánh giá, mốc và nhóm địa điểm. Ghi số kỳ, số lượt, MAE F2, MAE F3, ΔMAE và KTC 95%. Chỉ báo số lượng nếu nhóm chưa xác minh hoặc chưa đạt đồng thời hai ngưỡng ít nhất 20 kỳ và 200 lượt. Ở nhóm địa điểm mới kỳ II, ΔMAE lần lượt là +1,358; +1,384; −0,265 phút. Hai mốc đầu có KTC nằm trên 0, còn KTC sau đạp chứa 0. Có thể nêu thêm kết quả giảm MAE sau đạp tại các địa điểm đã gặp ở cả hai kỳ.
+- Bảng ERA5 trình bày ba mốc cho test địa điểm mới kỳ II, gồm số kỳ, số lượt, MAE F2, MAE F2 + ERA5, ΔMAE và KTC 95%. ΔMAE lần lượt là +0,249; +0,731; −0,188 phút. Cả ba KTC chứa 0, nên chưa xác định rõ thêm ERA5 cả ngày làm giảm hay tăng sai số ở từng mốc.
+- Giới hạn kết luận ở CatBoost điểm, cách mã hóa địa điểm và cách tổng hợp thời tiết đã thử. Khi nhắc đến khả năng dự báo trước đua, ghi rõ thời tiết trong phép thử là thời tiết thực tế đã quan sát, chỉ dùng cho đánh giá hồi cứu.
+
+Bàn giao
+
+Một mục tiếng Việt có thể dán vào Word, theo thứ tự câu hỏi nghiên cứu → phương pháp → hai bảng kết quả → kết luận. Ghi tên thư mục và tên tệp nguồn dưới từng bảng để nhóm đối chiếu. Gói bàn giao có dữ liệu đầu vào đã khóa, mã chạy, bảng chấm điểm, cấu hình và nhật ký. Xem Huong_dan_tai_lap.txt để kiểm tra các kết quả đã lưu hoặc huấn luyện lại.

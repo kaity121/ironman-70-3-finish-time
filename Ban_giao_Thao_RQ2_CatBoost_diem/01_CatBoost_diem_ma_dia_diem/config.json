@@ -1,0 +1,130 @@
+{
+  "model": "Castboost",
+  "params": {
+    "C0": {
+      "params": {
+        "depth": 4,
+        "learning_rate": 0.03,
+        "l2_leaf_reg": 10
+      },
+      "trial": 1,
+      "rounds": 457
+    },
+    "C1": {
+      "params": {
+        "depth": 4,
+        "learning_rate": 0.08,
+        "l2_leaf_reg": 10
+      },
+      "trial": 3,
+      "rounds": 235
+    },
+    "C2": {
+      "params": {
+        "depth": 4,
+        "learning_rate": 0.03,
+        "l2_leaf_reg": 10
+      },
+      "trial": 1,
+      "rounds": 764
+    }
+  },
+  "seeds": [
+    42,
+    2026,
+    31415
+  ],
+  "lock": "D:\\2.IT\\2.prj_school\\1.Ironman\\4_Bổ sung\\Theo_RQ\\Location_RQ2\\RQ2_Castboost\\RQ2_Truoccaithien\\config_run.json",
+  "design": "D:\\2.IT\\2.prj_school\\1.Ironman\\4_Bổ sung\\V24_V40\\V24\\design_lock_v2.json",
+  "features": {
+    "C0": {
+      "F2": [
+        "gender",
+        "ageband",
+        "eventyear",
+        "countryiso"
+      ],
+      "F3": [
+        "gender",
+        "ageband",
+        "eventyear",
+        "countryiso",
+        "location_id"
+      ]
+    },
+    "C1": {
+      "F2": [
+        "gender",
+        "ageband",
+        "eventyear",
+        "countryiso",
+        "swimtime"
+      ],
+      "F3": [
+        "gender",
+        "ageband",
+        "eventyear",
+        "countryiso",
+        "location_id",
+        "swimtime"
+      ]
+    },
+    "C2": {
+      "F2": [
+        "gender",
+        "ageband",
+        "eventyear",
+        "countryiso",
+        "swimtime",
+        "biketime"
+      ],
+      "F3": [
+        "gender",
+        "ageband",
+        "eventyear",
+        "countryiso",
+        "location_id",
+        "swimtime",
+        "biketime"
+      ]
+    }
+  },
+  "blocks": {
+    "I": {
+      "fit": {
+        "rows": 494618,
+        "id_sha256": "a5c40bbb905349f62d56e81d112ba1953f627185bec93659dbb3b8237f286c82"
+      },
+      "calibration": {
+        "rows": 201778,
+        "id_sha256": "15a19655bac9511bfdece28ede7aa2b9d45ca727292314329500acba3722a585"
+      },
+      "test": {
+        "rows": 125912,
+        "id_sha256": "5fa6eecef84a25bcced78e5e99ac528ca45f3b4ea53047b5a28e517a43f8d56b"
+      },
+      "test_full": {
+        "rows": 125912,
+        "id_sha256": "5fa6eecef84a25bcced78e5e99ac528ca45f3b4ea53047b5a28e517a43f8d56b"
+      }
+    },
+    "II": {
+      "fit": {
+        "rows": 696396,
+        "id_sha256": "016a3837795ddd335310751afee98930783385fed17d870dc0095572320b37d4"
+      },
+      "calibration": {
+        "rows": 125912,
+        "id_sha256": "5fa6eecef84a25bcced78e5e99ac528ca45f3b4ea53047b5a28e517a43f8d56b"
+      },
+      "test": {
+        "rows": 323319,
+        "id_sha256": "a83567c6c588e7d3e846d6f02d2c7118a5fdb984642e490b520b529120f7d0a3"
+      },
+      "test_full": {
+        "rows": 329366,
+        "id_sha256": "1768a6cff9155648d155f82e9ba0d67ec494e12c63e533fe8f5989fb97372893"
+      }
+    }
+  }
+}
