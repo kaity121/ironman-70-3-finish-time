@@ -3,7 +3,7 @@
 - **Branch:** `task/rq1-split-value`
 - **Build & Validation Script:** [`tools/run_rq1_report.py`](../../tools/run_rq1_report.py)
 - **Validation Output:** [`tables/rq1_validation_checks.json`](tables/rq1_validation_checks.json)
-- **Overall Automated Validation Status:** **PASS (7 / 7 checks passed)**
+- **Overall Automated Validation Status:** **PASS (8 / 8 checks passed)**
 
 ---
 
@@ -15,7 +15,7 @@
 | **Thuany et al. (2025) RF Baseline** | Snapshots in `reports/RQ1/data/thuany_*.{csv,json}` copied byte-for-byte from `thuany_baseline/{metrics_thuany,checkpoint_deltas_thuany,comparison_vs_v2,c0_diagnostics,rank_audit}.csv` and `config_thuany.json` | `origin/feat/thuany-rf-baseline` (`67cda19`) |
 | **Nikolaidis et al. (2023) Baseline** | Snapshots in `reports/RQ1/data/nikolaidis_*.{csv,json}` copied byte-for-byte from `IRONMAN_70_3_GiaHoi/reference/results/Nikolaidis_2023/{nikolaidis_rq1_comparison,coefficients}.csv` and `config_and_checks.json` | `origin/giahoi/nikolaidis-rq1-20261203-223725` (`cc5455b`) |
 
-All edits on `task/rq1-split-value` are confined to `IRONMAN_70_3_GiaHoi/reports/RQ1/` and `IRONMAN_70_3_GiaHoi/tools/run_rq1_report.py`. Zero files in `reference/results/**`, `config/design_lock_reference.json`, `reports/Bao_cao_*.docx`, `reports/poster_V40.pdf`, or RQ2/RQ3 directories were modified.
+All edits on `task/rq1-split-value` are confined to `IRONMAN_70_3_GiaHoi/reports/RQ1/` and its two RQ1 scripts under `IRONMAN_70_3_GiaHoi/tools/`. Zero files in `reference/results/**`, `config/design_lock_reference.json`, `reports/Bao_cao_*.docx`, `reports/poster_V40.pdf`, or RQ2/RQ3 directories were modified.
 
 ---
 
@@ -30,6 +30,7 @@ All edits on `task/rq1-split-value` are confined to `IRONMAN_70_3_GiaHoi/reports
 | `thuany_v2_parity` | **PASS** | Max `|V2 MAE diff|` between `tables_rq1_final.csv` and `thuany_comparison_vs_v2.csv` is `3.553e-15` min. |
 | `nikolaidis_lr_parity` | **PASS** | Max `|MAE / delta diff|` between `tables_rq1_final.csv` (`LR`) and `nikolaidis_rq1_comparison.csv` is `9.104e-15` min; all 4 `95%` CIs bracket `delta_mae_minutes`. |
 | `qc144_sensitivity` | **PASS** | Max RQ1 `|MAE shift|` when excluding the 144 flagged Endurance records is `0.025377` min (`< 0.1` min), with `0` sign changes and `0` rank changes. |
+| `location_checkpoint_gains` | **PASS** | Four phase/feature pairs, exact cohort sizes, 12 pooled checkpoint MAEs within 0.000001 min of the locked PR #11 reconciliation values, three gain identities and their intervals. |
 
 ---
 
@@ -42,6 +43,7 @@ All edits on `task/rq1-split-value` are confined to `IRONMAN_70_3_GiaHoi/reports
 - `rq1_nikolaidis_reconciled.csv`: Dedicated Nikolaidis vs. V2 `LR` and best-V2 reconciliation (`4` rows).
 - `rq1_literature_baselines_comparison.csv`: Complete 70-row V2 vs. Thuany (`42` rows) & Nikolaidis (`28` rows) comparison table.
 - `rq1_qc144_sensitivity.csv`: RQ1 subset of QC-144 sensitivity (`25` rows).
+- `rq1_location_gains.csv`: Entry-weighted MAE averaged over three seed-specific absolute errors and paired checkpoint gains for Table 5.
 - `rq1_validation_checks.json`: Machine-readable check status.
 
 ### Generated Figures (`IRONMAN_70_3_GiaHoi/reports/RQ1/figures/`)
@@ -50,7 +52,7 @@ All edits on `task/rq1-split-value` are confined to `IRONMAN_70_3_GiaHoi/reports
 
 ### Verification Scope Boundaries
 1. Per-record `.parquet` prediction files (`predictions_thuany.parquet` and V2 `cache/V25–V27/*.parquet`) are excluded by `.gitignore`, preventing computation of new paired bootstrap CIs for `RF_Thuany` vs. V2 or `RF_fixed` vs. `RF_tuned` from raw predictions in Git.
-2. All 95% CIs reported in `RQ1_REPORT.md` come strictly from the locked `ci_dmae_final.csv` (`V29` bootstrap) and `nikolaidis_rq1_comparison.csv` (`10,000` race-within-year replicates, `seed=42`); no unverified CIs are fabricated.
+2. The main V2 and literature comparisons use intervals from the locked `ci_dmae_final.csv` (`V29` bootstrap) and `nikolaidis_rq1_comparison.csv` (`10,000` race-within-year replicates, `seed=42`). Table 5 uses a fresh paired bootstrap on PR #12 predictions.
 
 ---
 
@@ -62,4 +64,12 @@ From `IRONMAN_70_3_GiaHoi/`, run:
 python tools/run_rq1_report.py
 ```
 
-This deterministically verifies all 7 integrity checks and regenerates all CSV tables, JSON validation logs, and 300-DPI PNG figures in `reports/RQ1/`.
+The default run validates eight checks, regenerates the original tables and figures, and renders Table 5 from the committed CSV. The surrounding report prose is edited by hand. Use `--validate-only` to check the CSV and Markdown table without writing files.
+
+To rebuild Table 5 from the 36 prediction files, supply the local location handoff from PR #12, commit `47f1688` (requires a Parquet reader such as PyArrow):
+
+```sh
+python tools/run_rq1_report.py --location-handoff /path/to/01_CatBoost_diem_ma_dia_diem
+```
+
+Adding `--validate-only` to that command also compares the full replay, including all CI bounds, with the committed CSV. The raw replay verifies test IDs and finish times and reproduces published PR #12 MAEs for every scored tier within 1e-9 minutes.

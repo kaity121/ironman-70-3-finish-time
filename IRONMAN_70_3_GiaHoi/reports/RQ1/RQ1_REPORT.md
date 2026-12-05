@@ -4,7 +4,7 @@
 **Protocol Lock:** `IRONMAN-70.3-V2-V24-1` (`config/design_lock_reference.json`)  
 **RQ1 Lead:** Khuê  
 **Integrated Literature Baselines:** Thuany et al. (2025) RF (`feat/thuany-rf-baseline`, commit `67cda19`) & Nikolaidis et al. (2023) Univariate LR (`giahoi/nikolaidis-rq1-20261203-223725`, commit `cc5455b`)  
-**Validation Status:** `PASS` (7 / 7 automated checks passed; see [RQ1_VALIDATION.md](RQ1_VALIDATION.md))
+**Validation Status:** `PASS` (8 / 8 automated checks passed; see [RQ1_VALIDATION.md](RQ1_VALIDATION.md))
 
 ---
 
@@ -163,23 +163,25 @@ The fixed RF in Table 1 remains the primary comparison with RF settings held con
 
 **Table 5. CatBoost MAE and paired checkpoint gains (minutes).** Positive gains indicate lower error at the later checkpoint. The final column directly compares the two gains for the same entries.
 
+<!-- BEGIN generated RQ1 Table 5 -->
 | Phase | Features | Entries | C0 MAE | C1 MAE | C2 MAE | Swim gain [95% CI] | Bike gain [95% CI] | Bike gain minus swim gain [95% CI] |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| I | F2 | 125,912 | 36.11 | 28.57 | 14.93 | 7.54 [6.66, 8.31] | 13.64 [11.52, 15.26] | 6.10 [3.56, 8.36] |
-| I | F3 | 125,912 | 36.22 | 28.37 | 14.60 | 7.85 [6.99, 8.61] | 13.77 [11.56, 15.45] | 5.92 [3.35, 8.20] |
-| II | F2 | 323,319 | 41.23 | 32.94 | 15.68 | 8.29 [7.47, 9.02] | 17.26 [16.29, 18.40] | 8.97 [7.41, 10.79] |
-| II | F3 | 323,319 | 42.10 | 33.16 | 15.30 | 8.94 [7.94, 9.85] | 17.86 [16.93, 18.96] | 8.92 [7.25, 10.87] |
+| I | F2 | 125,912 | 36.11 | 28.57 | 14.93 | 7.53 [6.66, 8.30] | 13.64 [11.52, 15.26] | 6.11 [3.57, 8.36] |
+| I | F3 | 125,912 | 36.23 | 28.42 | 14.61 | 7.81 [6.95, 8.57] | 13.80 [11.60, 15.48] | 5.99 [3.43, 8.27] |
+| II | F2 | 323,319 | 41.23 | 32.94 | 15.69 | 8.29 [7.47, 9.02] | 17.26 [16.29, 18.40] | 8.97 [7.41, 10.79] |
+| II | F3 | 323,319 | 42.11 | 33.21 | 15.32 | 8.90 [7.90, 9.81] | 17.90 [16.97, 19.00] | 9.00 [7.33, 10.94] |
+<!-- END generated RQ1 Table 5 -->
 
-For each entry and checkpoint, we averaged the three finish-time predictions (seeds 42, 2026 and 31415) and calculated the absolute error of that single forecast in minutes. PR #12 averaged the three absolute errors instead. The CSV includes the pooled MAEs under that original rule for reconciliation. Percentile 95% CIs use 10,000 paired bootstrap samples of race editions within year, with the same draws for both gains and their difference. F2 and F3 share settings within each checkpoint. Learning rate and tree count were 0.03 and 457 at C0, 0.08 and 235 at C1, and 0.03 and 764 at C2. The gains therefore describe the checkpoint-specific CatBoost procedure.
+For each entry and checkpoint, we averaged the absolute finish-time errors from seeds 42, 2026 and 31415, then averaged across entries in minutes. This matches the scoring rule for Table 1 and PR #12. Percentile 95% CIs use 10,000 paired bootstrap samples of race editions within year, with the same draws for both gains and their difference. F2 and F3 share settings within each checkpoint. Learning rate and tree count were 0.03 and 457 at C0, 0.08 and 235 at C1, and 0.03 and 764 at C2. The gains therefore describe the checkpoint-specific CatBoost procedure.
 
-Phase I includes all 125,912 test entries, including the 17 editions at new locations. The minimum of 20 editions and 200 entries applies to separate tier estimates. Phase II includes 323,319 entries after exclusion of 6,047 entries at Lahti with unverified location. Each entry has equal weight. The same 92,966 entries at 85 new-location editions account for 28.8% of Phase II at each checkpoint. Under the original RQ2 seed-scoring rule, adding location in this group increased MAE by 1.36 minutes at C0 and 1.38 at C1 (both CIs above zero). At C2 the difference was −0.27 minutes and the CI included zero. These are F3 minus F2 comparisons **within** checkpoints.
+Phase I includes all 125,912 test entries, including the 17 editions at new locations. The minimum of 20 editions and 200 entries applies to separate tier estimates. Phase II includes 323,319 entries after exclusion of 6,047 entries at Lahti with unverified location. Each entry has equal weight. The same 92,966 entries at 85 new-location editions account for 28.8% of Phase II at each checkpoint. Adding location in this group increased MAE by 1.36 minutes at C0 and 1.38 at C1 (both CIs above zero). At C2 the difference was −0.27 minutes and the CI included zero. These are F3 minus F2 comparisons **within** checkpoints.
 
-Across both periods and both feature sets, the post-bike update reduced MAE more than the post-swim update. The additional reduction ranged from 5.92 to 8.97 minutes, and all four paired intervals for this difference lay above zero.
+Across both periods and both feature sets, the post-bike update reduced MAE more than the post-swim update. RQ2 reports separate results for previously seen and new locations. The additional reduction ranged from 5.99 to 9.00 minutes, and all four paired intervals for this difference lay above zero.
 
-**Reproduction.** The script verifies the entry ID, race edition, year and observed finish time against the locked cohort for each of the 36 prediction files. Using the original seed-scoring rule, it checks both feature sets against every scored tier in the handoff's `mae.csv` to a tolerance of 1e-9 minutes. Under that rule, Phase II C0 F3 MAE is 42.246942 minutes for previously seen locations and 42.110701 minutes over all included entries. From the project root, run the following with the location handoff from commit `47f1688` available locally:
+**Reproduction.** The script verifies the entry ID, race edition, year and observed finish time against the locked cohort for each of the 36 prediction files. Using the original seed-scoring rule, it checks both feature sets against every scored tier in the handoff's `mae.csv` to a tolerance of 1e-9 minutes. Under that rule, Phase II C0 F3 MAE is 42.246942 minutes for previously seen locations and 42.110701 minutes over all included entries. The main report script renders Table 5 from the committed CSV by default. To rebuild the CSV and its intervals from predictions, provide the local PR #12 handoff from commit `47f1688`. From the repository root, run:
 
 ```sh
-python IRONMAN_70_3_GiaHoi/tools/rq1_location_gains.py /path/to/01_CatBoost_diem_ma_dia_diem IRONMAN_70_3_GiaHoi/reports/RQ1/tables/rq1_location_gains.csv
+python IRONMAN_70_3_GiaHoi/tools/run_rq1_report.py --location-handoff /path/to/01_CatBoost_diem_ma_dia_diem
 ```
 
 [Full-precision results](tables/rq1_location_gains.csv) · [Paired analysis script](../../tools/rq1_location_gains.py) · [Location handoff and tier results](https://github.com/kaity121/ironman-70-3-finish-time/tree/47f1688190367107ae1c79d2da581773110e8a0b/Ban_giao_Thao_RQ2_CatBoost_diem/01_CatBoost_diem_ma_dia_diem)
@@ -194,6 +196,7 @@ python IRONMAN_70_3_GiaHoi/tools/rq1_location_gains.py /path/to/01_CatBoost_diem
   3. All 6 V2 learned models beat `B2` at every checkpoint (`36/36` paired 95% CIs exclude zero), expanding `C2` skill to `28.45%–33.35%`.
   4. When features are fixed (`F3`), gaps among the top V2 models at each checkpoint (`0.01–0.45` min) are an order of magnitude smaller than checkpoint information gains (`8.4–18.1` min).
   5. V2 models outperform literature baselines across both phases (except Phase I `C1` where `LR` V2 statistically ties `Nikolaidis`, and Phase I `C1` where `LR`/`Hier` trail `RF_Thuany` slightly in point MAE).
+  6. In Table 5, the post-bike CatBoost update reduced MAE more than the post-swim update in both phases, with and without the verified location identifier. All four paired 95% intervals for this difference lie above zero.
 - **Phase- or Checkpoint-Specific Findings:**
   1. Top-model ranking shifts from `q50` (Phase I `C1` and `C2`) to `RF_tuned` (all checkpoints in Phase II) as cross-source slowdown amplifies `q50`'s negative median bias.
   2. Linear models (`LR`, `Hier`) nearly match `RF_tuned` at Phase II `C0` (`41.68–41.70` vs `41.67` min), yet trail the leading tree/quantile models by `0.74–2.80` min once `SwimTime` and `BikeTime` enter at `C1` and `C2` (`q50` at Phase I `C1–C2`, `RF_tuned` at Phase II `C1–C2`).
@@ -204,7 +207,7 @@ python IRONMAN_70_3_GiaHoi/tools/rq1_location_gains.py /path/to/01_CatBoost_diem
 - **QC-144 Sensitivity ([rq1_qc144_sensitivity.csv](tables/rq1_qc144_sensitivity.csv)):** Excluding the `144` flagged Phase II records where $\text{FinishTime} < \text{SwimTime} + \text{BikeTime} + \text{RunTime}$ shifts RQ1 MAE by at most `0.0254` min (`LR` at `C2`: `16.5459 -> 16.5205`), with **0 sign changes** and **0 rank-order changes** in both `T` and `P` families.
 - **Verification Boundaries:**
   - *V2 & Nikolaidis:* Record counts, race counts, SHA-256 `id_sha256` hashes, and all published metrics match across `tables_rq1_final.csv`, `final_rq1_numbers.csv`, `ci_dmae_final.csv`, and `final_numbers.json`. Nikolaidis additionally has V28 key/label verification (`nikolaidis_config_and_checks.json`: 0 mismatched IDs, 0.0 s formula delta).
-  - *Thuany & Absent Git Parquets:* `run_thuany_baseline.py` enforces identical V2 cohort/QC rules and matches Phase I/II `id_sha256` hashes and `v2_mae` values to `3.55e-15` min (`thuany_comparison_vs_v2.csv`). However, per-record `.parquet` prediction files (`predictions_thuany.parquet`, V2 `cache/V25–V27/*.parquet`) are excluded by `.gitignore`, so paired cluster-bootstrap CIs could not be newly computed for `RF_Thuany` vs V2 or for `RF_fixed` vs `RF_tuned` in this branch; all reported 95% CIs come directly from the frozen locked repo outputs (`ci_dmae_final.csv` and `nikolaidis_rq1_comparison.csv`).
+  - *Thuany & Absent Git Parquets:* `run_thuany_baseline.py` enforces identical V2 cohort/QC rules and matches Phase I/II `id_sha256` hashes and `v2_mae` values to `3.55e-15` min (`thuany_comparison_vs_v2.csv`). However, per-record `.parquet` prediction files (`predictions_thuany.parquet`, V2 `cache/V25–V27/*.parquet`) are excluded by `.gitignore`, so paired cluster-bootstrap CIs could not be newly computed for `RF_Thuany` vs V2 or for `RF_fixed` vs `RF_tuned` in this branch; the main V2 and literature comparisons draw their CIs from the frozen repo outputs (`ci_dmae_final.csv` and `nikolaidis_rq1_comparison.csv`). Table 5 uses a separate bootstrap of the PR #12 predictions.
 
 ---
 
