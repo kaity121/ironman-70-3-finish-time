@@ -21,8 +21,7 @@ def checkpoint_errors(folder, truth, phase, family, checkpoint, reference):
             raise ValueError(f"Unexpected seed or model in {path}")
         predictions.append(pred.pred_finish_seconds.to_numpy(dtype=np.float64))
     predictions = np.stack(predictions)
-    reference_errors = np.abs(predictions - actual).mean(axis=0) / 60
-    error = np.abs(predictions.mean(axis=0) - actual) / 60
+    error = np.abs(predictions - actual).mean(axis=0) / 60
     if not np.isfinite(error).all():
         raise ValueError(f"Nonfinite error in {phase}/{family}/{checkpoint}")
     scored = reference.query("period == @phase and checkpoint == @checkpoint and scored_rows > 0")
@@ -32,9 +31,9 @@ def checkpoint_errors(folder, truth, phase, family, checkpoint, reference):
         mask = truth.tier.eq(row.tier)
         if mask.sum() != row.scored_rows:
             raise ValueError(f"Reference tier size mismatch: {row.tier}")
-        np.testing.assert_allclose(reference_errors[mask].mean(), getattr(row, "mae_" + family.lower()),
+        np.testing.assert_allclose(error[mask].mean(), getattr(row, "mae_" + family.lower()),
                                    atol=1e-9, rtol=0)
-    return error, reference_errors.mean()
+    return error
 
 
 def gains(truth, errors):
@@ -55,12 +54,7 @@ def gains(truth, errors):
     return result
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("handoff", type=Path, help="PR #12 directory 01_CatBoost_diem_ma_dia_diem")
-    parser.add_argument("output_csv", type=Path)
-    args = parser.parse_args()
-    folder = args.handoff
+def build_location_gains(folder):
     master = pd.read_csv(folder / "inputs/sample_master.csv.gz", usecols=KEYS + ["split_I", "split_II"])
     tiers = pd.read_csv(folder / "inputs/location_tiers.csv")
     reference = pd.read_csv(folder / "mae.csv")
@@ -73,14 +67,20 @@ def main():
         if len(truth) != expected or not truth.resultid.is_unique:
             raise ValueError(f"Unexpected cohort in Phase {phase}")
         for family in ("F2", "F3"):
-            checks = [checkpoint_errors(folder, truth, phase, family, cp, reference)
+            errors = [checkpoint_errors(folder, truth, phase, family, cp, reference)
                       for cp in ("C0", "C1", "C2")]
-            errors, reference_maes = zip(*checks)
             rows.append({"phase": phase, "family": family, "entries": len(truth),
                          **{f"C{i}": error.mean() for i, error in enumerate(errors)},
-                         **gains(truth, errors),
-                         **{f"pr12_mean_seed_mae_C{i}": value for i, value in enumerate(reference_maes)}})
-    pd.DataFrame(rows).to_csv(args.output_csv, index=False)
+                         **gains(truth, errors)})
+    return pd.DataFrame(rows)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("handoff", type=Path, help="PR #12 directory 01_CatBoost_diem_ma_dia_diem")
+    parser.add_argument("output_csv", type=Path)
+    args = parser.parse_args()
+    build_location_gains(args.handoff).to_csv(args.output_csv, index=False)
 
 
 if __name__ == "__main__":

@@ -20,6 +20,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+from rq1_location_gains import build_location_gains
+
 ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = ROOT.parent
 
@@ -885,6 +887,56 @@ def make_figures(
     return created
 
 
+# Pooled, entry-weighted mean seed MAEs in the reconciliation columns at 769cbe3.
+# The PR #12 handoff separately supplies published MAEs for scored location tiers.
+LOCATION_MAES = {
+    ("I", "F2"): (36.108912, 28.574820, 14.934924),
+    ("I", "F3"): (36.228618, 28.415375, 14.614239),
+    ("II", "F2"): (41.230440, 32.944149, 15.688147),
+    ("II", "F3"): (42.110701, 33.213364, 15.315597),
+}
+TABLE_START = "<!-- BEGIN generated RQ1 Table 5 -->"
+TABLE_END = "<!-- END generated RQ1 Table 5 -->"
+
+
+def validate_location_gains(frame):
+    rows = frame.set_index(["phase", "family"], verify_integrity=True)
+    if set(rows.index) != set(LOCATION_MAES):
+        raise ValueError("Expected exactly one F2 and F3 row per phase")
+    if not np.isfinite(rows.to_numpy(dtype=float)).all():
+        raise ValueError("Nonfinite Table 5 metric")
+    for key, expected in LOCATION_MAES.items():
+        row = rows.loc[key]
+        if row.entries != {"I": 125912, "II": 323319}[key[0]]:
+            raise ValueError(f"Table 5 cohort size mismatch: {key}")
+        np.testing.assert_allclose(row[CHECKPOINTS], expected, atol=1e-6, rtol=0)
+        names = ["swim", "bike", "bike_minus_swim"]
+        np.testing.assert_allclose(row[names], [row.C0-row.C1, row.C1-row.C2, row.bike-row.swim],
+                                   atol=1e-10, rtol=0)
+        for name in names:
+            if not row[name+"_lo95"] <= row[name] <= row[name+"_hi95"]:
+                raise ValueError(f"Invalid Table 5 interval: {key}, {name}")
+        if row.bike_minus_swim_lo95 <= 0:
+            raise ValueError(f"Review the Section 4 conclusion for {key}")
+
+
+def render_location_table(report, frame):
+    if report.count(TABLE_START) != 1 or report.count(TABLE_END) != 1:
+        raise ValueError("Missing or duplicate Table 5 markers")
+    prefix, body = report.split(TABLE_START)
+    _, suffix = body.split(TABLE_END)
+    lines = [
+        "| Phase | Features | Entries | C0 MAE | C1 MAE | C2 MAE | Swim gain [95% CI] | Bike gain [95% CI] | Bike gain minus swim gain [95% CI] |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for row in frame.sort_values(["phase", "family"]).itertuples():
+        cells = [row.phase, row.family, f"{row.entries:,}", f"{row.C0:.2f}", f"{row.C1:.2f}", f"{row.C2:.2f}"]
+        for name in ("swim", "bike", "bike_minus_swim"):
+            cells.append(f"{getattr(row, name):.2f} [{getattr(row, name+'_lo95'):.2f}, {getattr(row, name+'_hi95'):.2f}]")
+        lines.append("| " + " | ".join(cells) + " |")
+    return prefix + TABLE_START + "\n" + "\n".join(lines) + "\n" + TABLE_END + suffix
+
+
 def validate_all(
     data: dict[str, Any],
     metrics_df: pd.DataFrame,
@@ -893,6 +945,7 @@ def validate_all(
     niko_df: pd.DataFrame,
     lit_df: pd.DataFrame,
     qc_df: pd.DataFrame,
+    location_df: pd.DataFrame,
 ) -> dict[str, Any]:
     checks: list[dict[str, Any]] = []
 
@@ -975,6 +1028,11 @@ def validate_all(
         f"Max RQ1 QC-144 |MAE shift| = {max_qc:.6f} min (< 0.1 min), 0 sign changes, 0 rank changes.",
     )
 
+    validate_location_gains(location_df)
+    rec("location_checkpoint_gains", True,
+        "Four Table 5 cohorts, twelve locked pooled MAEs (tolerance 0.000001 min), "
+        "paired gain arithmetic and confidence intervals agree.")
+
     return {
         "overall_status": "PASS",
         "checks_passed": len(checks),
@@ -987,6 +1045,8 @@ def validate_all(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build and validate RQ1 tables and figures.")
     parser.add_argument("--validate-only", action="store_true", help="Run checks without rewriting files.")
+    parser.add_argument("--location-handoff", type=Path,
+                        help="PR #12 location directory for replaying all 36 predictions")
     args = parser.parse_args()
 
     data = load_inputs()
@@ -996,9 +1056,26 @@ def main() -> None:
     niko_df, lit_df = build_literature_comparison_tables(data, metrics_df)
     qc_df = build_qc144_table(data)
 
-    report = validate_all(data, metrics_df, deltas_df, rankings_df, niko_df, lit_df, qc_df)
+    location_csv = TABLES_DIR / "rq1_location_gains.csv"
+    report_path = RQ1_DIR / "RQ1_REPORT.md"
+    if args.location_handoff:
+        location_df = build_location_gains(args.location_handoff)
+        if args.validate_only:
+            pd.testing.assert_frame_equal(pd.read_csv(location_csv), location_df, atol=1e-10, rtol=0)
+    else:
+        location_df = pd.read_csv(location_csv)
+    report = validate_all(data, metrics_df, deltas_df, rankings_df, niko_df, lit_df, qc_df, location_df)
+    original = report_path.read_text(encoding="utf-8")
+    rendered = render_location_table(original, location_df)
+    if args.validate_only and original != rendered:
+        raise ValueError("Table 5 is stale. Rebuild with run_rq1_report.py.")
+
 
     if not args.validate_only:
+        if args.location_handoff:
+            write_csv(location_df, location_csv)
+        if original != rendered:
+            report_path.write_text(rendered, encoding="utf-8")
         write_csv(metrics_df, TABLES_DIR / "rq1_v2_point_metrics.csv")
         write_csv(deltas_df, TABLES_DIR / "rq1_checkpoint_deltas.csv")
         write_csv(rankings_df, TABLES_DIR / "rq1_same_checkpoint_rankings.csv")
