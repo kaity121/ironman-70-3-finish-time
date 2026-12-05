@@ -1,0 +1,2 @@
+# Preserve the exact bytes of the hashed model inputs and source files.
+* -text

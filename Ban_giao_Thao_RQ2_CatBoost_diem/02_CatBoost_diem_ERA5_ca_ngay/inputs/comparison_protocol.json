@@ -1,0 +1,37 @@
+{
+  "threshold": {
+    "test_editions": 20,
+    "test_rows": 200
+  },
+  "periods": [
+    "II"
+  ],
+  "weather": {
+    "features": [
+      "temperature_c",
+      "humidity_pct",
+      "wind_kmh",
+      "wind_sin",
+      "wind_cos",
+      "rain_mm"
+    ],
+    "resolutions": [
+      "local_day_low_resolution",
+      "start_8h"
+    ],
+    "coordinate_policy": "Use verified start area when available, otherwise verified city_proxy. Report pooled and each coordinate category in test; separate models for each temporal resolution.",
+    "multiple_days": "Exclude multi-day editions from fits and tests because result ID cannot identify competition day.",
+    "interpretation": "Retrospective ERA5 at all checkpoints."
+  },
+  "course": {
+    "features": [
+      "bike_km",
+      "bike_gain_m",
+      "run_km",
+      "run_gain_m",
+      "swim_water_type"
+    ]
+  },
+  "combined": "Use intersection of completed weather resolution and full course features; refit baseline on same IDs.",
+  "score": "ΔMAE augmented minus F2, minutes; mean absolute errors over same seeds; 10000 paired bootstraps by raceid within year."
+}

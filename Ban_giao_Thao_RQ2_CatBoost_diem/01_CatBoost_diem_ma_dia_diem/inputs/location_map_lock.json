@@ -1,0 +1,9 @@
+{
+  "version": "codex-v13-20261202.2",
+  "locked_at": "2026-12-02T14:44:13+07:00",
+  "sha256": "a85c678efddb84ceedd42e93db85625cdd0d4376e3b9f46ead9967646e280d8a",
+  "catalog_races": 1040,
+  "main_sample_races": 1028,
+  "verified_races": 1038,
+  "open_races": 2
+}

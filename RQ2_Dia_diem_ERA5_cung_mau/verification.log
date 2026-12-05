@@ -1,0 +1,2 @@
+PASS: 36 full test panels, 3,346,776 predictions, 725 weather editions, 12 MAEs, 36 seed MAEs and six paired intervals.
+Max absolute MAE difference from the prior ERA5 run across 18 seed scores: 7.1054273576e-15 minutes.
