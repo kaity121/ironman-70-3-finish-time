@@ -1,0 +1,55 @@
+{
+  "overall_status": "PASS",
+  "checks_passed": 8,
+  "checks_total": 8,
+  "baseline_sources_used": {
+    "thuany": "rq1_verified_snapshot",
+    "nikolaidis": "rq1_verified_snapshot"
+  },
+  "checks": [
+    {
+      "check": "cohort_and_sha256_alignment",
+      "status": "PASS",
+      "detail": "Locked Phase I (125,912 / 127) and Phase II (329,366 / 258) dimensions, SHA-256 IDs, and V28 Nikolaidis key/label checks verified."
+    },
+    {
+      "check": "v2_table_parity",
+      "status": "PASS",
+      "detail": "Max |MAE diff| between tables_rq1_final.csv and final_rq1_numbers.csv = 3.553e-15 min."
+    },
+    {
+      "check": "checkpoint_delta_arithmetic",
+      "status": "PASS",
+      "detail": "Max checkpoint transition arithmetic diff = 1.599e-14 min across V2, Thuany, and Nikolaidis."
+    },
+    {
+      "check": "leader_parity_final_numbers_json",
+      "status": "PASS",
+      "detail": "Primary T-group leaders match final_numbers.json rq1_leaders exactly."
+    },
+    {
+      "check": "thuany_v2_parity",
+      "status": "PASS",
+      "detail": "Max |V2 MAE diff| between tables_rq1_final.csv and thuany comparison_vs_v2.csv = 3.553e-15 min."
+    },
+    {
+      "check": "nikolaidis_lr_parity",
+      "status": "PASS",
+      "detail": "Max |LR MAE / delta diff| vs Nikolaidis comparison CSV = 9.104e-15 min."
+    },
+    {
+      "check": "qc144_sensitivity",
+      "status": "PASS",
+      "detail": "Max RQ1 QC-144 |MAE shift| = 0.025377 min (< 0.1 min), 0 sign changes, 0 rank changes."
+    },
+    {
+      "check": "location_checkpoint_gains",
+      "status": "PASS",
+      "detail": "Four Table 5 cohorts, twelve locked pooled MAEs (tolerance 0.000001 min), paired gain arithmetic and confidence intervals agree."
+    }
+  ],
+  "figures_generated": [
+    "fig1_rq1_mae_progression.png",
+    "fig2_rq1_checkpoint_gains_and_gaps.png"
+  ]
+}
