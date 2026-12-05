@@ -165,18 +165,18 @@ The fixed RF in Table 1 remains the primary comparison with RF settings held con
 
 | Phase | Features | Entries | C0 MAE | C1 MAE | C2 MAE | Swim gain [95% CI] | Bike gain [95% CI] | Bike gain minus swim gain [95% CI] |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| I | F2 | 125,912 | 36.11 | 28.57 | 14.93 | 7.53 [6.66, 8.30] | 13.64 [11.52, 15.26] | 6.11 [3.57, 8.36] |
-| I | F3 | 125,912 | 36.23 | 28.42 | 14.61 | 7.81 [6.95, 8.57] | 13.80 [11.60, 15.48] | 5.99 [3.43, 8.27] |
-| II | F2 | 323,319 | 41.23 | 32.94 | 15.69 | 8.29 [7.47, 9.02] | 17.26 [16.29, 18.40] | 8.97 [7.41, 10.79] |
-| II | F3 | 323,319 | 42.11 | 33.21 | 15.32 | 8.90 [7.90, 9.81] | 17.90 [16.97, 19.00] | 9.00 [7.33, 10.94] |
+| I | F2 | 125,912 | 36.11 | 28.57 | 14.93 | 7.54 [6.66, 8.31] | 13.64 [11.52, 15.26] | 6.10 [3.56, 8.36] |
+| I | F3 | 125,912 | 36.22 | 28.37 | 14.60 | 7.85 [6.99, 8.61] | 13.77 [11.56, 15.45] | 5.92 [3.35, 8.20] |
+| II | F2 | 323,319 | 41.23 | 32.94 | 15.68 | 8.29 [7.47, 9.02] | 17.26 [16.29, 18.40] | 8.97 [7.41, 10.79] |
+| II | F3 | 323,319 | 42.10 | 33.16 | 15.30 | 8.94 [7.94, 9.85] | 17.86 [16.93, 18.96] | 8.92 [7.25, 10.87] |
 
-For each entry, we calculated absolute error separately for seeds 42, 2026 and 31415, then averaged those errors as in PR #12. Percentile 95% CIs use 10,000 paired bootstrap samples of race editions within year, with the same draws for both gains and their difference. F2 and F3 share settings within each checkpoint. Learning rate and tree count were 0.03 and 457 at C0, 0.08 and 235 at C1, and 0.03 and 764 at C2. The gains therefore describe the checkpoint-specific CatBoost procedure.
+For each entry and checkpoint, we averaged the three finish-time predictions (seeds 42, 2026 and 31415) and calculated the absolute error of that single forecast in minutes. PR #12 averaged the three absolute errors instead. The CSV includes the pooled MAEs under that original rule for reconciliation. Percentile 95% CIs use 10,000 paired bootstrap samples of race editions within year, with the same draws for both gains and their difference. F2 and F3 share settings within each checkpoint. Learning rate and tree count were 0.03 and 457 at C0, 0.08 and 235 at C1, and 0.03 and 764 at C2. The gains therefore describe the checkpoint-specific CatBoost procedure.
 
-Phase I includes all 125,912 test entries, including the 17 editions at new locations. The minimum of 20 editions and 200 entries applies to separate tier estimates. Phase II includes 323,319 entries after exclusion of 6,047 entries at Lahti with unverified location. Each entry has equal weight. The same 92,966 entries at 85 new-location editions account for 28.8% of Phase II at each checkpoint. Within this group, adding location increased MAE by 1.36 minutes at C0 and 1.38 at C1 (both CIs above zero). At C2 the difference was −0.27 minutes and the CI included zero. These are F3 minus F2 comparisons **within** checkpoints.
+Phase I includes all 125,912 test entries, including the 17 editions at new locations. The minimum of 20 editions and 200 entries applies to separate tier estimates. Phase II includes 323,319 entries after exclusion of 6,047 entries at Lahti with unverified location. Each entry has equal weight. The same 92,966 entries at 85 new-location editions account for 28.8% of Phase II at each checkpoint. Under the original RQ2 seed-scoring rule, adding location in this group increased MAE by 1.36 minutes at C0 and 1.38 at C1 (both CIs above zero). At C2 the difference was −0.27 minutes and the CI included zero. These are F3 minus F2 comparisons **within** checkpoints.
 
-Across both periods and both feature sets, the post-bike update reduced MAE more than the post-swim update. The additional reduction ranged from 5.99 to 9.00 minutes, and all four paired intervals for this difference lay above zero.
+Across both periods and both feature sets, the post-bike update reduced MAE more than the post-swim update. The additional reduction ranged from 5.92 to 8.97 minutes, and all four paired intervals for this difference lay above zero.
 
-**Reproduction.** The script verifies the entry ID, race edition, year and observed finish time against the locked cohort for each of the 36 prediction files. It checks both feature sets against every scored tier in the handoff's `mae.csv` to a tolerance of 1e-9 minutes. For example, Phase II C0 F3 MAE is 42.246942 minutes for previously seen locations and 42.110701 minutes over all included entries. From the project root, run the following with the location handoff from commit `47f1688` available locally:
+**Reproduction.** The script verifies the entry ID, race edition, year and observed finish time against the locked cohort for each of the 36 prediction files. Using the original seed-scoring rule, it checks both feature sets against every scored tier in the handoff's `mae.csv` to a tolerance of 1e-9 minutes. Under that rule, Phase II C0 F3 MAE is 42.246942 minutes for previously seen locations and 42.110701 minutes over all included entries. From the project root, run the following with the location handoff from commit `47f1688` available locally:
 
 ```sh
 python IRONMAN_70_3_GiaHoi/tools/rq1_location_gains.py /path/to/01_CatBoost_diem_ma_dia_diem IRONMAN_70_3_GiaHoi/reports/RQ1/tables/rq1_location_gains.csv
