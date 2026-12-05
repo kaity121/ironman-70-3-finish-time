@@ -11,7 +11,7 @@ SEEDS = (42, 2026, 31415)
 
 def checkpoint_errors(folder, truth, phase, family, checkpoint, reference):
     actual = truth.finishtime.to_numpy()
-    errors = []
+    predictions = []
     for seed in SEEDS:
         path = folder / "predictions" / f"{phase}_{checkpoint}_{family}_{seed}.parquet"
         pred = pd.read_parquet(path, filters=[("role", "==", "test")]).sort_values("resultid")
@@ -19,8 +19,10 @@ def checkpoint_errors(folder, truth, phase, family, checkpoint, reference):
             raise ValueError(f"Test entries or observed finish times differ in {path}")
         if not (pred.seed.eq(seed).all() and pred.model.eq(family).all()):
             raise ValueError(f"Unexpected seed or model in {path}")
-        errors.append(np.abs(pred.pred_finish_seconds.to_numpy() - actual) / 60)
-    error = np.mean(errors, axis=0)
+        predictions.append(pred.pred_finish_seconds.to_numpy(dtype=np.float64))
+    predictions = np.stack(predictions)
+    reference_errors = np.abs(predictions - actual).mean(axis=0) / 60
+    error = np.abs(predictions.mean(axis=0) - actual) / 60
     if not np.isfinite(error).all():
         raise ValueError(f"Nonfinite error in {phase}/{family}/{checkpoint}")
     scored = reference.query("period == @phase and checkpoint == @checkpoint and scored_rows > 0")
@@ -30,9 +32,9 @@ def checkpoint_errors(folder, truth, phase, family, checkpoint, reference):
         mask = truth.tier.eq(row.tier)
         if mask.sum() != row.scored_rows:
             raise ValueError(f"Reference tier size mismatch: {row.tier}")
-        np.testing.assert_allclose(error[mask].mean(), getattr(row, "mae_" + family.lower()),
+        np.testing.assert_allclose(reference_errors[mask].mean(), getattr(row, "mae_" + family.lower()),
                                    atol=1e-9, rtol=0)
-    return error
+    return error, reference_errors.mean()
 
 
 def gains(truth, errors):
@@ -71,11 +73,13 @@ def main():
         if len(truth) != expected or not truth.resultid.is_unique:
             raise ValueError(f"Unexpected cohort in Phase {phase}")
         for family in ("F2", "F3"):
-            errors = [checkpoint_errors(folder, truth, phase, family, cp, reference)
+            checks = [checkpoint_errors(folder, truth, phase, family, cp, reference)
                       for cp in ("C0", "C1", "C2")]
+            errors, reference_maes = zip(*checks)
             rows.append({"phase": phase, "family": family, "entries": len(truth),
                          **{f"C{i}": error.mean() for i, error in enumerate(errors)},
-                         **gains(truth, errors)})
+                         **gains(truth, errors),
+                         **{f"pr12_mean_seed_mae_C{i}": value for i, value in enumerate(reference_maes)}})
     pd.DataFrame(rows).to_csv(args.output_csv, index=False)
 
 
