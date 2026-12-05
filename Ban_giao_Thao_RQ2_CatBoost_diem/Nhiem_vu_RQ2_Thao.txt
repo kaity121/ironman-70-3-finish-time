@@ -26,4 +26,8 @@ Dùng kết quả CatBoost điểm đã chạy để trả lời hai câu hỏi.
 
 Bàn giao
 
-Một mục tiếng Việt có thể dán vào Word, theo thứ tự câu hỏi nghiên cứu → phương pháp → hai bảng kết quả → kết luận. Ghi tên thư mục và tên tệp nguồn dưới từng bảng để nhóm đối chiếu. Gói bàn giao có dữ liệu đầu vào đã khóa, mã chạy, bảng chấm điểm, cấu hình và nhật ký. Xem Huong_dan_tai_lap.txt để kiểm tra các kết quả đã lưu hoặc huấn luyện lại.
+Một mục tiếng Việt có thể dán vào Word, theo thứ tự câu hỏi nghiên cứu → phương pháp → kết quả chính và phân tích bổ sung → kết luận. Ghi tên thư mục và tên tệp nguồn dưới từng bảng để nhóm đối chiếu. Gói bàn giao có dữ liệu đầu vào đã khóa, mã chạy, bảng chấm điểm, cấu hình và nhật ký. Xem Huong_dan_tai_lap.txt để kiểm tra các kết quả đã lưu hoặc huấn luyện lại.
+
+4. Phân tích bổ sung trên 85 kỳ test địa điểm mới của kỳ II
+
+Xem Noi_dung_bo_sung_cho_Thao.txt trong thư mục này để lấy số liệu mới và hướng dẫn ghép báo cáo. Hướng 1 dùng bốn phiên bản CatBoost trên cùng mẫu, có kiểm tra theo nhóm nhiệt độ và theo trọng số kỳ giải. Hướng 3 giải thích dự báo sớm hay muộn và tỷ lệ sai quá 30 phút. Phép đối chiếu RF Thuany dùng cùng 92.966 lượt test. Các kết quả Hướng 3 và Thuany dùng dự báo của lượt Hướng 1, nên các bảng tương ứng phải đi cùng lượt đó.

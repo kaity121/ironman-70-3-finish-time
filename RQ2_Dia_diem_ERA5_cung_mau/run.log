@@ -1,0 +1,136 @@
+Test date correction (941, 2022): 2022-06-04 -> 2022-06-05
+Test date correction (972, 2023): 2023-10-21 -> 2023-10-22
+Test date correction (1032, 2023): 2023-06-03 -> 2023-06-04
+{"evaluation": "II", "tier": "new", "fit_editions": 640, "fit_rows": 689346, "test_editions": 85, "test_rows": 92966, "fit_sha256": "b1a9b4936cc612a098d2f98d045e02f105b79d47d32eab47bf43d4c01ffeece1", "test_sha256": "f8152073cdf4b6b146456b24b62a672ab2365d7ef7f7aedc7ac0c2a50979f141"}
+C0 F2 seed=42: training
+C0 F2 seed=42: MAE 41.262313235, 30.9s
+C0 F2 seed=2026: training
+C0 F2 seed=2026: MAE 41.285928057, 29.9s
+C0 F2 seed=31415: training
+C0 F2 seed=31415: MAE 41.262957327, 33.7s
+C0 F2+location_id seed=42: training
+C0 F2+location_id seed=42: MAE 42.500095168, 38.6s
+C0 F2+location_id seed=2026: training
+C0 F2+location_id seed=2026: MAE 42.559169648, 41.3s
+C0 F2+location_id seed=31415: training
+C0 F2+location_id seed=31415: MAE 42.458273875, 38.2s
+C0 F2+ERA5 seed=42: training
+C0 F2+ERA5 seed=42: MAE 41.554582870, 67.1s
+C0 F2+ERA5 seed=2026: training
+C0 F2+ERA5 seed=2026: MAE 41.454698184, 35.8s
+C0 F2+ERA5 seed=31415: training
+C0 F2+ERA5 seed=31415: MAE 41.548230520, 35.7s
+C0 F2+location_id+ERA5 seed=42: training
+C0 F2+location_id+ERA5 seed=42: MAE 42.668365841, 41.9s
+C0 F2+location_id+ERA5 seed=2026: training
+C0 F2+location_id+ERA5 seed=2026: MAE 42.765383062, 42.2s
+C0 F2+location_id+ERA5 seed=31415: training
+C0 F2+location_id+ERA5 seed=31415: MAE 42.743185042, 43.2s
+C1 F2 seed=42: training
+C1 F2 seed=42: MAE 35.363983930, 18.6s
+C1 F2 seed=2026: training
+C1 F2 seed=2026: MAE 35.314299330, 18.3s
+C1 F2 seed=31415: training
+C1 F2 seed=31415: MAE 35.337146864, 18.5s
+C1 F2+location_id seed=42: training
+C1 F2+location_id seed=42: MAE 37.104823686, 23.4s
+C1 F2+location_id seed=2026: training
+C1 F2+location_id seed=2026: MAE 37.286882982, 24.5s
+C1 F2+location_id seed=31415: training
+C1 F2+location_id seed=31415: MAE 36.748820344, 24.0s
+C1 F2+ERA5 seed=42: training
+C1 F2+ERA5 seed=42: MAE 36.102699678, 19.7s
+C1 F2+ERA5 seed=2026: training
+C1 F2+ERA5 seed=2026: MAE 36.022593752, 19.4s
+C1 F2+ERA5 seed=31415: training
+C1 F2+ERA5 seed=31415: MAE 36.084246325, 19.2s
+C1 F2+location_id+ERA5 seed=42: training
+C1 F2+location_id+ERA5 seed=42: MAE 36.843958026, 23.2s
+C1 F2+location_id+ERA5 seed=2026: training
+C1 F2+location_id+ERA5 seed=2026: MAE 36.633683492, 23.0s
+C1 F2+location_id+ERA5 seed=31415: training
+C1 F2+location_id+ERA5 seed=31415: MAE 37.028747895, 23.7s
+C2 F2 seed=42: training
+C2 F2 seed=42: MAE 15.898900172, 53.3s
+C2 F2 seed=2026: training
+C2 F2 seed=2026: MAE 15.907821363, 53.0s
+C2 F2 seed=31415: training
+C2 F2 seed=31415: MAE 15.901199443, 56.3s
+C2 F2+location_id seed=42: training
+C2 F2+location_id seed=42: MAE 15.623513346, 74.6s
+C2 F2+location_id seed=2026: training
+--- Resume after interrupted C2 training ---
+Test date correction (941, 2022): 2022-06-04 -> 2022-06-05
+Test date correction (972, 2023): 2023-10-21 -> 2023-10-22
+Test date correction (1032, 2023): 2023-06-03 -> 2023-06-04
+{"evaluation": "II", "tier": "new", "fit_editions": 640, "fit_rows": 689346, "test_editions": 85, "test_rows": 92966, "fit_sha256": "b1a9b4936cc612a098d2f98d045e02f105b79d47d32eab47bf43d4c01ffeece1", "test_sha256": "f8152073cdf4b6b146456b24b62a672ab2365d7ef7f7aedc7ac0c2a50979f141"}
+C0 F2 seed=42: resumed this run
+C0 F2 seed=2026: resumed this run
+C0 F2 seed=31415: resumed this run
+C0 F2+location_id seed=42: resumed this run
+C0 F2+location_id seed=2026: resumed this run
+C0 F2+location_id seed=31415: resumed this run
+C0 F2+ERA5 seed=42: resumed this run
+C0 F2+ERA5 seed=2026: resumed this run
+C0 F2+ERA5 seed=31415: resumed this run
+C0 F2+location_id+ERA5 seed=42: resumed this run
+C0 F2+location_id+ERA5 seed=2026: resumed this run
+C0 F2+location_id+ERA5 seed=31415: resumed this run
+C1 F2 seed=42: resumed this run
+C1 F2 seed=2026: resumed this run
+C1 F2 seed=31415: resumed this run
+C1 F2+location_id seed=42: resumed this run
+C1 F2+location_id seed=2026: resumed this run
+C1 F2+location_id seed=31415: resumed this run
+C1 F2+ERA5 seed=42: resumed this run
+C1 F2+ERA5 seed=2026: resumed this run
+C1 F2+ERA5 seed=31415: resumed this run
+C1 F2+location_id+ERA5 seed=42: resumed this run
+C1 F2+location_id+ERA5 seed=2026: resumed this run
+C1 F2+location_id+ERA5 seed=31415: resumed this run
+C2 F2 seed=42: resumed this run
+C2 F2 seed=2026: resumed this run
+C2 F2 seed=31415: resumed this run
+C2 F2+location_id seed=42: resumed this run
+C2 F2+location_id seed=2026: training
+Test date correction (941, 2022): 2022-06-04 -> 2022-06-05
+Test date correction (972, 2023): 2023-10-21 -> 2023-10-22
+Test date correction (1032, 2023): 2023-06-03 -> 2023-06-04
+{"evaluation": "II", "tier": "new", "fit_editions": 640, "fit_rows": 689346, "test_editions": 85, "test_rows": 92966, "fit_sha256": "b1a9b4936cc612a098d2f98d045e02f105b79d47d32eab47bf43d4c01ffeece1", "test_sha256": "f8152073cdf4b6b146456b24b62a672ab2365d7ef7f7aedc7ac0c2a50979f141"}
+C0 F2 seed=42: resumed this run
+C0 F2 seed=2026: resumed this run
+C0 F2 seed=31415: resumed this run
+C0 F2+location_id seed=42: resumed this run
+C0 F2+location_id seed=2026: resumed this run
+C0 F2+location_id seed=31415: resumed this run
+C0 F2+ERA5 seed=42: resumed this run
+C0 F2+ERA5 seed=2026: resumed this run
+C0 F2+ERA5 seed=31415: resumed this run
+C0 F2+location_id+ERA5 seed=42: resumed this run
+C0 F2+location_id+ERA5 seed=2026: resumed this run
+C0 F2+location_id+ERA5 seed=31415: resumed this run
+C1 F2 seed=42: resumed this run
+C1 F2 seed=2026: resumed this run
+C1 F2 seed=31415: resumed this run
+C1 F2+location_id seed=42: resumed this run
+C1 F2+location_id seed=2026: resumed this run
+C1 F2+location_id seed=31415: resumed this run
+C1 F2+ERA5 seed=42: resumed this run
+C1 F2+ERA5 seed=2026: resumed this run
+C1 F2+ERA5 seed=31415: resumed this run
+C1 F2+location_id+ERA5 seed=42: resumed this run
+C1 F2+location_id+ERA5 seed=2026: resumed this run
+C1 F2+location_id+ERA5 seed=31415: resumed this run
+C2 F2 seed=42: resumed this run
+C2 F2 seed=2026: resumed this run
+C2 F2 seed=31415: resumed this run
+C2 F2+location_id seed=42: resumed this run
+C2 F2+location_id seed=2026: resumed this run
+C2 F2+location_id seed=31415: resumed this run
+C2 F2+ERA5 seed=42: resumed this run
+C2 F2+ERA5 seed=2026: resumed this run
+C2 F2+ERA5 seed=31415: resumed this run
+C2 F2+location_id+ERA5 seed=42: resumed this run
+C2 F2+location_id+ERA5 seed=2026: resumed this run
+C2 F2+location_id+ERA5 seed=31415: resumed this run
+PASS: 12 MAEs, 6 paired intervals, 36 test panels.
