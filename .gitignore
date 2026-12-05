@@ -3,5 +3,6 @@ __pycache__/
 .env
 .env.*
 *.parquet
+!thuany_baseline/predictions_thuany.parquet
 predictions/
 catboost_info/

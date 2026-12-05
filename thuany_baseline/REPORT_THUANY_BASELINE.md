@@ -158,4 +158,4 @@ Phân tầng theo đúng bảng `location_tiers.csv` (`location_map_lock codex-v
 * `thuany_baseline/metrics_thuany.csv` & `metrics_by_seed_thuany.csv`: Điểm 3-seed tổng hợp và chi tiết 18 tổ hợp từng seed.
 * `thuany_baseline/rq2_tiers_thuany.csv`: Điểm 3-seed theo tầng `seen_fit`, `calibration_only`, `new`, `verified_overall`, và tách riêng `unverified`.
 * `thuany_baseline/checkpoint_deltas_thuany.csv`, `comparison_vs_v2.csv`, `rank_audit.csv`.
-* `thuany_baseline/predictions_thuany.parquet` *(gitignored, `4,097,502` dòng)*: Dự báo từng lượt cho đủ 3 seeds $\times$ 2 kỳ $\times$ 3 mốc để ghép tính 95% CI với V2 sau khi V2 chạy lại theo `location_id`.
+* `thuany_baseline/predictions_thuany.parquet` *(`4,097,502` dòng, `20.61 MB` — đã commit kèm ngoại lệ `.gitignore`)*: Dự báo từng lượt cho đủ 3 seeds $\times$ 2 kỳ $\times$ 3 mốc để ghép tính 95% CI với V2 sau khi V2 chạy lại theo `location_id`.
