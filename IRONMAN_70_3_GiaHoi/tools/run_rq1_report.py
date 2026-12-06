@@ -153,6 +153,13 @@ def load_inputs() -> dict[str, Any]:
         "niko_comp": read_csv_raw(n_comp_p),
         "niko_coef": read_csv_raw(n_coef_p),
         "niko_cfg": read_json(n_cfg_p),
+        "rf_loc_gains": pd.read_csv(TABLES_DIR / "rf_location_gains_multinomial.csv"),
+        "b2_ver_gains": pd.read_csv(TABLES_DIR / "b2_verified_gains_multinomial.csv"),
+        "rf_vs_b2_ver": pd.read_csv(TABLES_DIR / "rf_vs_b2_verified_multinomial.csv"),
+        "rf_var_contrasts": pd.read_csv(TABLES_DIR / "rf_variant_contrasts_verified_multinomial.csv"),
+        "rf_vs_thuany_cb": pd.read_csv(TABLES_DIR / "rf_vs_thuany_cb_verified_multinomial.csv"),
+        "ci_diff_multinomial": pd.read_csv(DATA_DIR / "ci_diff_multinomial_vs_analyze.csv"),
+        "parity_4files": pd.read_csv(DATA_DIR / "parity_local_vs_kaggle_4files.csv"),
     }
 
 
@@ -897,6 +904,31 @@ LOCATION_MAES = {
 }
 TABLE_START = "<!-- BEGIN generated RQ1 Table 5 -->"
 TABLE_END = "<!-- END generated RQ1 Table 5 -->"
+TABLE6_START = "<!-- BEGIN generated RQ1 Table 6 -->"
+TABLE6_END = "<!-- END generated RQ1 Table 6 -->"
+TABLE7_START = "<!-- BEGIN generated RQ1 Table 7 -->"
+TABLE7_END = "<!-- END generated RQ1 Table 7 -->"
+TABLE8_START = "<!-- BEGIN generated RQ1 Table 8 -->"
+TABLE8_END = "<!-- END generated RQ1 Table 8 -->"
+TABLE9_START = "<!-- BEGIN generated RQ1 Table 9 -->"
+TABLE9_END = "<!-- END generated RQ1 Table 9 -->"
+VERIFIED_COHORT_DIMS = {"I": (125912, 127), "II": (323319, 257)}
+
+
+def _replace_marker_block(report: str, start: str, end: str, lines: list[str], label: str) -> str:
+    if report.count(start) != 1 or report.count(end) != 1:
+        raise ValueError(f"Missing or duplicate {label} markers")
+    prefix, body = report.split(start)
+    _, suffix = body.split(end)
+    return prefix + start + "\n" + "\n".join(lines) + "\n" + end + suffix
+
+
+def _fmt_signed_ci(delta: float, lo: float, hi: float) -> str:
+    return f"{delta:+.3f} [{lo:+.3f}, {hi:+.3f}]"
+
+
+def _fmt_plain_ci(val: float, lo: float, hi: float) -> str:
+    return f"{val:.3f} [{lo:.3f}, {hi:.3f}]"
 
 
 def validate_location_gains(frame):
@@ -921,10 +953,6 @@ def validate_location_gains(frame):
 
 
 def render_location_table(report, frame):
-    if report.count(TABLE_START) != 1 or report.count(TABLE_END) != 1:
-        raise ValueError("Missing or duplicate Table 5 markers")
-    prefix, body = report.split(TABLE_START)
-    _, suffix = body.split(TABLE_END)
     lines = [
         "| Phase | Features | Entries | C0 MAE | C1 MAE | C2 MAE | Swim gain [95% CI] | Bike gain [95% CI] | Bike gain minus swim gain [95% CI] |",
         "|---|---|---:|---:|---:|---:|---:|---:|---:|",
@@ -934,7 +962,238 @@ def render_location_table(report, frame):
         for name in ("swim", "bike", "bike_minus_swim"):
             cells.append(f"{getattr(row, name):.2f} [{getattr(row, name+'_lo95'):.2f}, {getattr(row, name+'_hi95'):.2f}]")
         lines.append("| " + " | ".join(cells) + " |")
-    return prefix + TABLE_START + "\n" + "\n".join(lines) + "\n" + TABLE_END + suffix
+    return _replace_marker_block(report, TABLE_START, TABLE_END, lines, "Table 5")
+
+
+def validate_verified_multinomial_supplement(data: dict[str, Any]) -> str:
+    """Validate unified 1-seed Kaggle RF_fixed / B2_verified multinomial CSVs, parity, and CI checks."""
+    rf_gains = data["rf_loc_gains"]
+    b2_gains = data["b2_ver_gains"]
+    rf_vs_b2 = data["rf_vs_b2_ver"]
+    contrasts = data["rf_var_contrasts"]
+    rf_vs_other = data["rf_vs_thuany_cb"]
+    ci_diff = data["ci_diff_multinomial"]
+    parity = data["parity_4files"]
+
+    if len(rf_gains) != 6 or len(b2_gains) != 2 or len(rf_vs_b2) != 18 or len(contrasts) != 18 or len(rf_vs_other) != 24 or len(ci_diff) != 18 or len(parity) != 4:
+        raise ValueError("Unexpected row count in verified multinomial supplement CSVs")
+
+    for df in (rf_gains, b2_gains, rf_vs_b2, contrasts, rf_vs_other):
+        for r in df.itertuples(index=False):
+            exp_n, exp_r = VERIFIED_COHORT_DIMS[r.period]
+            if int(r.entries) != exp_n or int(r.races) != exp_r:
+                raise ValueError(f"Verified cohort dimension mismatch: {r}")
+
+    rf_mae: dict[tuple[str, str, str], float] = {}
+    ci_count = 0
+    for r in rf_gains.itertuples(index=False):
+        if "1-seed" not in str(r.evidence_tier):
+            raise ValueError(f"RF gains row missing 1-seed evidence_tier: {r}")
+        for cp in CHECKPOINTS:
+            rf_mae[(r.period, r.variant, cp)] = float(getattr(r, f"MAE_{cp}"))
+        np.testing.assert_allclose(
+            [r.gain_swim, r.gain_bike, r.bike_minus_swim],
+            [r.MAE_C0 - r.MAE_C1, r.MAE_C1 - r.MAE_C2, r.gain_bike - r.gain_swim],
+            atol=1e-10, rtol=0,
+        )
+        for name in ("gain_swim", "gain_bike", "bike_minus_swim"):
+            val, lo, hi = float(getattr(r, name)), float(getattr(r, f"{name}_lo95")), float(getattr(r, f"{name}_hi95"))
+            if not (math.isfinite(val) and lo <= val <= hi and lo > 0):
+                raise ValueError(f"RF gain interval failed strictly positive check: {r.period} {r.variant} {name}")
+            ci_count += 1
+
+    b2_mae: dict[tuple[str, str], float] = {}
+    for r in b2_gains.itertuples(index=False):
+        if r.model != "B2_verified":
+            raise ValueError(f"Unexpected model in b2_verified_gains_multinomial.csv: {r.model}")
+        for cp in CHECKPOINTS:
+            b2_mae[(r.period, cp)] = float(getattr(r, f"MAE_{cp}"))
+        np.testing.assert_allclose(
+            [r.gain_swim, r.gain_bike, r.bike_minus_swim],
+            [r.MAE_C0 - r.MAE_C1, r.MAE_C1 - r.MAE_C2, r.gain_bike - r.gain_swim],
+            atol=1e-10, rtol=0,
+        )
+        for name in ("gain_swim", "gain_bike", "bike_minus_swim"):
+            val, lo, hi = float(getattr(r, name)), float(getattr(r, f"{name}_lo95")), float(getattr(r, f"{name}_hi95"))
+            if not (math.isfinite(val) and lo <= val <= hi and lo > 0):
+                raise ValueError(f"B2_verified gain interval failed strictly positive check: {r.period} {name}")
+            ci_count += 1
+
+    for r in rf_vs_b2.itertuples(index=False):
+        var = r.variant.replace("RF_", "")
+        np.testing.assert_allclose(r.mae_rf, rf_mae[(r.period, var, r.checkpoint)], atol=1e-12, rtol=0)
+        np.testing.assert_allclose(r.mae_b2, b2_mae[(r.period, r.checkpoint)], atol=1e-12, rtol=0)
+        np.testing.assert_allclose(r.delta_rf_minus_b2, r.mae_rf - r.mae_b2, atol=1e-12, rtol=0)
+        np.testing.assert_allclose(r.skill_pct, -100.0 * r.delta_rf_minus_b2 / r.mae_b2, atol=1e-10, rtol=0)
+        if not (r.lo95 <= r.delta_rf_minus_b2 <= r.hi95 and r.hi95 < 0 and not bool(r.ci_contains_zero)):
+            raise ValueError(f"RF vs B2_verified failed negative separation check: {r}")
+        ci_count += 1
+
+    for r in contrasts.itertuples(index=False):
+        left, right = [part.strip() for part in r.contrast.split("-")]
+        np.testing.assert_allclose(r.mae_left, rf_mae[(r.period, left, r.checkpoint)], atol=1e-12, rtol=0)
+        np.testing.assert_allclose(r.mae_right, rf_mae[(r.period, right, r.checkpoint)], atol=1e-12, rtol=0)
+        np.testing.assert_allclose(r.delta, r.mae_left - r.mae_right, atol=1e-12, rtol=0)
+        if not (r.lo95 <= r.delta <= r.hi95 and bool(r.ci_contains_zero) == (r.lo95 <= 0.0 <= r.hi95)):
+            raise ValueError(f"Contrast CI check failed: {r}")
+        ci_count += 1
+
+    ii_c0_f3id_f2 = contrasts[(contrasts["period"] == "II") & (contrasts["checkpoint"] == "C0") & (contrasts["contrast"] == "F3id - F2")].iloc[0]
+    if not (float(ii_c0_f3id_f2["lo95"]) > 0 and not bool(ii_c0_f3id_f2["ci_contains_zero"])):
+        raise ValueError("Expected II C0 F3id - F2 interval to lie above zero")
+
+    tm_df = data["thuany_metrics"]
+    cp_idx = {"C0": 0, "C1": 1, "C2": 2}
+    for r in rf_vs_other.itertuples(index=False):
+        var = r.rf_model.replace("RF_", "")
+        np.testing.assert_allclose(r.mae_rf, rf_mae[(r.period, var, r.checkpoint)], atol=1e-12, rtol=0)
+        np.testing.assert_allclose(r.delta_rf_minus_other, r.mae_rf - r.mae_other, atol=1e-12, rtol=0)
+        if not (r.lo95 <= r.delta_rf_minus_other <= r.hi95 and bool(r.ci_contains_zero) == (r.lo95 <= 0.0 <= r.hi95)):
+            raise ValueError(f"Cross-family CI check failed: {r}")
+        if not str(r.evidence_tier).startswith("Kham pha"):
+            raise ValueError(f"Cross-family comparison must carry exploratory tier label: {r}")
+        if r.other_model in ("CB_F2_3seed", "CB_F3id_3seed"):
+            fam = "F2" if "F2" in r.other_model else "F3"
+            np.testing.assert_allclose(r.mae_other, LOCATION_MAES[(r.period, fam)][cp_idx[r.checkpoint]], atol=1e-6, rtol=0)
+        elif r.other_model == "Thuany_loc_3seed" and r.period == "I":
+            tm_val = float(tm_df[(tm_df["split"] == "I") & (tm_df["checkpoint"] == r.checkpoint)]["mae_minutes"].iloc[0])
+            np.testing.assert_allclose(r.mae_other, tm_val, atol=1e-6, rtol=0)
+        ci_count += 1
+
+    max_pred_diff = float(parity["max_abs_pred_diff_sec"].max())
+    max_mae_diff = float(parity["delta_mae_kaggle_minus_local_min"].abs().max())
+    if max_pred_diff >= 1e-9 or max_mae_diff >= 1e-12:
+        raise ValueError(f"4-file local vs Kaggle parity exceeded tolerance: {max_pred_diff}, {max_mae_diff}")
+    for r in parity.itertuples(index=False):
+        if int(r.rows) != VERIFIED_COHORT_DIMS[r.period][0]:
+            raise ValueError(f"Parity row count mismatch: {r}")
+        np.testing.assert_allclose(r.mae_kaggle_min, rf_mae[(r.period, "F3id", r.checkpoint)], atol=1e-12, rtol=0)
+
+    rf_gain_idx = rf_gains.set_index(["period", "variant"])
+    if not rf_gain_idx.index.is_unique:
+        raise ValueError("Duplicate (period, variant) index in rf_location_gains_multinomial.csv")
+    max_ci_diff = 0.0
+    for r in ci_diff.itertuples(index=False):
+        src = rf_gain_idx.loc[(r.period, r.variant)]
+        np.testing.assert_allclose(r.point, float(src[r.metric]), atol=1e-12, rtol=0)
+        np.testing.assert_allclose(r.multinomial_lo95, float(src[f"{r.metric}_lo95"]), atol=1e-12, rtol=0)
+        np.testing.assert_allclose(r.multinomial_hi95, float(src[f"{r.metric}_hi95"]), atol=1e-12, rtol=0)
+        if (float(r.multinomial_lo95) > 0) != (float(r.analyze_int_lo95) > 0):
+            raise ValueError(f"CI method flip detected: {r}")
+        max_ci_diff = max(max_ci_diff, abs(float(r.diff_lo)), abs(float(r.diff_hi)))
+
+    return (
+        f"Verified unified 1-seed Kaggle RF_fixed + B2_verified multinomial suite ({ci_count} unadjusted 95% CIs, "
+        f"18/18 RF vs B2_verified negative pairs, 4-file F3id max |pred diff| = {max_pred_diff:.2e} s, "
+        f"max multinomial-vs-integers CI diff = {max_ci_diff:.4f} min, 0 flips)."
+    )
+
+
+def render_verified_supplement_tables(report: str, data: dict[str, Any]) -> str:
+    rf_gains = data["rf_loc_gains"]
+    b2_gains = data["b2_ver_gains"]
+    rf_vs_b2 = data["rf_vs_b2_ver"]
+    contrasts = data["rf_var_contrasts"]
+    rf_vs_other = data["rf_vs_thuany_cb"]
+
+    # Table 6: Checkpoint MAE and progression gains for B2_verified and 1-seed RF_fixed
+    t6_rows: list[tuple[str, int, Any, str]] = []
+    for r in b2_gains.itertuples(index=False):
+        t6_rows.append((r.period, 0, r, "Primary"))
+    order_var = {"F2": 1, "F3id": 2, "F3name": 3}
+    for r in rf_gains.itertuples(index=False):
+        note = "Primary (1-seed)" if r.period == "I" or r.variant != "F3name" else "Primary (1-seed; 0% II fit match)"
+        t6_rows.append((r.period, order_var[r.variant], r, note))
+    t6_rows.sort(key=lambda item: (item[0], item[1]))
+    t6_lines = [
+        "| Phase | Model / Variant | Entries (Races) | C0 MAE | C1 MAE | C2 MAE | Swim gain [95% CI] | Bike gain [95% CI] | Bike minus swim [95% CI] | Evidence Tier |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---|",
+    ]
+    for period, _, r, tier in t6_rows:
+        label = r.model if hasattr(r, "model") else f"RF_fixed ({r.variant})"
+        t6_lines.append("| " + " | ".join([
+            period, label, f"{int(r.entries):,} ({int(r.races)})",
+            f"{r.MAE_C0:.3f}", f"{r.MAE_C1:.3f}", f"{r.MAE_C2:.3f}",
+            _fmt_plain_ci(r.gain_swim, r.gain_swim_lo95, r.gain_swim_hi95),
+            _fmt_plain_ci(r.gain_bike, r.gain_bike_lo95, r.gain_bike_hi95),
+            _fmt_plain_ci(r.bike_minus_swim, r.bike_minus_swim_lo95, r.bike_minus_swim_hi95),
+            tier,
+        ]) + " |")
+    report = _replace_marker_block(report, TABLE6_START, TABLE6_END, t6_lines, "Table 6")
+
+    # Table 7: RF_fixed minus B2_verified (18 pairs pivoted into 6 phase x checkpoint rows)
+    b2_idx = rf_vs_b2.set_index(["period", "checkpoint", "variant"])
+    if not b2_idx.index.is_unique:
+        raise ValueError("Duplicate index in rf_vs_b2_verified_multinomial.csv")
+    t7_lines = [
+        "| Phase | Checkpoint | Entries | RF F2 − B2 [95% CI] (Skill %) | RF F3id − B2 [95% CI] (Skill %) | RF F3name − B2 [95% CI] (Skill %) | Evidence Tier |",
+        "|---|---|---:|---:|---:|---:|---|",
+    ]
+    for period in EVALUATIONS:
+        for cp in CHECKPOINTS:
+            cells = [period, cp, f"{VERIFIED_COHORT_DIMS[period][0]:,}"]
+            for v in ("RF_F2", "RF_F3id", "RF_F3name"):
+                row = b2_idx.loc[(period, cp, v)]
+                cells.append(f"{_fmt_signed_ci(row['delta_rf_minus_b2'], row['lo95'], row['hi95'])} ({row['skill_pct']:.2f}%)")
+            cells.append("Primary (1-seed)" if period == "I" else "Primary (1-seed; 0% II F3name match)")
+            t7_lines.append("| " + " | ".join(cells) + " |")
+    report = _replace_marker_block(report, TABLE7_START, TABLE7_END, t7_lines, "Table 7")
+
+    # Table 8: Paired RF_fixed location contrasts (18 contrasts pivoted into 6 phase x checkpoint rows)
+    con_idx = contrasts.set_index(["period", "checkpoint", "contrast"])
+    if not con_idx.index.is_unique:
+        raise ValueError("Duplicate index in rf_variant_contrasts_verified_multinomial.csv")
+    t8_lines = [
+        "| Phase | Checkpoint | Entries | F3id − F2 [95% CI] | F3id − F3name [95% CI] | F3name − F2 [95% CI] | Evidence / Caveat |",
+        "|---|---|---:|---:|---:|---:|---|",
+    ]
+    for period in EVALUATIONS:
+        for cp in CHECKPOINTS:
+            cells = [period, cp, f"{VERIFIED_COHORT_DIMS[period][0]:,}"]
+            nonzero_names: list[str] = []
+            for cname in ("F3id - F2", "F3id - F3name", "F3name - F2"):
+                row = con_idx.loc[(period, cp, cname)]
+                s = _fmt_signed_ci(row["delta"], row["lo95"], row["hi95"])
+                if not bool(row["ci_contains_zero"]):
+                    s += " *"
+                    nonzero_names.append(cname)
+                cells.append(s)
+            if period == "II" and cp == "C0":
+                tier = "Exploratory (`F3id − F2` unadjusted; 0% II F3name match)"
+            elif nonzero_names:
+                tier = "Primary (`F3id − F2` null); Exploratory on `" + ", ".join(nonzero_names) + "`"
+            else:
+                tier = "Primary (1-seed, null)" if period == "I" else "Primary (`F3id − F2` null); 0% II F3name match"
+            cells.append(tier)
+            t8_lines.append("| " + " | ".join(cells) + " |")
+    report = _replace_marker_block(report, TABLE8_START, TABLE8_END, t8_lines, "Table 8")
+
+    # Table 9: Exploratory 1-seed RF_fixed vs 3-seed Thuany_loc and CatBoost (24 rows -> 6 rows)
+    oth_idx = rf_vs_other.set_index(["period", "checkpoint", "rf_model", "other_model"])
+    if not oth_idx.index.is_unique:
+        raise ValueError("Duplicate index in rf_vs_thuany_cb_verified_multinomial.csv")
+    t9_lines = [
+        "| Phase | Checkpoint | RF_F3id − Thuany_loc [95% CI] | RF_F2 − Thuany_loc [95% CI] | RF_F3id − CB_F3id [95% CI] | RF_F2 − CB_F2 [95% CI] | Evidence Tier |",
+        "|---|---|---:|---:|---:|---:|---|",
+    ]
+    pairings = [
+        ("RF_F3id", "Thuany_loc_3seed"),
+        ("RF_F2", "Thuany_loc_3seed"),
+        ("RF_F3id", "CB_F3id_3seed"),
+        ("RF_F2", "CB_F2_3seed"),
+    ]
+    for period in EVALUATIONS:
+        for cp in CHECKPOINTS:
+            cells = [period, cp]
+            for rf_m, oth_m in pairings:
+                row = oth_idx.loc[(period, cp, rf_m, oth_m)]
+                s = _fmt_signed_ci(row["delta_rf_minus_other"], row["lo95"], row["hi95"])
+                if not bool(row["ci_contains_zero"]):
+                    s += " *"
+                cells.append(s)
+            cells.append("Exploratory (1-seed vs 3-seed)")
+            t9_lines.append("| " + " | ".join(cells) + " |")
+    return _replace_marker_block(report, TABLE9_START, TABLE9_END, t9_lines, "Table 9")
 
 
 def validate_all(
@@ -1033,6 +1292,9 @@ def validate_all(
         "Four Table 5 cohorts, twelve locked pooled MAEs (tolerance 0.000001 min), "
         "paired gain arithmetic and confidence intervals agree.")
 
+    verified_msg = validate_verified_multinomial_supplement(data)
+    rec("rf_verified_multinomial_parity", True, verified_msg)
+
     return {
         "overall_status": "PASS",
         "checks_passed": len(checks),
@@ -1067,8 +1329,9 @@ def main() -> None:
     report = validate_all(data, metrics_df, deltas_df, rankings_df, niko_df, lit_df, qc_df, location_df)
     original = report_path.read_text(encoding="utf-8")
     rendered = render_location_table(original, location_df)
+    rendered = render_verified_supplement_tables(rendered, data)
     if args.validate_only and original != rendered:
-        raise ValueError("Table 5 is stale. Rebuild with run_rq1_report.py.")
+        raise ValueError("Table 5-9 report block is stale. Rebuild with run_rq1_report.py.")
 
 
     if not args.validate_only:

@@ -1,7 +1,7 @@
 {
   "overall_status": "PASS",
-  "checks_passed": 8,
-  "checks_total": 8,
+  "checks_passed": 9,
+  "checks_total": 9,
   "baseline_sources_used": {
     "thuany": "rq1_verified_snapshot",
     "nikolaidis": "rq1_verified_snapshot"
@@ -46,6 +46,11 @@
       "check": "location_checkpoint_gains",
       "status": "PASS",
       "detail": "Four Table 5 cohorts, twelve locked pooled MAEs (tolerance 0.000001 min), paired gain arithmetic and confidence intervals agree."
+    },
+    {
+      "check": "rf_verified_multinomial_parity",
+      "status": "PASS",
+      "detail": "Verified unified 1-seed Kaggle RF_fixed + B2_verified multinomial suite (84 unadjusted 95% CIs, 18/18 RF vs B2_verified negative pairs, 4-file F3id max |pred diff| = 1.46e-11 s, max multinomial-vs-integers CI diff = 0.0672 min, 0 flips)."
     }
   ],
   "figures_generated": [
