@@ -12,7 +12,7 @@
 | Artifact Group | Authoritative Source | Branch / Commit |
 |---|---|---|
 | **Locked V24–V40 RQ1 Outputs** | `IRONMAN_70_3_GiaHoi/reference/results/evaluation/out/{tables_rq1_final,final_rq1_numbers,ci_dmae_final,rq1_old_new,b2_check,qc_sensitivity_final,qc_sensitivity_pairs}.csv`, `final_numbers.json`, `qc_sensitivity_decision.json` | `origin/main` (`412dccd`) |
-| **Thuany et al. (2025) RF Baseline** | Snapshots in `reports/RQ1/data/thuany_*.{csv,json}` copied byte-for-byte from `thuany_baseline/{metrics_thuany,checkpoint_deltas_thuany,comparison_vs_v2,c0_diagnostics,rank_audit}.csv` and `config_thuany.json` | `origin/feat/thuany-rf-baseline` (`67cda19`) |
+| **Thuany et al. (2025) RF Baseline** | Snapshots in `reports/RQ1/data/thuany_*.{csv,json}` copied byte-for-byte from `thuany_baseline/{metrics_thuany,checkpoint_deltas_thuany,comparison_vs_v2,c0_diagnostics,c1_unseen_diagnostics,rank_audit,rq2_tiers_thuany}.csv` and `config_thuany.json` | `origin/feat/thuany-rf-baseline` (`26383b6`) |
 | **Nikolaidis et al. (2023) Baseline** | Snapshots in `reports/RQ1/data/nikolaidis_*.{csv,json}` copied byte-for-byte from `IRONMAN_70_3_GiaHoi/reference/results/Nikolaidis_2023/{nikolaidis_rq1_comparison,coefficients}.csv` and `config_and_checks.json` | `origin/giahoi/nikolaidis-rq1-20261203-223725` (`cc5455b`) |
 
 All edits on `task/rq1-split-value` are confined to `IRONMAN_70_3_GiaHoi/reports/RQ1/` and its two RQ1 scripts under `IRONMAN_70_3_GiaHoi/tools/`. Zero files in `reference/results/**`, `config/design_lock_reference.json`, `reports/Bao_cao_*.docx`, `reports/poster_V40.pdf`, or RQ2/RQ3 directories were modified.

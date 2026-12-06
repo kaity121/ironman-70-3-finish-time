@@ -187,10 +187,10 @@ def model_metadata(model: str, checkpoint: str) -> tuple[str, str, str]:
     if model in ("RF_fixed", "RF_tuned", "CB_point", "q50"):
         return "v2_learned", f"{base_f3}{splits}", "42,2026,31415"
     if model == "RF_Thuany":
-        thuany_base = "gender (0/1), ageband, countryiso_rank, eventlocation_rank (no eventyear)"
+        thuany_base = "gender (0/1), ageband, countryiso_rank, location_id_rank (unseen=max_rank+1, verified fit-only; no eventyear)"
         if checkpoint == "C0":
-            return "literature_baseline", thuany_base, "42"
-        return "literature_baseline", f"{thuany_base}{splits} (group extension)", "42"
+            return "literature_baseline", thuany_base, "42,2026,31415"
+        return "literature_baseline", f"{thuany_base}{splits} (group extension)", "42,2026,31415"
     if model == "Nikolaidis_2023":
         split_only = "SwimTime only" if checkpoint == "C1" else "BikeTime only"
         return "literature_baseline", f"{split_only} (univariate OLS refit on V2 fit split)", "0"
@@ -262,9 +262,9 @@ def build_v2_point_metrics_table(data: dict[str, Any]) -> pd.DataFrame:
                 "bias_minutes": float(r.bias_minutes),
                 "p90_minutes": float(r.p90_minutes),
                 "equal_race_mae_minutes": float(r.equal_race_mae_minutes),
-                "seed_sd_mae_minutes": 0.0,
+                "seed_sd_mae_minutes": float(r.seed_sd_mae_minutes),
                 "skill_vs_b2_pct": float(skill_pct),
-                "source_artifact": "thuany_baseline/metrics_thuany.csv (commit 67cda19)",
+                "source_artifact": "thuany_baseline/metrics_thuany.csv (commit 26383b6)",
             }
         )
 
@@ -363,8 +363,8 @@ def build_checkpoint_deltas_table(data: dict[str, Any], metrics_df: pd.DataFrame
                 "ci95_lower_minutes": np.nan,
                 "ci95_upper_minutes": np.nan,
                 "ci_excludes_zero": np.nan,
-                "transition_type": "additive_split_update (group C1/C2 extension; 1 seed, no CI in Git)",
-                "source_artifact": "thuany_baseline/checkpoint_deltas_thuany.csv (commit 67cda19)",
+                "transition_type": "additive_split_update (group C1/C2 extension; 3 seeds 42,2026,31415, no paired CI in Git; Phase II n_test=329,366 full V2 test)",
+                "source_artifact": "thuany_baseline/checkpoint_deltas_thuany.csv (commit 26383b6)",
             }
         )
 
@@ -548,9 +548,9 @@ def build_literature_comparison_tables(
                 "ci95_upper_minutes": np.nan,
                 "ci_excludes_zero": np.nan,
                 "comparison_scope_note": (
-                    "Thuany C0 spec; differs on encoding (rank unseen=0 vs OHE/native), no eventyear, sklearn defaults (seed 42)"
+                    "Thuany C0 spec with location_id rank (unseen=max_rank+1, 3 seeds 42,2026,31415, no eventyear); differs on location feature (location_id vs eventlocation), verified fit (494,618/696,396 vs 495,489/697,267), and encoding"
                     if cp == "C0"
-                    else "Group C1/C2 extension of Thuany RF; Phase II C1 impacted by unseen=0 -> Augusta rank=1 artifact; no paired Parquet CI in Git"
+                    else "Group C1/C2 extension of Thuany RF (location_id rank, unseen=max_rank+1, 3 seeds 42,2026,31415, verified fit); Phase II compares on 329,366 full V2 test (see thuany_rq2_tiers.csv for 323,319 verified_overall); no paired Parquet CI in Git"
                 ),
             }
         )
@@ -634,7 +634,7 @@ def make_figures(
         ("RF_tuned", "RF_tuned (300 trees, tuned)", "#B279A2", "-", "D", 2.3),
         ("CB_point", "CB_point (CatBoost RMSE)", "#08645F", "-", "o", 2.3),
         ("q50", "q50 (CatBoost median)", "#F58518", "-", "P", 2.3),
-        ("RF_Thuany", "RF_Thuany (400 trees, unseen=0)", "#8C564B", ":", "X", 2.1),
+        ("RF_Thuany", "RF_Thuany (400 trees, loc_id, 3 seeds)", "#8C564B", ":", "X", 2.1),
     ]
 
     ev_titles = {
@@ -714,20 +714,20 @@ def make_figures(
         if ev == "II":
             thuany_c1 = float(sub[(sub["model"] == "RF_Thuany") & (sub["checkpoint"] == "C1")]["mae_minutes"].iloc[0])
             ax.annotate(
-                f"RF_Thuany C1 = {thuany_c1:.2f} min\n(Bias +29.50 min: 100% unseen=0\ncollides with Augusta rank=1)",
+                f"RF_Thuany C1 = {thuany_c1:.2f} min\n(location_id + max_rank+1;\n329,366 full V2 test)",
                 xy=(1, thuany_c1),
-                xytext=(1.15, thuany_c1 + 0.1),
-                fontsize=7.7,
+                xytext=(1.15, thuany_c1 + 3.2),
+                fontsize=7.6,
                 color="#8C564B",
                 fontweight="bold",
-                bbox={"boxstyle": "round,pad=0.28", "fc": "#FFF8F6", "ec": "#8C564B", "lw": 0.8},
+                bbox={"boxstyle": "round,pad=0.25", "fc": "#FFF8F6", "ec": "#8C564B", "lw": 0.8},
                 arrowprops={"arrowstyle": "->", "color": "#8C564B", "lw": 1.0},
             )
 
         ax.set_xticks(x_pos)
         ax.set_xticklabels(cp_labels, fontsize=9.5)
         ax.set_xlim(-0.38, 2.68)
-        ax.set_ylim(9.0, 55.0)
+        ax.set_ylim(9.0, 51.5)
         ax.set_title(ev_titles[ev])
         ax.grid(axis="y", alpha=0.25)
 
@@ -738,7 +738,7 @@ def make_figures(
     fig.text(
         0.01,
         0.008,
-        "Source: Frozen V24-V40 tables (tables_rq1_final.csv), Thuany RF baseline (commit 67cda19), and Nikolaidis 2023 refit (commit cc5455b). Paired cohorts held identical across checkpoints.",
+        "Source: Frozen V24-V40 tables (tables_rq1_final.csv), Thuany RF baseline (commit 26383b6), and Nikolaidis 2023 refit (commit cc5455b). Paired cohorts held identical across checkpoints.",
         fontsize=8.0,
         color="#555555",
     )
@@ -875,7 +875,7 @@ def make_figures(
     fig.text(
         0.01,
         0.008,
-        "*RF_Thuany reductions are 1-seed point estimates without paired CIs in Git; Phase II C1->C2 (+30.24 min reduction, -30.24 min ΔMAE) starts from an inflated C1 MAE (49.11 min). All 95% CIs use 10,000 race-within-year bootstraps.",
+        "*RF_Thuany reductions are 3-seed means without paired CIs in Git (PR #10 commit 26383b6, location_id + max_rank+1; Phase II evaluated on 329,366 full test). All 95% CIs use 10,000 race-within-year bootstraps.",
         fontsize=7.8,
         color="#555555",
     )
