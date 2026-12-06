@@ -50,7 +50,7 @@
     {
       "check": "rf_verified_multinomial_parity",
       "status": "PASS",
-      "detail": "Verified unified 1-seed Kaggle RF_fixed + B2_verified multinomial suite (84 unadjusted 95% CIs, 18/18 RF vs B2_verified negative pairs, 4-file F3id max |pred diff| = 1.46e-11 s, max multinomial-vs-integers CI diff = 0.0672 min, 0 flips)."
+      "detail": "Verified unified 1-seed Kaggle (sklearn 1.6.1) RF_fixed + B2_verified multinomial suite (84 unadjusted 95% CIs, 18/18 RF vs B2_verified negative pairs, Phase I & II Thuany_loc_3seed parity, 4-file F3id local sklearn 1.9.1 vs Kaggle 1.6.1 max |pred diff| = 1.46e-11 s, max multinomial-vs-integers CI diff = 0.0672 min, 0 flips)."
     }
   ],
   "figures_generated": [

@@ -84,12 +84,12 @@ def write_json(obj: Any, path: Path) -> None:
 
 
 def resolve_baseline_file(upstream_path: Path, snapshot_path: Path) -> tuple[Path, str]:
-    """Use upstream file if present on branch, else use verified RQ1 snapshot."""
-    if upstream_path.is_file():
-        return upstream_path, "upstream_branch_live"
+    """Use committed verified RQ1 snapshot when present, falling back to upstream."""
     if snapshot_path.is_file():
         return snapshot_path, "rq1_verified_snapshot"
-    raise FileNotFoundError(f"Missing both {upstream_path} and {snapshot_path}")
+    if upstream_path.is_file():
+        return upstream_path, "upstream_branch_live"
+    raise FileNotFoundError(f"Missing both {snapshot_path} and {upstream_path}")
 
 
 def load_inputs() -> dict[str, Any]:
@@ -149,6 +149,7 @@ def load_inputs() -> dict[str, Any]:
         "thuany_comp": read_csv_raw(t_comp_p),
         "thuany_c0_diag": read_csv_raw(t_c0_p),
         "thuany_rank_audit": read_csv_raw(t_rank_p),
+        "thuany_rq2_tiers": read_csv_raw(DATA_DIR / "thuany_rq2_tiers.csv"),
         "thuany_cfg": read_json(t_cfg_p),
         "niko_comp": read_csv_raw(n_comp_p),
         "niko_coef": read_csv_raw(n_coef_p),
@@ -1043,6 +1044,7 @@ def validate_verified_multinomial_supplement(data: dict[str, Any]) -> str:
         raise ValueError("Expected II C0 F3id - F2 interval to lie above zero")
 
     tm_df = data["thuany_metrics"]
+    tiers_df = data["thuany_rq2_tiers"]
     cp_idx = {"C0": 0, "C1": 1, "C2": 2}
     for r in rf_vs_other.itertuples(index=False):
         var = r.rf_model.replace("RF_", "")
@@ -1055,9 +1057,21 @@ def validate_verified_multinomial_supplement(data: dict[str, Any]) -> str:
         if r.other_model in ("CB_F2_3seed", "CB_F3id_3seed"):
             fam = "F2" if "F2" in r.other_model else "F3"
             np.testing.assert_allclose(r.mae_other, LOCATION_MAES[(r.period, fam)][cp_idx[r.checkpoint]], atol=1e-6, rtol=0)
-        elif r.other_model == "Thuany_loc_3seed" and r.period == "I":
-            tm_val = float(tm_df[(tm_df["split"] == "I") & (tm_df["checkpoint"] == r.checkpoint)]["mae_minutes"].iloc[0])
-            np.testing.assert_allclose(r.mae_other, tm_val, atol=1e-6, rtol=0)
+        elif r.other_model == "Thuany_loc_3seed":
+            if r.period == "I":
+                tm_row = tm_df[(tm_df["split"] == "I") & (tm_df["checkpoint"] == r.checkpoint)].iloc[0]
+                if int(tm_row["n_test"]) != VERIFIED_COHORT_DIMS["I"][0]:
+                    raise ValueError(f"Thuany Phase I cohort mismatch: {tm_row}")
+                np.testing.assert_allclose(r.mae_other, float(tm_row["mae_minutes"]), atol=1e-6, rtol=0)
+            else:
+                tier_row = tiers_df[
+                    (tiers_df["split"] == "II")
+                    & (tiers_df["checkpoint"] == r.checkpoint)
+                    & (tiers_df["tier"] == "verified_overall")
+                ].iloc[0]
+                if int(tier_row["n_test"]) != VERIFIED_COHORT_DIMS["II"][0]:
+                    raise ValueError(f"Thuany Phase II verified cohort mismatch: {tier_row}")
+                np.testing.assert_allclose(r.mae_other, float(tier_row["mae_minutes"]), atol=1e-6, rtol=0)
         ci_count += 1
 
     max_pred_diff = float(parity["max_abs_pred_diff_sec"].max())
@@ -1083,8 +1097,8 @@ def validate_verified_multinomial_supplement(data: dict[str, Any]) -> str:
         max_ci_diff = max(max_ci_diff, abs(float(r.diff_lo)), abs(float(r.diff_hi)))
 
     return (
-        f"Verified unified 1-seed Kaggle RF_fixed + B2_verified multinomial suite ({ci_count} unadjusted 95% CIs, "
-        f"18/18 RF vs B2_verified negative pairs, 4-file F3id max |pred diff| = {max_pred_diff:.2e} s, "
+        f"Verified unified 1-seed Kaggle (sklearn 1.6.1) RF_fixed + B2_verified multinomial suite ({ci_count} unadjusted 95% CIs, "
+        f"18/18 RF vs B2_verified negative pairs, Phase I & II Thuany_loc_3seed parity, 4-file F3id local sklearn 1.9.1 vs Kaggle 1.6.1 max |pred diff| = {max_pred_diff:.2e} s, "
         f"max multinomial-vs-integers CI diff = {max_ci_diff:.4f} min, 0 flips)."
     )
 
