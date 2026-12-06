@@ -10,7 +10,7 @@
     {
       "check": "cohort_and_sha256_alignment",
       "status": "PASS",
-      "detail": "Locked Phase I (125,912 / 127) and Phase II (329,366 / 258) dimensions, SHA-256 IDs, and V28 Nikolaidis key/label checks verified."
+      "detail": "Locked Phase I (125,912 / 127) and Phase II (329,366 / 258) dimensions, design_lock_reference.json protocol/hashes, SHA-256 IDs, and V28 Nikolaidis key/label checks verified."
     },
     {
       "check": "v2_table_parity",
@@ -30,7 +30,7 @@
     {
       "check": "thuany_v2_parity",
       "status": "PASS",
-      "detail": "Max |V2 MAE diff| between tables_rq1_final.csv and thuany comparison_vs_v2.csv = 3.553e-15 min."
+      "detail": "Max |V2 MAE diff| between tables_rq1_final.csv and thuany comparison_vs_v2.csv = 3.553e-15 min; 8/8 C1 unseen diagnostic combos verified."
     },
     {
       "check": "nikolaidis_lr_parity",
@@ -40,7 +40,7 @@
     {
       "check": "qc144_sensitivity",
       "status": "PASS",
-      "detail": "Max RQ1 QC-144 |MAE shift| = 0.025377 min (< 0.1 min), 0 sign changes, 0 rank changes."
+      "detail": "Max RQ1 QC-144 |MAE shift| = 0.025377 min (< 0.1 min), 0 sign_changes, 0 pair_order_changes, 0 T_rank_changes, 0 P_rank_changes."
     },
     {
       "check": "location_checkpoint_gains",
@@ -50,7 +50,7 @@
     {
       "check": "rf_verified_multinomial_parity",
       "status": "PASS",
-      "detail": "Verified unified 1-seed Kaggle (sklearn 1.6.1) RF_fixed + B2_verified multinomial suite (84 unadjusted 95% CIs, 18/18 RF vs B2_verified negative pairs, Phase I & II Thuany_loc_3seed parity, 4-file F3id local sklearn 1.9.1 vs Kaggle 1.6.1 max |pred diff| = 1.46e-11 s, max multinomial-vs-integers CI diff = 0.0672 min, 0 flips)."
+      "detail": "Verified unified 1-seed Kaggle (sklearn 1.6.1) RF_fixed + B2_verified multinomial suite (84 unadjusted 95% CIs, 18/18 RF vs B2_verified negative pairs, Phase I & II Thuany_loc_3seed parity, 4-file re-run F3id parity (local sklearn 1.9.1 vs Kaggle 1.6.1: max |pred diff| = 1.46e-11 s; remaining 14 files run only on Kaggle 1.6.1), max multinomial-vs-integers CI diff = 0.0672 min, 0 flips)."
     }
   ],
   "figures_generated": [

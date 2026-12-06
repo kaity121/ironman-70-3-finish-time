@@ -83,11 +83,36 @@ def write_json(obj: Any, path: Path) -> None:
     tmp.replace(path)
 
 
+EXPECTED_THUANY_LOC_SHA256 = "a85c678efddb84ceedd42e93db85625cdd0d4376e3b9f46ead9967646e280d8a"
+
+
+def _validate_thuany_config_file(cfg_path: Path) -> None:
+    if not cfg_path.is_file():
+        raise FileNotFoundError(f"Missing Thuany config file required to verify baseline source: {cfg_path}")
+    cfg = read_json(cfg_path)
+    gd = cfg.get("group_decisions", {})
+    if (
+        gd.get("location_feature") != "location_id"
+        or gd.get("unseen_mode") != "max_rank_plus_1"
+        or gd.get("seeds") != [42, 2026, 31415]
+        or gd.get("location_map_lock", {}).get("sha256") != EXPECTED_THUANY_LOC_SHA256
+    ):
+        raise ValueError(
+            f"Thuany baseline config at {cfg_path} does not match PR #10 commit 26383b6 "
+            "(expected location_id + max_rank_plus_1 + 3 seeds + verified map lock)"
+        )
+
+
 def resolve_baseline_file(upstream_path: Path, snapshot_path: Path) -> tuple[Path, str]:
-    """Use committed verified RQ1 snapshot when present, falling back to upstream."""
+    """Use committed verified RQ1 snapshot when present, falling back to upstream after config check."""
+    is_thuany = snapshot_path.name.startswith("thuany_") or upstream_path.parent == UPSTREAM_THUANY_DIR
     if snapshot_path.is_file():
+        if is_thuany:
+            _validate_thuany_config_file(DATA_DIR / "thuany_config.json")
         return snapshot_path, "rq1_verified_snapshot"
     if upstream_path.is_file():
+        if is_thuany:
+            _validate_thuany_config_file(UPSTREAM_THUANY_DIR / "config_thuany.json")
         return upstream_path, "upstream_branch_live"
     raise FileNotFoundError(f"Missing both {snapshot_path} and {upstream_path}")
 
@@ -108,8 +133,15 @@ def load_inputs() -> dict[str, Any]:
     t_c0_p, _ = resolve_baseline_file(
         UPSTREAM_THUANY_DIR / "c0_diagnostics.csv", DATA_DIR / "thuany_c0_diagnostics.csv"
     )
+    t_c1_p, _ = resolve_baseline_file(
+        UPSTREAM_THUANY_DIR / "c1_unseen_diagnostics.csv",
+        DATA_DIR / "thuany_c1_unseen_diagnostics.csv",
+    )
     t_rank_p, _ = resolve_baseline_file(
         UPSTREAM_THUANY_DIR / "rank_audit.csv", DATA_DIR / "thuany_rank_audit.csv"
+    )
+    t_tiers_p, _ = resolve_baseline_file(
+        UPSTREAM_THUANY_DIR / "rq2_tiers_thuany.csv", DATA_DIR / "thuany_rq2_tiers.csv"
     )
     t_cfg_p, _ = resolve_baseline_file(
         UPSTREAM_THUANY_DIR / "config_thuany.json", DATA_DIR / "thuany_config.json"
@@ -148,8 +180,9 @@ def load_inputs() -> dict[str, Any]:
         "thuany_deltas": read_csv_raw(t_deltas_p),
         "thuany_comp": read_csv_raw(t_comp_p),
         "thuany_c0_diag": read_csv_raw(t_c0_p),
+        "thuany_c1_diag": read_csv_raw(t_c1_p),
         "thuany_rank_audit": read_csv_raw(t_rank_p),
-        "thuany_rq2_tiers": read_csv_raw(DATA_DIR / "thuany_rq2_tiers.csv"),
+        "thuany_rq2_tiers": read_csv_raw(t_tiers_p),
         "thuany_cfg": read_json(t_cfg_p),
         "niko_comp": read_csv_raw(n_comp_p),
         "niko_coef": read_csv_raw(n_coef_p),
@@ -1098,7 +1131,8 @@ def validate_verified_multinomial_supplement(data: dict[str, Any]) -> str:
 
     return (
         f"Verified unified 1-seed Kaggle (sklearn 1.6.1) RF_fixed + B2_verified multinomial suite ({ci_count} unadjusted 95% CIs, "
-        f"18/18 RF vs B2_verified negative pairs, Phase I & II Thuany_loc_3seed parity, 4-file F3id local sklearn 1.9.1 vs Kaggle 1.6.1 max |pred diff| = {max_pred_diff:.2e} s, "
+        f"18/18 RF vs B2_verified negative pairs, Phase I & II Thuany_loc_3seed parity, "
+        f"4-file re-run F3id parity (local sklearn 1.9.1 vs Kaggle 1.6.1: max |pred diff| = {max_pred_diff:.2e} s; remaining 14 files run only on Kaggle 1.6.1), "
         f"max multinomial-vs-integers CI diff = {max_ci_diff:.4f} min, 0 flips)."
     )
 
@@ -1227,12 +1261,29 @@ def validate_all(
         if not passed:
             raise AssertionError(f"RQ1 validation failed [{name}]: {detail}")
 
-    # 1. Locked cohort sizes and ID hashes
+    # 1. Locked cohort sizes, design_lock_reference parity, and ID hashes
+    lock_ref = data["lock_ref"]
+    lock_ok = (
+        lock_ref.get("version") == "IRONMAN-70.3-V2-V24-1"
+        and lock_ref.get("pairing", {}).get("T_models") == T_MODELS
+        and lock_ref.get("pairing", {}).get("P_models") == P_MODELS
+        and lock_ref.get("checkpoints") == {"C0": [], "C1": ["swimtime"], "C2": ["swimtime", "biketime"]}
+        and lock_ref.get("seed") == [42, 2026, 31415]
+    )
     v2_tab = data["tables_rq1"]
     ci_tab = data["ci_dmae"]
     b2_tab = data["b2_check"]
     dim_ok = True
     for ev, exp in EXPECTED_DIMS.items():
+        lock_ev = lock_ref["sample_ids"][ev]
+        if (
+            lock_ev["test"]["rows"] != exp["rows"]
+            or lock_ev["test"]["races"] != exp["races"]
+            or lock_ev["test"]["sha256"] != exp["id_sha256"]
+            or lock_ev["fit"]["rows"] != exp["fit_rows"]
+            or lock_ev["fit"]["races"] != exp["fit_races"]
+        ):
+            lock_ok = False
         sub_v2 = v2_tab[v2_tab["evaluation"] == ev]
         sub_ci = ci_tab[ci_tab["evaluation"] == ev]
         sub_b2 = b2_tab[b2_tab["evaluation"] == ev]
@@ -1247,7 +1298,7 @@ def validate_all(
         ):
             dim_ok = False
     niko_pass = all(c["status"] == "passed" and c["test_truth_matches_v28"] and c["test_keys_match_v25"] for c in data["niko_cfg"]["combinations"])
-    rec("cohort_and_sha256_alignment", dim_ok and niko_pass, "Locked Phase I (125,912 / 127) and Phase II (329,366 / 258) dimensions, SHA-256 IDs, and V28 Nikolaidis key/label checks verified.")
+    rec("cohort_and_sha256_alignment", lock_ok and dim_ok and niko_pass, "Locked Phase I (125,912 / 127) and Phase II (329,366 / 258) dimensions, design_lock_reference.json protocol/hashes, SHA-256 IDs, and V28 Nikolaidis key/label checks verified.")
 
     # 2. Cross-table parity with final_rq1_numbers.csv and final_numbers.json
     fq1 = data["final_rq1"]
@@ -1277,12 +1328,21 @@ def validate_all(
             rank_ok = False
     rec("leader_parity_final_numbers_json", rank_ok, "Primary T-group leaders match final_numbers.json rq1_leaders exactly.")
 
-    # 5. Thuany comparison parity
+    # 5. Thuany comparison & C1 unseen diagnostics parity
     max_th_err = 0.0
     for r in data["thuany_comp"].itertuples(index=False):
         v2_m = float(metrics_df[(metrics_df["evaluation"] == r.split) & (metrics_df["checkpoint"] == r.checkpoint) & (metrics_df["model"] == r.v2_model)]["mae_minutes"].iloc[0])
         max_th_err = max(max_th_err, abs(v2_m - float(r.v2_mae)))
-    rec("thuany_v2_parity", max_th_err < 1e-12, f"Max |V2 MAE diff| between tables_rq1_final.csv and thuany comparison_vs_v2.csv = {max_th_err:.3e} min.")
+    c1_diag = data["thuany_c1_diag"]
+    c1_combos = {(r.split, r.location_feature, r.unseen_mode) for r in c1_diag.itertuples(index=False)}
+    expected_c1_combos = {
+        (ev, feat, mode)
+        for ev in EVALUATIONS
+        for feat in ("eventlocation", "location_id")
+        for mode in ("zero", "max_rank_plus_1")
+    }
+    thuany_ok = max_th_err < 1e-12 and len(c1_diag) == 8 and c1_combos == expected_c1_combos
+    rec("thuany_v2_parity", thuany_ok, f"Max |V2 MAE diff| between tables_rq1_final.csv and thuany comparison_vs_v2.csv = {max_th_err:.3e} min; 8/8 C1 unseen diagnostic combos verified.")
 
     # 6. Nikolaidis comparison parity
     max_nk_err = 0.0
@@ -1295,10 +1355,30 @@ def validate_all(
     # 7. QC-144 sensitivity bounds
     max_qc = float(qc_df["mae_change"].abs().max())
     qc_dec = data["qc_decision"]
+    qc_pairs = data["qc_pairs"]
+    t_rank_flips = int((qc_df["T_rank_changed"].astype(str).str.lower() == "true").sum())
+    p_rank_flips = int((qc_df["P_rank_changed"].astype(str).str.lower() == "true").sum())
+    pair_sign_flips = int((qc_pairs["sign_changed"].astype(str).str.lower() == "true").sum())
+    pair_order_flips = int((qc_pairs["delta_order_changed"].astype(str).str.lower() == "true").sum())
+    qc_ok = (
+        max_qc < 0.03
+        and not qc_dec["report_both"]
+        and qc_dec["sign_changes"] == 0
+        and qc_dec["pair_order_changes"] == 0
+        and qc_dec["T_rank_changes"] == 0
+        and qc_dec["P_rank_changes"] == 0
+        and t_rank_flips == 0
+        and p_rank_flips == 0
+        and pair_sign_flips == 0
+        and pair_order_flips == 0
+    )
     rec(
         "qc144_sensitivity",
-        max_qc < 0.03 and not qc_dec["report_both"] and qc_dec["sign_changes"] == 0 and qc_dec["T_rank_changes"] == 0,
-        f"Max RQ1 QC-144 |MAE shift| = {max_qc:.6f} min (< 0.1 min), 0 sign changes, 0 rank changes.",
+        qc_ok,
+        (
+            f"Max RQ1 QC-144 |MAE shift| = {max_qc:.6f} min (< 0.1 min), "
+            "0 sign_changes, 0 pair_order_changes, 0 T_rank_changes, 0 P_rank_changes."
+        ),
     )
 
     validate_location_gains(location_df)
