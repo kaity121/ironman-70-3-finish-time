@@ -7,7 +7,8 @@
     "numpy": "2.1.3",
     "pyarrow": "23.0.1",
     "catboost": "1.2.10",
-    "platform": "Kaggle CPU (Linux-6.18.55+-x86_64-with-glibc2.39)"
+    "platform": "Kaggle CPU (Linux-6.18.55+-x86_64-with-glibc2.39)",
+    "scikit-learn": "1.6.1"
   },
   "verified_cohorts": {
     "I": {
@@ -70,5 +71,130 @@
   "parquets_verified": {
     "main_location_id": 100,
     "ablation_f2_f3name": 12
+  },
+  "locked_hyperparameters": {
+    "LR": {
+      "estimator": "LinearRegression()",
+      "encoding": "fit-only OneHotEncoder(handle_unknown=ignore) + StandardScaler()"
+    },
+    "Hier": {
+      "optimizer": "profile_REML_exact (minimize_scalar bounded on log-ratio [-24, 10], xatol=1e-8)",
+      "fixed_effects": "F2 (gender, ageband, eventyear, countryiso + active splits; QR pivoting rank tol=1e-11)",
+      "group_random_intercept": "location_id",
+      "unseen_location_id_rule": "u = 0.0 (map(effects).fillna(0.0); falls back purely to fixed effects M @ beta)",
+      "fit_locations": {
+        "I": 134,
+        "II": 173
+      }
+    },
+    "RF_fixed": {
+      "source": "V17 / config_reported.json",
+      "n_estimators": 200,
+      "max_depth": 12,
+      "min_samples_leaf": 50,
+      "max_features": 1.0
+    },
+    "RF_tuned": {
+      "source": "V18_selected.csv",
+      "C0": {
+        "n_estimators": 300,
+        "max_depth": null,
+        "min_samples_leaf": 20,
+        "max_features": 0.7
+      },
+      "C1": {
+        "n_estimators": 300,
+        "max_depth": 20,
+        "min_samples_leaf": 50,
+        "max_features": 1.0
+      },
+      "C2": {
+        "n_estimators": 300,
+        "max_depth": 20,
+        "min_samples_leaf": 20,
+        "max_features": 0.7
+      }
+    },
+    "CB_point": {
+      "source": "V19_selected.csv",
+      "loss": "RMSE",
+      "C0": {
+        "depth": 4,
+        "learning_rate": 0.03,
+        "l2_leaf_reg": 10,
+        "iterations": 457
+      },
+      "C1": {
+        "depth": 4,
+        "learning_rate": 0.08,
+        "l2_leaf_reg": 10,
+        "iterations": 235
+      },
+      "C2": {
+        "depth": 4,
+        "learning_rate": 0.03,
+        "l2_leaf_reg": 10,
+        "iterations": 764
+      }
+    },
+    "q50": {
+      "source": "V22_selected.csv",
+      "loss": "Quantile:alpha=0.50",
+      "C0": {
+        "depth": 4,
+        "learning_rate": 0.08,
+        "l2_leaf_reg": 10,
+        "iterations": 257
+      },
+      "C1": {
+        "depth": 4,
+        "learning_rate": 0.03,
+        "l2_leaf_reg": 10,
+        "iterations": 659
+      },
+      "C2": {
+        "depth": 4,
+        "learning_rate": 0.03,
+        "l2_leaf_reg": 3,
+        "iterations": 873
+      }
+    }
+  },
+  "manifest_112_summary": {
+    "total_files": 112,
+    "main_location_id_100": {
+      "B0": 6,
+      "B2": 6,
+      "Nikolaidis": 4,
+      "LR": 6,
+      "Hier": 6,
+      "RF_fixed": 18,
+      "RF_tuned": 18,
+      "CB_point": 18,
+      "q50": 18
+    },
+    "ablation_12": {
+      "RF_fixed_F2_seed42": 6,
+      "RF_fixed_F3name_seed42": 6
+    }
+  },
+  "nominal_ci_counts": {
+    "bootstrap_iterations": 10000,
+    "tables_1_to_9_evaluated_total": 167,
+    "tables_1_to_9_printed_intervals": 125,
+    "table3_star_tested_intervals": 42,
+    "by_table": {
+      "Table1_printed": 18,
+      "Table2_printed": 7,
+      "Table3_star_tested": 42,
+      "Table4_printed": 4,
+      "Table5_printed": 12,
+      "Table6_printed": 24,
+      "Table7_printed": 18,
+      "Table8_printed": 18,
+      "Table9_printed": 24
+    },
+    "tables_6_to_9_subtotal": 84,
+    "v2_loc_ci_10k_rows": 270
   }
 }

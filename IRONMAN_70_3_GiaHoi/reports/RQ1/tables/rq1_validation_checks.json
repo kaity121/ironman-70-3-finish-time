@@ -10,12 +10,12 @@
     {
       "check": "cohort_and_sha256_alignment",
       "status": "PASS",
-      "detail": "Standardized location_id cohorts (Phase I: 125,912 / 127; Phase II: 323,319 / 257 verified), locked historical full cohorts (329,366 / 258), SHA-256 IDs, and V28 Nikolaidis key/label checks verified."
+      "detail": "Standardized location_id cohorts (125,912 / 127 I; 323,319 / 257 II), 112-file manifest (100 main + 12 F2/F3name, sklearn 1.6.1, catboost 1.2.10), lock_ref hashes/hyperparams, SHA-256 IDs, and V28 Nikolaidis checks verified."
     },
     {
       "check": "v2_table_and_ablation_parity",
       "status": "PASS",
-      "detail": "Locked historical tables_rq1_final vs final_rq1_numbers max |MAE diff| = 3.553e-15 min; 48/48 eventlocation vs location_id ablation rows verified."
+      "detail": "Locked historical tables_rq1_final vs final_rq1_numbers max |MAE diff| = 3.553e-15 min; 48/48 eventlocation vs location_id ablation rows verified (Phase II flagged cross-cohort)."
     },
     {
       "check": "checkpoint_delta_arithmetic",
@@ -40,7 +40,7 @@
     {
       "check": "qc144_sensitivity",
       "status": "PASS",
-      "detail": "Max verified location_id QC-144 |MAE shift| = 0.026013 min (< 0.03 min), 0 sign_changes, 0 pair_order_changes, 0 T_rank_changes, 0 P_rank_changes."
+      "detail": "Max verified location_id QC-144 |MAE shift| = 0.026013 min (< 0.03 min), 0 sign_changes, 0 pair_order_changes (48 pairs checked), 0 T_rank_changes, 0 P_rank_changes."
     },
     {
       "check": "location_checkpoint_gains",

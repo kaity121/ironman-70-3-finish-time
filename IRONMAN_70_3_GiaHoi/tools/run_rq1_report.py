@@ -214,6 +214,8 @@ def load_inputs() -> dict[str, Any]:
         "v2_loc_metrics": read_csv_raw(DATA_DIR / "v2_loc_point_metrics.csv"),
         "v2_loc_ci": read_csv_raw(DATA_DIR / "v2_loc_ci_10k.csv"),
         "v2_loc_qc144": read_csv_raw(DATA_DIR / "v2_loc_qc144.csv"),
+        "v2_loc_qc144_pairs": read_csv_raw(DATA_DIR / "v2_loc_qc144_pairs.csv"),
+        "v2_loc_manifest": read_csv_raw(DATA_DIR / "v2_loc_112_manifest.csv"),
         "v2_loc_cfg": read_json(DATA_DIR / "v2_loc_config.json"),
     }
 
@@ -240,10 +242,10 @@ def model_metadata(model: str, checkpoint: str) -> tuple[str, str, str]:
         )
     if model in ("LR", "Hier"):
         if model == "LR":
-            return "v2_learned", f"{base_f3}{splits} (fit-only OneHot + StandardScaler)", "42"
+            return "v2_learned", f"{base_f3}{splits} (fit-only OneHot + StandardScaler, LinearRegression())", "42"
         return (
             "v2_learned",
-            f"gender, ageband, eventyear, countryiso{splits} (fixed) + location_id (REML RI)",
+            f"gender, ageband, eventyear, countryiso{splits} (F2 fixed) + location_id (REML RI; unseen u=0)",
             "42",
         )
     if model in ("RF_fixed", "RF_tuned", "CB_point", "q50"):
@@ -458,7 +460,7 @@ def build_same_checkpoint_rankings_table(data: dict[str, Any], metrics_df: pd.Da
                     "ci95_upper_minutes": float(hi_all) if hi_all is not None else np.nan,
                     "ci_excludes_zero": bool(ex0_all) if ex0_all is not None else np.nan,
                     "interpretation": (
-                        "Statistical tie (95% CI spans 0)"
+                        "Statistically indistinguishable (95% CI spans 0)"
                         if ex0_all is False
                         else ("Clear margin (95% CI excludes 0)" if ex0_all is True else "Missing paired CI")
                     ),
@@ -483,7 +485,7 @@ def build_same_checkpoint_rankings_table(data: dict[str, Any], metrics_df: pd.Da
                     "ci95_lower_minutes": float(lo_t),
                     "ci95_upper_minutes": float(hi_t),
                     "ci_excludes_zero": bool(ex0_t),
-                    "interpretation": "Clear margin (95% CI excludes 0)" if ex0_t else "Statistical tie (95% CI spans 0)",
+                    "interpretation": "Clear margin (95% CI excludes 0)" if ex0_t else "Statistically indistinguishable (95% CI spans 0)",
                 }
             )
     return pd.DataFrame(rows)
@@ -638,6 +640,7 @@ def build_eventlocation_ablation_table(data: dict[str, Any], metrics_df: pd.Data
     ablation_models = ["B0", "B2", "LR", "Hier", "RF_fixed", "RF_tuned", "CB_point", "q50"]
     rows: list[dict[str, Any]] = []
     for ev in EVALUATIONS:
+        same_cohort = ev == "I"
         for cp in CHECKPOINTS:
             for mod in ablation_models:
                 hr = hist_idx.loc[(ev, cp, mod)]
@@ -649,18 +652,19 @@ def build_eventlocation_ablation_table(data: dict[str, Any], metrics_df: pd.Data
                         "evaluation": ev,
                         "checkpoint": cp,
                         "model": mod,
+                        "same_test_cohort": same_cohort,
                         "eventlocation_rows": int(hr["rows"]),
                         "eventlocation_races": int(hr["races"]),
                         "location_id_rows": int(lr["rows"]),
                         "location_id_races": int(lr["races"]),
                         "mae_eventlocation_minutes": mae_hist,
                         "mae_location_id_minutes": mae_loc,
-                        "delta_locid_minus_eventloc": mae_loc - mae_hist,
-                        "pct_change": (mae_loc - mae_hist) / mae_hist * 100.0,
-                        "phase_ii_note": (
-                            "Same test cohort (125,912 / 127)"
-                            if ev == "I"
-                            else "Excludes 6,047 unverified Lahti rows (329,366 -> 323,319) + gains 63.8% seen location_id match vs 0% eventlocation"
+                        "delta_locid_minus_eventloc": mae_loc - mae_hist if same_cohort else np.nan,
+                        "cross_cohort_raw_diff_minutes": mae_loc - mae_hist,
+                        "comparison_scope_note": (
+                            "Same test cohort (125,912 / 127; fit removes 871 rows raceid=91)"
+                            if same_cohort
+                            else "NOT directly comparable (cross-cohort: 329,366/258 locked vs 323,319/257 verified excludes 6,047 Lahti rows; see Table 8 F3id vs F3name on 323,319 for same-cohort location_id effect)"
                         ),
                     }
                 )
@@ -1388,7 +1392,18 @@ def validate_all(
             ver_ok = False
 
     niko_pass = all(c["status"] == "passed" and c["test_truth_matches_v28"] and c["test_keys_match_v25"] for c in data["niko_cfg"]["combinations"])
-    rec("cohort_and_sha256_alignment", lock_ok and dim_ok and ver_ok and niko_pass, "Standardized location_id cohorts (Phase I: 125,912 / 127; Phase II: 323,319 / 257 verified), locked historical full cohorts (329,366 / 258), SHA-256 IDs, and V28 Nikolaidis key/label checks verified.")
+    man = data["v2_loc_manifest"]
+    man_ok = (
+        len(man) == 112
+        and (man["tier"] == "main_location_id").sum() == 100
+        and (man["tier"] == "ablation_f2_f3name").sum() == 12
+        and (man["sklearn"] == "1.6.1").all()
+        and (man["catboost"] == "1.2.10").all()
+        and loc_cfg["environment"].get("scikit-learn") == "1.6.1"
+        and loc_cfg["environment"].get("catboost") == "1.2.10"
+        and "locked_hyperparameters" in loc_cfg
+    )
+    rec("cohort_and_sha256_alignment", lock_ok and dim_ok and ver_ok and niko_pass and man_ok, "Standardized location_id cohorts (125,912 / 127 I; 323,319 / 257 II), 112-file manifest (100 main + 12 F2/F3name, sklearn 1.6.1, catboost 1.2.10), lock_ref hashes/hyperparams, SHA-256 IDs, and V28 Nikolaidis checks verified.")
 
     # 2. Cross-table & eventlocation ablation parity
     fq1 = data["final_rq1"]
@@ -1399,8 +1414,8 @@ def validate_all(
         for mod in ["B2", "CB_point", "Hier", "LR", "RF_fixed", "RF_tuned", "q50"]:
             val_h = float(hist_idx.loc[(ev, cp, mod), "mae_minutes"])
             max_fq1_diff = max(max_fq1_diff, abs(val_h - float(getattr(r, mod))))
-    ab_ok = len(ablation_df) == 48 and np.isfinite(ablation_df["delta_locid_minus_eventloc"]).all()
-    rec("v2_table_and_ablation_parity", max_fq1_diff < 1e-12 and ab_ok, f"Locked historical tables_rq1_final vs final_rq1_numbers max |MAE diff| = {max_fq1_diff:.3e} min; 48/48 eventlocation vs location_id ablation rows verified.")
+    ab_ok = len(ablation_df) == 48 and np.isfinite(ablation_df["cross_cohort_raw_diff_minutes"]).all() and (ablation_df[ablation_df["evaluation"] == "I"]["same_test_cohort"]).all() and (~ablation_df[ablation_df["evaluation"] == "II"]["same_test_cohort"]).all()
+    rec("v2_table_and_ablation_parity", max_fq1_diff < 1e-12 and ab_ok, f"Locked historical tables_rq1_final vs final_rq1_numbers max |MAE diff| = {max_fq1_diff:.3e} min; 48/48 eventlocation vs location_id ablation rows verified (Phase II flagged cross-cohort).")
 
     # 3. Checkpoint delta arithmetic consistency
     max_delta_err = 0.0
@@ -1454,10 +1469,14 @@ def validate_all(
     # 7. Verified QC-144 sensitivity bounds
     max_qc = float(qc_df["mae_change"].abs().max())
     qc_dec = loc_cfg["qc144_decision"]
+    qc_pairs = data["v2_loc_qc144_pairs"]
     t_rank_flips = int((qc_df["T_rank_changed"].astype(str).str.lower() == "true").sum())
     p_rank_flips = int((qc_df["P_rank_changed"].astype(str).str.lower() == "true").sum())
+    pair_sign_flips = int((qc_pairs["sign_changed"].astype(str).str.lower() == "true").sum())
+    pair_order_flips = int((qc_pairs["delta_order_changed"].astype(str).str.lower() == "true").sum())
     qc_ok = (
         max_qc < 0.03
+        and len(qc_pairs) == 48
         and not qc_dec["report_both"]
         and qc_dec["sign_changes"] == 0
         and qc_dec["pair_order_changes"] == 0
@@ -1465,13 +1484,15 @@ def validate_all(
         and qc_dec["P_rank_changes"] == 0
         and t_rank_flips == 0
         and p_rank_flips == 0
+        and pair_sign_flips == 0
+        and pair_order_flips == 0
     )
     rec(
         "qc144_sensitivity",
         qc_ok,
         (
             f"Max verified location_id QC-144 |MAE shift| = {max_qc:.6f} min (< 0.03 min), "
-            "0 sign_changes, 0 pair_order_changes, 0 T_rank_changes, 0 P_rank_changes."
+            "0 sign_changes, 0 pair_order_changes (48 pairs checked), 0 T_rank_changes, 0 P_rank_changes."
         ),
     )
 
