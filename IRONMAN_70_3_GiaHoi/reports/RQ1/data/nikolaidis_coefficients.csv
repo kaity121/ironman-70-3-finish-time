@@ -1,0 +1,5 @@
+period,checkpoint,input_variable,intercept,slope,input_unit,output_unit,intercept_unit,slope_unit,fit_rows,test_rows
+I,post-swim,SwimTime,12207.13063869673,3.8501120795282686,seconds,seconds,seconds,seconds/second,495489,125912
+I,post-bike,BikeTime,836.6273823261254,1.902846695531,seconds,seconds,seconds,seconds/second,495489,125912
+II,post-swim,SwimTime,12051.003051742633,3.9099968317843694,seconds,seconds,seconds,seconds/second,697267,329366
+II,post-bike,BikeTime,844.3822508021076,1.9033640289516118,seconds,seconds,seconds,seconds/second,697267,329366
