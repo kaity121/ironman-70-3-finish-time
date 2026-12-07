@@ -8,7 +8,7 @@ Supported models (--models):
   - B0          : Fit median FinishTime (seed=0, verified cohort)
   - B2          : Observed split sum + gender x agegroup fit median remaining (min 30)
   - Nikolaidis  : Univariate OLS refit on SwimTime (C1) or BikeTime (C2)
-  - LR          : LinearRegression(tol=1e-9) on F3id + splits (OneHot + StandardScaler)
+  - LR          : LinearRegression() on F3id + splits (OneHot + StandardScaler; sklearn 1.6.1 default lsqr tol vs locked tol=1e-9)
   - Hier        : Exact REML linear mixed-effects (F2 fixed + location_id random intercept)
   - RF_fixed    : RandomForestRegressor(200, max_depth=12, min_samples_leaf=50, max_features=1.0) on F3id
   - RF_tuned    : RandomForestRegressor(300, locked D1/D2 params per checkpoint) on F3id
