@@ -78,7 +78,7 @@
       "locked_eval_tol": 1e-09,
       "kaggle_sklearn_1_6_1_lsqr_default_tol": 1e-06,
       "max_abs_mae_diff_vs_tol_1e9_minutes": 0.012402,
-      "max_abs_mae_diff_note": "Measured on identical verified F3id cohorts across all 6 cells: II C1 = 0.012402 min (34.106043 tol=1e-9 vs 34.093641 Kaggle); other 5 cells <= 0.002201 min (I C0 0.001347, I C1 0.001633, I C2 0.001672, II C0 0.000435, II C2 0.002201).",
+      "max_abs_mae_diff_note": "Measured on identical verified F3id cohorts across all 6 cells: II C1 = 0.012402 min (34.106043 tol=1e-9 vs 34.093641 Kaggle); other 5 cells <= 0.002201 min (I C0 0.001347, I C1 0.001633, I C2 0.001672, II C0 0.000435, II C2 0.002201); ranking impact not re-tested; difference combines solver tolerance and sklearn version (1.9.1 vs 1.6.1).",
       "encoding": "fit-only OneHotEncoder(handle_unknown=ignore) + StandardScaler()"
     },
     "Hier": {
