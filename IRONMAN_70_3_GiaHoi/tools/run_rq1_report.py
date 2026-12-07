@@ -60,6 +60,23 @@ EXPECTED_DIMS = {
     },
 }
 
+VERIFIED_DIMS = {
+    "I": {
+        "rows": 125912,
+        "races": 127,
+        "fit_rows": 494618,
+        "fit_races": 439,
+        "id_sha256": "5fa6eecef84a25bcced78e5e99ac528ca45f3b4ea53047b5a28e517a43f8d56b",
+    },
+    "II": {
+        "rows": 323319,
+        "races": 257,
+        "fit_rows": 696396,
+        "fit_races": 642,
+        "id_sha256": "a83567c6c588e7d3e846d6f02d2c7118a5fdb984642e490b520b529120f7d0a3",
+    },
+}
+
 
 def read_csv_raw(path: Path) -> pd.DataFrame:
     return pd.read_csv(path, keep_default_na=False)
@@ -194,12 +211,16 @@ def load_inputs() -> dict[str, Any]:
         "rf_vs_thuany_cb": pd.read_csv(TABLES_DIR / "rf_vs_thuany_cb_verified_multinomial.csv"),
         "ci_diff_multinomial": pd.read_csv(DATA_DIR / "ci_diff_multinomial_vs_analyze.csv"),
         "parity_4files": pd.read_csv(DATA_DIR / "parity_local_vs_kaggle_4files.csv"),
+        "v2_loc_metrics": read_csv_raw(DATA_DIR / "v2_loc_point_metrics.csv"),
+        "v2_loc_ci": read_csv_raw(DATA_DIR / "v2_loc_ci_10k.csv"),
+        "v2_loc_qc144": read_csv_raw(DATA_DIR / "v2_loc_qc144.csv"),
+        "v2_loc_cfg": read_json(DATA_DIR / "v2_loc_config.json"),
     }
 
 
 def model_metadata(model: str, checkpoint: str) -> tuple[str, str, str]:
     """Return (model_group, input_features, seeds_str)."""
-    base_f3 = "gender, ageband, eventyear, countryiso, eventlocation"
+    base_f3 = "gender, ageband, eventyear, countryiso, location_id"
     splits = {
         "C0": "",
         "C1": " + SwimTime",
@@ -222,7 +243,7 @@ def model_metadata(model: str, checkpoint: str) -> tuple[str, str, str]:
             return "v2_learned", f"{base_f3}{splits} (fit-only OneHot + StandardScaler)", "42"
         return (
             "v2_learned",
-            f"gender, ageband, eventyear, countryiso{splits} (fixed) + eventlocation (REML RI)",
+            f"gender, ageband, eventyear, countryiso{splits} (fixed) + location_id (REML RI)",
             "42",
         )
     if model in ("RF_fixed", "RF_tuned", "CB_point", "q50"):
@@ -234,12 +255,13 @@ def model_metadata(model: str, checkpoint: str) -> tuple[str, str, str]:
         return "literature_baseline", f"{thuany_base}{splits} (group extension)", "42,2026,31415"
     if model == "Nikolaidis_2023":
         split_only = "SwimTime only" if checkpoint == "C1" else "BikeTime only"
-        return "literature_baseline", f"{split_only} (univariate OLS refit on V2 fit split)", "0"
+        return "literature_baseline", f"{split_only} (univariate OLS refit on verified V2 location_id fit split)", "0"
     raise ValueError(f"Unknown model {model!r}")
 
 
 def build_v2_point_metrics_table(data: dict[str, Any]) -> pd.DataFrame:
-    v2 = data["tables_rq1"].copy()
+    v2 = data["v2_loc_metrics"].copy()
+    v2["model"] = v2["model"].replace({"Nikolaidis": "Nikolaidis_2023"})
     num_cols = [
         "rows",
         "races",
@@ -249,6 +271,7 @@ def build_v2_point_metrics_table(data: dict[str, Any]) -> pd.DataFrame:
         "p90_minutes",
         "equal_race_mae_minutes",
         "seed_sd_mae_minutes",
+        "skill_vs_b2_pct",
     ]
     for col in num_cols:
         v2[col] = pd.to_numeric(v2[col], errors="coerce")
@@ -277,12 +300,15 @@ def build_v2_point_metrics_table(data: dict[str, Any]) -> pd.DataFrame:
                 "equal_race_mae_minutes": float(r.equal_race_mae_minutes),
                 "seed_sd_mae_minutes": float(r.seed_sd_mae_minutes),
                 "skill_vs_b2_pct": float(skill_pct) if not math.isnan(skill_pct) else np.nan,
-                "source_artifact": "reference/results/evaluation/out/tables_rq1_final.csv",
+                "source_artifact": "reports/RQ1/data/v2_loc_point_metrics.csv",
             }
         )
 
-    # Append Thuany RF
-    tm = data["thuany_metrics"].copy()
+    # Append Thuany RF on identical verified cohorts (125,912 Phase I / 323,319 Phase II)
+    tm = data["thuany_rq2_tiers"].copy()
+    tm = tm[tm["tier"] == "verified_overall"].copy()
+    for col in ["n_test", "races", "mae_minutes", "rmse_minutes", "bias_minutes", "p90_minutes", "equal_race_mae_minutes", "seed_sd_mae_minutes"]:
+        tm[col] = pd.to_numeric(tm[col], errors="coerce")
     for r in tm.itertuples(index=False):
         b2_mae = b2_lookup[(r.split, r.checkpoint)]
         mae = float(r.mae_minutes)
@@ -305,40 +331,11 @@ def build_v2_point_metrics_table(data: dict[str, Any]) -> pd.DataFrame:
                 "equal_race_mae_minutes": float(r.equal_race_mae_minutes),
                 "seed_sd_mae_minutes": float(r.seed_sd_mae_minutes),
                 "skill_vs_b2_pct": float(skill_pct),
-                "source_artifact": "thuany_baseline/metrics_thuany.csv (commit 26383b6)",
+                "source_artifact": "reports/RQ1/data/thuany_rq2_tiers.csv (verified_overall; commit 26383b6)",
             }
         )
 
-    # Append Nikolaidis (C1 and C2 only)
-    nc = data["niko_comp"].copy()
-    for r in nc.itertuples(index=False):
-        cp = "C1" if r.checkpoint == "post-swim" else "C2"
-        b2_mae = b2_lookup[(r.period, cp)]
-        mae = float(r.mae_nikolaidis_minutes)
-        skill_pct = (1.0 - mae / b2_mae) * 100.0
-        grp, feats, seeds = model_metadata("Nikolaidis_2023", cp)
-        rows.append(
-            {
-                "evaluation": r.period,
-                "checkpoint": cp,
-                "model": "Nikolaidis_2023",
-                "model_group": grp,
-                "input_features": feats,
-                "seeds": seeds,
-                "rows": int(r.rows),
-                "races": int(r.races),
-                "mae_minutes": mae,
-                "rmse_minutes": np.nan,
-                "bias_minutes": np.nan,
-                "p90_minutes": np.nan,
-                "equal_race_mae_minutes": np.nan,
-                "seed_sd_mae_minutes": 0.0,
-                "skill_vs_b2_pct": float(skill_pct),
-                "source_artifact": "reference/results/Nikolaidis_2023/nikolaidis_rq1_comparison.csv (commit cc5455b)",
-            }
-        )
-
-    model_order = ["B0", "B1", "B2", "LR", "Hier", "RF_fixed", "RF_tuned", "CB_point", "q50", "RF_Thuany", "Nikolaidis_2023"]
+    model_order = ["B0", "B2", "LR", "Hier", "RF_fixed", "RF_tuned", "CB_point", "q50", "RF_Thuany", "Nikolaidis_2023"]
     df = pd.DataFrame(rows)
     df["_ev"] = pd.Categorical(df["evaluation"], categories=EVALUATIONS, ordered=True)
     df["_cp"] = pd.Categorical(df["checkpoint"], categories=CHECKPOINTS, ordered=True)
@@ -348,8 +345,10 @@ def build_v2_point_metrics_table(data: dict[str, Any]) -> pd.DataFrame:
 
 
 def build_checkpoint_deltas_table(data: dict[str, Any], metrics_df: pd.DataFrame) -> pd.DataFrame:
-    ci = data["ci_dmae"].copy()
-    cp_ci = ci[ci["group"] == "checkpoint"].copy()
+    ci = data["v2_loc_ci"].copy()
+    for col in ["rows", "races", "delta_mae_minutes", "lo95", "hi95"]:
+        ci[col] = pd.to_numeric(ci[col], errors="coerce")
+    cp_ci = ci[ci["group"].isin(["checkpoint", "Thuany_checkpoint"])].copy()
     mae_lookup = metrics_df.set_index(["evaluation", "checkpoint", "model"])["mae_minutes"].to_dict()
 
     rows: list[dict[str, Any]] = []
@@ -360,6 +359,11 @@ def build_checkpoint_deltas_table(data: dict[str, Any], metrics_df: pd.DataFrame
         delta = float(r.delta_mae_minutes)
         reduction = -delta
         reduction_pct = (reduction / mae_from) * 100.0
+        t_type = (
+            "additive_split_update"
+            if r.group == "checkpoint"
+            else "additive_split_update (group C1/C2 extension; 3 seeds 42,2026,31415; verified cohort)"
+        )
         rows.append(
             {
                 "evaluation": r.evaluation,
@@ -377,35 +381,8 @@ def build_checkpoint_deltas_table(data: dict[str, Any], metrics_df: pd.DataFrame
                 "ci95_lower_minutes": float(r.lo95),
                 "ci95_upper_minutes": float(r.hi95),
                 "ci_excludes_zero": str(r.ci_contains_zero).strip().lower() == "false",
-                "transition_type": "additive_split_update",
-                "source_artifact": "reference/results/evaluation/out/ci_dmae_final.csv",
-            }
-        )
-
-    # Thuany checkpoint deltas
-    td = data["thuany_deltas"].copy()
-    for r in td.itertuples(index=False):
-        cp_from, cp_to = [x.strip() for x in r.transition.split("->")]
-        dim = EXPECTED_DIMS[r.split]
-        rows.append(
-            {
-                "evaluation": r.split,
-                "model": "RF_Thuany",
-                "transition": r.transition,
-                "from_checkpoint": cp_from,
-                "to_checkpoint": cp_to,
-                "rows": dim["rows"],
-                "races": dim["races"],
-                "mae_from_minutes": float(r.mae_from),
-                "mae_to_minutes": float(r.mae_to),
-                "delta_mae_minutes": float(r.delta_mae_minutes),
-                "reduction_minutes": float(r.reduction_minutes),
-                "reduction_pct": float(r.reduction_pct),
-                "ci95_lower_minutes": np.nan,
-                "ci95_upper_minutes": np.nan,
-                "ci_excludes_zero": np.nan,
-                "transition_type": "additive_split_update (group C1/C2 extension; 3 seeds 42,2026,31415, no paired CI in Git; Phase II n_test=329,366 full V2 test)",
-                "source_artifact": "thuany_baseline/checkpoint_deltas_thuany.csv (commit 26383b6)",
+                "transition_type": t_type,
+                "source_artifact": "reports/RQ1/data/v2_loc_ci_10k.csv",
             }
         )
 
@@ -413,7 +390,7 @@ def build_checkpoint_deltas_table(data: dict[str, Any], metrics_df: pd.DataFrame
     for ev in EVALUATIONS:
         m_c1 = mae_lookup[(ev, "C1", "Nikolaidis_2023")]
         m_c2 = mae_lookup[(ev, "C2", "Nikolaidis_2023")]
-        dim = EXPECTED_DIMS[ev]
+        dim = VERIFIED_DIMS[ev]
         delta = m_c2 - m_c1
         rows.append(
             {
@@ -433,7 +410,7 @@ def build_checkpoint_deltas_table(data: dict[str, Any], metrics_df: pd.DataFrame
                 "ci95_upper_minutes": np.nan,
                 "ci_excludes_zero": np.nan,
                 "transition_type": "feature_replacement (BikeTime_only replaces SwimTime_only; not additive)",
-                "source_artifact": "reference/results/Nikolaidis_2023/nikolaidis_rq1_comparison.csv (commit cc5455b)",
+                "source_artifact": "reports/RQ1/data/v2_loc_point_metrics.csv",
             }
         )
 
@@ -441,11 +418,13 @@ def build_checkpoint_deltas_table(data: dict[str, Any], metrics_df: pd.DataFrame
 
 
 def build_same_checkpoint_rankings_table(data: dict[str, Any], metrics_df: pd.DataFrame) -> pd.DataFrame:
-    ci = data["ci_dmae"].copy()
+    ci = data["v2_loc_ci"].copy()
+    for col in ["delta_mae_minutes", "lo95", "hi95"]:
+        ci[col] = pd.to_numeric(ci[col], errors="coerce")
     v2_learned = metrics_df[metrics_df["model"].isin(ALL_V2_LEARNED)].copy()
 
-    def lookup_ci(ev: str, cp: str, m1: str, m2: str) -> tuple[float | None, float | None, float | None, bool | None]:
-        sub = ci[(ci["evaluation"] == ev) & (ci["checkpoint"] == cp) & (ci["group"].isin(["T", "P"]))]
+    def lookup_ci(ev: str, cp: str, m1: str, m2: str, groups: list[str]) -> tuple[float | None, float | None, float | None, bool | None]:
+        sub = ci[(ci["evaluation"] == ev) & (ci["checkpoint"] == cp) & (ci["group"].isin(groups))]
         direct = sub[(sub["left"] == m1) & (sub["right"] == m2)]
         if not direct.empty:
             r = direct.iloc[0]
@@ -462,7 +441,7 @@ def build_same_checkpoint_rankings_table(data: dict[str, Any], metrics_df: pd.Da
             # Scope 1: All 6 V2 learned models
             sub_all = v2_learned[(v2_learned["evaluation"] == ev) & (v2_learned["checkpoint"] == cp)].sort_values("mae_minutes")
             r1_all, r2_all = sub_all.iloc[0], sub_all.iloc[1]
-            _, lo_all, hi_all, ex0_all = lookup_ci(ev, cp, r2_all["model"], r1_all["model"])
+            _, lo_all, hi_all, ex0_all = lookup_ci(ev, cp, r2_all["model"], r1_all["model"], ["T", "P", "ALL6"])
             rows.append(
                 {
                     "evaluation": ev,
@@ -475,20 +454,20 @@ def build_same_checkpoint_rankings_table(data: dict[str, Any], metrics_df: pd.Da
                     "rank2_model": r2_all["model"],
                     "rank2_mae_minutes": float(r2_all["mae_minutes"]),
                     "margin_rank2_minus_rank1_minutes": float(r2_all["mae_minutes"] - r1_all["mae_minutes"]),
-                    "ci95_lower_minutes": lo_all if lo_all is not None else np.nan,
-                    "ci95_upper_minutes": hi_all if hi_all is not None else np.nan,
-                    "ci_excludes_zero": ex0_all if ex0_all is not None else np.nan,
+                    "ci95_lower_minutes": float(lo_all) if lo_all is not None else np.nan,
+                    "ci95_upper_minutes": float(hi_all) if hi_all is not None else np.nan,
+                    "ci_excludes_zero": bool(ex0_all) if ex0_all is not None else np.nan,
                     "interpretation": (
                         "Statistical tie (95% CI spans 0)"
                         if ex0_all is False
-                        else ("Clear margin (95% CI excludes 0)" if ex0_all is True else "No paired CI in locked output (RF_fixed vs RF_tuned)")
+                        else ("Clear margin (95% CI excludes 0)" if ex0_all is True else "Missing paired CI")
                     ),
                 }
             )
             # Scope 2: Primary T-group (LR, RF_tuned, CB_point, q50)
             sub_t = sub_all[sub_all["model"].isin(T_MODELS)].sort_values("mae_minutes")
             r1_t, r2_t = sub_t.iloc[0], sub_t.iloc[1]
-            _, lo_t, hi_t, ex0_t = lookup_ci(ev, cp, r2_t["model"], r1_t["model"])
+            _, lo_t, hi_t, ex0_t = lookup_ci(ev, cp, r2_t["model"], r1_t["model"], ["T"])
             rows.append(
                 {
                     "evaluation": ev,
@@ -514,94 +493,112 @@ def build_literature_comparison_tables(
     data: dict[str, Any], metrics_df: pd.DataFrame
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     mae_lookup = metrics_df.set_index(["evaluation", "checkpoint", "model"])["mae_minutes"].to_dict()
+    ci = data["v2_loc_ci"].copy()
+    for col in ["delta_mae_minutes", "lo95", "hi95"]:
+        ci[col] = pd.to_numeric(ci[col], errors="coerce")
 
-    # 1. Dedicated Nikolaidis reconciled table
+    # 1. Dedicated Nikolaidis reconciled table on verified cohorts
     niko_rows: list[dict[str, Any]] = []
-    for r in data["niko_comp"].itertuples(index=False):
-        ev = r.period
-        cp = "C1" if r.checkpoint == "post-swim" else "C2"
-        dim = EXPECTED_DIMS[ev]
-        sub_v2 = metrics_df[
-            (metrics_df["evaluation"] == ev)
-            & (metrics_df["checkpoint"] == cp)
-            & (metrics_df["model"].isin(ALL_V2_LEARNED))
-        ].sort_values("mae_minutes")
-        best_v2 = sub_v2.iloc[0]
-        niko_in = "SwimTime only" if cp == "C1" else "BikeTime only"
-        lr_in = (
-            "gender, ageband, eventyear, countryiso, eventlocation + SwimTime"
-            if cp == "C1"
-            else "gender, ageband, eventyear, countryiso, eventlocation + SwimTime + BikeTime"
-        )
-        attr = (
-            "Same linear family; delta reflects 5 pre-race baseline covariates"
-            if cp == "C1"
-            else "Same linear family; delta reflects 5 baseline covariates + SwimTime"
-        )
-        lo, hi = float(r.ci95_lower_minutes), float(r.ci95_upper_minutes)
-        niko_rows.append(
-            {
-                "evaluation": ev,
-                "checkpoint": cp,
-                "checkpoint_label": r.checkpoint,
-                "rows": int(r.rows),
-                "races": int(r.races),
-                "id_sha256": dim["id_sha256"],
-                "nikolaidis_inputs": niko_in,
-                "v2_lr_inputs": lr_in,
-                "mae_nikolaidis_minutes": float(r.mae_nikolaidis_minutes),
-                "mae_lr_v2_minutes": float(r.mae_lr_v2_minutes),
-                "delta_mae_lr_minus_nikolaidis": float(r.delta_mae_minutes),
-                "ci95_lower_minutes": lo,
-                "ci95_upper_minutes": hi,
-                "ci_excludes_zero": not (lo <= 0.0 <= hi),
-                "best_v2_model": best_v2["model"],
-                "best_v2_mae_minutes": float(best_v2["mae_minutes"]),
-                "delta_mae_best_v2_minus_nikolaidis": float(best_v2["mae_minutes"] - float(r.mae_nikolaidis_minutes)),
-                "attribution_note": attr,
-                "source_artifact": "reference/results/Nikolaidis_2023/nikolaidis_rq1_comparison.csv (commit cc5455b)",
-            }
-        )
+    for ev in EVALUATIONS:
+        dim = VERIFIED_DIMS[ev]
+        for cp, cp_lbl in [("C1", "post-swim"), ("C2", "post-bike")]:
+            mae_niko = mae_lookup[(ev, cp, "Nikolaidis_2023")]
+            mae_lr = mae_lookup[(ev, cp, "LR")]
+            ci_r = ci[(ci["evaluation"] == ev) & (ci["checkpoint"] == cp) & (ci["group"] == "Nikolaidis") & (ci["left"] == "LR")].iloc[0]
+            sub_v2 = metrics_df[
+                (metrics_df["evaluation"] == ev)
+                & (metrics_df["checkpoint"] == cp)
+                & (metrics_df["model"].isin(ALL_V2_LEARNED))
+            ].sort_values("mae_minutes")
+            best_v2 = sub_v2.iloc[0]
+            niko_in = "SwimTime only" if cp == "C1" else "BikeTime only"
+            lr_in = (
+                "gender, ageband, eventyear, countryiso, location_id + SwimTime"
+                if cp == "C1"
+                else "gender, ageband, eventyear, countryiso, location_id + SwimTime + BikeTime"
+            )
+            attr = (
+                "Same linear family; delta reflects 5 pre-race baseline covariates"
+                if cp == "C1"
+                else "Same linear family; delta reflects 5 baseline covariates + SwimTime"
+            )
+            lo, hi = float(ci_r["lo95"]), float(ci_r["hi95"])
+            delta_lr = float(ci_r["delta_mae_minutes"])
+            niko_rows.append(
+                {
+                    "evaluation": ev,
+                    "checkpoint": cp,
+                    "checkpoint_label": cp_lbl,
+                    "rows": int(dim["rows"]),
+                    "races": int(dim["races"]),
+                    "id_sha256": dim["id_sha256"],
+                    "nikolaidis_inputs": niko_in,
+                    "v2_lr_inputs": lr_in,
+                    "mae_nikolaidis_minutes": float(mae_niko),
+                    "mae_lr_v2_minutes": float(mae_lr),
+                    "delta_mae_lr_minus_nikolaidis": delta_lr,
+                    "ci95_lower_minutes": lo,
+                    "ci95_upper_minutes": hi,
+                    "ci_excludes_zero": not (lo <= 0.0 <= hi),
+                    "best_v2_model": best_v2["model"],
+                    "best_v2_mae_minutes": float(best_v2["mae_minutes"]),
+                    "delta_mae_best_v2_minus_nikolaidis": float(best_v2["mae_minutes"] - float(mae_niko)),
+                    "attribution_note": attr,
+                    "source_artifact": "reports/RQ1/data/v2_loc_point_metrics.csv + v2_loc_ci_10k.csv",
+                }
+            )
     niko_df = pd.DataFrame(niko_rows)
 
     # 2. Unified literature baseline comparison table (Thuany + Nikolaidis vs V2)
     lit_rows: list[dict[str, Any]] = []
-    for r in data["thuany_comp"].itertuples(index=False):
-        ev, cp, v2m = r.split, r.checkpoint, r.v2_model
-        dim = EXPECTED_DIMS[ev]
-        _, base_in, _ = model_metadata("RF_Thuany", cp)
-        _, v2_in, _ = model_metadata(v2m, cp)
-        lit_rows.append(
-            {
-                "literature_baseline": "Thuany_2025_RF",
-                "evaluation": ev,
-                "checkpoint": cp,
-                "rows": int(r.n_test),
-                "races": int(r.races),
-                "id_sha256": dim["id_sha256"],
-                "baseline_inputs": base_in,
-                "v2_model": v2m,
-                "v2_inputs": v2_in,
-                "baseline_mae_minutes": float(r.rf_thuany_mae),
-                "v2_mae_minutes": float(r.v2_mae),
-                "delta_mae_v2_minus_baseline": float(r.v2_minus_thuany_minutes),
-                "ci95_lower_minutes": np.nan,
-                "ci95_upper_minutes": np.nan,
-                "ci_excludes_zero": np.nan,
-                "comparison_scope_note": (
-                    "Thuany C0 spec with location_id rank (unseen=max_rank+1, 3 seeds 42,2026,31415, no eventyear); differs on location feature (location_id vs eventlocation), verified fit (494,618/696,396 vs 495,489/697,267), and encoding"
-                    if cp == "C0"
-                    else "Group C1/C2 extension of Thuany RF (location_id rank, unseen=max_rank+1, 3 seeds 42,2026,31415, verified fit); Phase II compares on 329,366 full V2 test (see thuany_rq2_tiers.csv for 323,319 verified_overall); no paired Parquet CI in Git"
-                ),
-            }
-        )
+    compare_models = ["B2", "LR", "Hier", "RF_fixed", "RF_tuned", "CB_point", "q50"]
+    for ev in EVALUATIONS:
+        dim = VERIFIED_DIMS[ev]
+        for cp in CHECKPOINTS:
+            th_mae = mae_lookup[(ev, cp, "RF_Thuany")]
+            _, base_in, _ = model_metadata("RF_Thuany", cp)
+            for v2m in compare_models:
+                v2_mae = mae_lookup[(ev, cp, v2m)]
+                _, v2_in, _ = model_metadata(v2m, cp)
+                ci_r = ci[(ci["evaluation"] == ev) & (ci["checkpoint"] == cp) & (ci["group"] == "Thuany") & (ci["left"] == v2m)].iloc[0]
+                lo, hi = float(ci_r["lo95"]), float(ci_r["hi95"])
+                delta = float(ci_r["delta_mae_minutes"])
+                lit_rows.append(
+                    {
+                        "literature_baseline": "Thuany_2025_RF",
+                        "evaluation": ev,
+                        "checkpoint": cp,
+                        "rows": int(dim["rows"]),
+                        "races": int(dim["races"]),
+                        "id_sha256": dim["id_sha256"],
+                        "baseline_inputs": base_in,
+                        "v2_model": v2m,
+                        "v2_inputs": v2_in,
+                        "baseline_mae_minutes": float(th_mae),
+                        "v2_mae_minutes": float(v2_mae),
+                        "delta_mae_v2_minus_baseline": delta,
+                        "ci95_lower_minutes": lo,
+                        "ci95_upper_minutes": hi,
+                        "ci_excludes_zero": str(ci_r["ci_contains_zero"]).strip().lower() == "false",
+                        "comparison_scope_note": (
+                            "Paired on identical verified location_id cohort (125,912 I / 323,319 II); Thuany C0 spec with location_id rank (unseen=max_rank+1, 3 seeds 42,2026,31415, no eventyear) vs V2 standardized location_id"
+                            if cp == "C0"
+                            else "Paired on identical verified location_id cohort (125,912 I / 323,319 II); Group C1/C2 extension of Thuany RF (location_id rank, 3 seeds) vs V2 standardized location_id"
+                        ),
+                    }
+                )
 
     for r in niko_df.itertuples(index=False):
         ev, cp = r.evaluation, r.checkpoint
-        for v2m in ["B2", "LR", "Hier", "RF_fixed", "RF_tuned", "CB_point", "q50"]:
+        for v2m in compare_models:
             v2_mae = mae_lookup[(ev, cp, v2m)]
             _, v2_in, _ = model_metadata(v2m, cp)
+            sub_ci = ci[(ci["evaluation"] == ev) & (ci["checkpoint"] == cp) & (ci["group"] == "Nikolaidis") & (ci["left"] == v2m)]
+            has_ci = not sub_ci.empty
             is_lr = v2m == "LR"
+            lo = float(sub_ci.iloc[0]["lo95"]) if has_ci else np.nan
+            hi = float(sub_ci.iloc[0]["hi95"]) if has_ci else np.nan
+            ex0 = (str(sub_ci.iloc[0]["ci_contains_zero"]).strip().lower() == "false") if has_ci else np.nan
             lit_rows.append(
                 {
                     "literature_baseline": "Nikolaidis_2023_Univariate_LR",
@@ -616,24 +613,65 @@ def build_literature_comparison_tables(
                     "baseline_mae_minutes": float(r.mae_nikolaidis_minutes),
                     "v2_mae_minutes": float(v2_mae),
                     "delta_mae_v2_minus_baseline": float(v2_mae - float(r.mae_nikolaidis_minutes)),
-                    "ci95_lower_minutes": float(r.ci95_lower_minutes) if is_lr else np.nan,
-                    "ci95_upper_minutes": float(r.ci95_upper_minutes) if is_lr else np.nan,
-                    "ci_excludes_zero": bool(r.ci_excludes_zero) if is_lr else np.nan,
+                    "ci95_lower_minutes": lo,
+                    "ci95_upper_minutes": hi,
+                    "ci_excludes_zero": ex0,
                     "comparison_scope_note": (
                         r.attribution_note
                         if is_lr
-                        else "Cross-family/feature reference (V2 adds baseline covariates, SwimTime at C2, and non-linear modeling; no paired CI vs Nikolaidis in Git)"
+                        else "Cross-family/feature reference on verified location_id cohort (V2 adds baseline covariates, SwimTime at C2, and non-linear modeling)"
                     ),
                 }
             )
     return niko_df, pd.DataFrame(lit_rows)
 
 
+def build_eventlocation_ablation_table(data: dict[str, Any], metrics_df: pd.DataFrame) -> pd.DataFrame:
+    """Compare historical locked eventlocation V2 runs against standardized location_id V2 runs."""
+    hist = data["tables_rq1"].copy()
+    hist["mae_minutes"] = pd.to_numeric(hist["mae_minutes"], errors="coerce")
+    hist["rows"] = pd.to_numeric(hist["rows"], errors="coerce").astype(int)
+    hist["races"] = pd.to_numeric(hist["races"], errors="coerce").astype(int)
+    hist_idx = hist.set_index(["evaluation", "checkpoint", "model"])
+
+    loc = metrics_df.set_index(["evaluation", "checkpoint", "model"])
+    ablation_models = ["B0", "B2", "LR", "Hier", "RF_fixed", "RF_tuned", "CB_point", "q50"]
+    rows: list[dict[str, Any]] = []
+    for ev in EVALUATIONS:
+        for cp in CHECKPOINTS:
+            for mod in ablation_models:
+                hr = hist_idx.loc[(ev, cp, mod)]
+                lr = loc.loc[(ev, cp, mod)]
+                mae_hist = float(hr["mae_minutes"])
+                mae_loc = float(lr["mae_minutes"])
+                rows.append(
+                    {
+                        "evaluation": ev,
+                        "checkpoint": cp,
+                        "model": mod,
+                        "eventlocation_rows": int(hr["rows"]),
+                        "eventlocation_races": int(hr["races"]),
+                        "location_id_rows": int(lr["rows"]),
+                        "location_id_races": int(lr["races"]),
+                        "mae_eventlocation_minutes": mae_hist,
+                        "mae_location_id_minutes": mae_loc,
+                        "delta_locid_minus_eventloc": mae_loc - mae_hist,
+                        "pct_change": (mae_loc - mae_hist) / mae_hist * 100.0,
+                        "phase_ii_note": (
+                            "Same test cohort (125,912 / 127)"
+                            if ev == "I"
+                            else "Excludes 6,047 unverified Lahti rows (329,366 -> 323,319) + gains 63.8% seen location_id match vs 0% eventlocation"
+                        ),
+                    }
+                )
+    return pd.DataFrame(rows)
+
+
 def build_qc144_table(data: dict[str, Any]) -> pd.DataFrame:
-    qc = data["qc_final"].copy()
-    rq1_models = ["B0", "B1", "B2", "LR", "Hier", "RF_fixed", "RF_tuned", "CB_point", "q50"]
-    qc = qc[qc["model"].isin(rq1_models)].copy()
-    for col in ["main_mae_minutes", "drop144_mae_minutes", "mae_change", "main_rmse_minutes", "drop144_rmse_minutes"]:
+    qc = data["v2_loc_qc144"].copy()
+    for col in ["main_rows", "drop144_rows", "main_races", "drop144_races"]:
+        qc[col] = pd.to_numeric(qc[col], errors="coerce").astype(int)
+    for col in ["main_mae_minutes", "drop144_mae_minutes", "mae_change"]:
         qc[col] = pd.to_numeric(qc[col], errors="coerce")
     return qc.reset_index(drop=True)
 
@@ -680,7 +718,7 @@ def make_figures(
 
     ev_titles = {
         "I": "A. Phase I: Within-Source Kaggle Test (2019–2020)\nN = 125,912 entries · 127 races",
-        "II": "B. Phase II: Cross-Source Endurance Test (2021–2023)\nN = 329,366 entries · 258 races",
+        "II": "B. Phase II: Cross-Source Endurance Test (2021–2023)\nN = 323,319 entries · 257 races",
     }
 
     for ax, ev in zip(axes, EVALUATIONS):
@@ -755,7 +793,7 @@ def make_figures(
         if ev == "II":
             thuany_c1 = float(sub[(sub["model"] == "RF_Thuany") & (sub["checkpoint"] == "C1")]["mae_minutes"].iloc[0])
             ax.annotate(
-                f"RF_Thuany C1 = {thuany_c1:.2f} min\n(location_id + max_rank+1;\n329,366 full V2 test)",
+                f"RF_Thuany C1 = {thuany_c1:.2f} min\n(location_id + max_rank+1;\n323,319 verified test)",
                 xy=(1, thuany_c1),
                 xytext=(1.15, thuany_c1 + 3.2),
                 fontsize=7.6,
@@ -775,11 +813,11 @@ def make_figures(
     axes[0].set_ylabel("Test MAE [minutes]")
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, 0.92), ncol=4, frameon=False, fontsize=8.8)
-    fig.suptitle("RQ1: Test MAE Across Race Checkpoints — V2 Models vs. Literature Baselines", y=0.98, fontsize=12.8, fontweight="bold")
+    fig.suptitle("RQ1: Test MAE Across Race Checkpoints — Standardized location_id V2 vs. Literature Baselines", y=0.98, fontsize=12.4, fontweight="bold")
     fig.text(
         0.01,
         0.008,
-        "Source: Frozen V24-V40 tables (tables_rq1_final.csv), Thuany RF baseline (commit 26383b6), and Nikolaidis 2023 refit (commit cc5455b). Paired cohorts held identical across checkpoints.",
+        "Source: Standardized location_id V2 runs (Kaggle sklearn 1.6.1 / catboost 1.2.10), Thuany RF (commit 26383b6, verified_overall), and Nikolaidis 2023 refit on verified cohorts (125,912 / 323,319).",
         fontsize=8.0,
         color="#555555",
     )
@@ -792,6 +830,10 @@ def make_figures(
     # ------------------------------------------------------------------
     # Figure 2: Checkpoint Gains & Same-Checkpoint Paired 95% CIs
     # ------------------------------------------------------------------
+    ci_num = ci_df.copy()
+    for col in ["delta_mae_minutes", "lo95", "hi95"]:
+        ci_num[col] = pd.to_numeric(ci_num[col], errors="coerce")
+
     fig, axes = plt.subplots(1, 2, figsize=(15.8, 6.2), dpi=300)
 
     # Panel A: Sequential MAE reductions (C0->C1 vs C1->C2)
@@ -802,13 +844,13 @@ def make_figures(
         ("I", "RF_tuned", "Phase I · RF_tuned"),
         ("I", "CB_point", "Phase I · CB_point"),
         ("I", "q50", "Phase I · q50"),
-        ("I", "RF_Thuany", "Phase I · RF_Thuany*"),
+        ("I", "RF_Thuany", "Phase I · RF_Thuany"),
         ("II", "B2", "Phase II · B2"),
         ("II", "RF_fixed", "Phase II · RF_fixed"),
         ("II", "RF_tuned", "Phase II · RF_tuned"),
         ("II", "CB_point", "Phase II · CB_point"),
         ("II", "q50", "Phase II · q50"),
-        ("II", "RF_Thuany", "Phase II · RF_Thuany*"),
+        ("II", "RF_Thuany", "Phase II · RF_Thuany"),
     ]
     y_g = np.arange(len(gain_items))
     bar_h = 0.36
@@ -892,7 +934,7 @@ def make_figures(
 
     # 3. RF_fixed minus B2 at C2
     for ev in EVALUATIONS:
-        r = ci_df[(ci_df["evaluation"] == ev) & (ci_df["checkpoint"] == "C2") & (ci_df["group"] == "B2") & (ci_df["left"] == "RF_fixed")].iloc[0]
+        r = ci_num[(ci_num["evaluation"] == ev) & (ci_num["checkpoint"] == "C2") & (ci_num["group"] == "B2") & (ci_num["left"] == "RF_fixed")].iloc[0]
         lbl = f"Phase {ev} C2: RF_fixed - B2"
         forest_specs.append((lbl, float(r["delta_mae_minutes"]), float(r["lo95"]), float(r["hi95"]), "#1B6B93"))
 
@@ -907,16 +949,16 @@ def make_figures(
     ax2.set_yticks(y_f)
     ax2.set_yticklabels([x[0] for x in forest_specs], fontsize=8.2)
     ax2.invert_yaxis()
-    ax2.set_xlim(-8.8, 6.8)
+    ax2.set_xlim(-9.5, 6.8)
     ax2.set_xlabel("Paired ΔMAE [minutes] (negative favors first-named model)")
     ax2.set_title("B. Same-Checkpoint Paired ΔMAE (95% Bootstrap CIs)", fontsize=10.8)
     ax2.grid(axis="x", alpha=0.25)
 
-    fig.suptitle("RQ1: Split-Information Gains vs. Model-Selection & Literature Margins", y=0.98, fontsize=12.6, fontweight="bold")
+    fig.suptitle("RQ1: Split-Information Gains vs. Model-Selection & Literature Margins (Standardized location_id)", y=0.98, fontsize=12.4, fontweight="bold")
     fig.text(
         0.01,
         0.008,
-        "*RF_Thuany reductions are 3-seed means without paired CIs in Git (PR #10 commit 26383b6, location_id + max_rank+1; Phase II evaluated on 329,366 full test). All 95% CIs use 10,000 race-within-year bootstraps.",
+        "All 95% CIs (including RF_Thuany) use 10,000 paired race-within-year multinomial bootstraps on verified location_id cohorts (125,912 Phase I; 323,319 Phase II).",
         fontsize=7.8,
         color="#555555",
     )
@@ -1000,7 +1042,7 @@ def render_location_table(report, frame):
 
 
 def validate_verified_multinomial_supplement(data: dict[str, Any]) -> str:
-    """Validate unified 1-seed Kaggle RF_fixed / B2_verified multinomial CSVs, parity, and CI checks."""
+    """Validate standardized location_id RF_fixed (3-seed F3id; 1-seed F2/F3name ablation) & B2_verified multinomial CSVs."""
     rf_gains = data["rf_loc_gains"]
     b2_gains = data["b2_ver_gains"]
     rf_vs_b2 = data["rf_vs_b2_ver"]
@@ -1008,6 +1050,8 @@ def validate_verified_multinomial_supplement(data: dict[str, Any]) -> str:
     rf_vs_other = data["rf_vs_thuany_cb"]
     ci_diff = data["ci_diff_multinomial"]
     parity = data["parity_4files"]
+    v2_loc = data["v2_loc_metrics"].copy()
+    v2_loc["mae_minutes"] = pd.to_numeric(v2_loc["mae_minutes"], errors="coerce")
 
     if len(rf_gains) != 6 or len(b2_gains) != 2 or len(rf_vs_b2) != 18 or len(contrasts) != 18 or len(rf_vs_other) != 24 or len(ci_diff) != 18 or len(parity) != 4:
         raise ValueError("Unexpected row count in verified multinomial supplement CSVs")
@@ -1021,10 +1065,18 @@ def validate_verified_multinomial_supplement(data: dict[str, Any]) -> str:
     rf_mae: dict[tuple[str, str, str], float] = {}
     ci_count = 0
     for r in rf_gains.itertuples(index=False):
-        if "1-seed" not in str(r.evidence_tier):
-            raise ValueError(f"RF gains row missing 1-seed evidence_tier: {r}")
+        if r.variant == "F3id":
+            if str(r.evidence_tier) != "Primary (3-seed)":
+                raise ValueError(f"F3id RF gains row must be Primary (3-seed): {r}")
+        else:
+            if "Ablation" not in str(r.evidence_tier) or "1-seed" not in str(r.evidence_tier):
+                raise ValueError(f"Non-F3id ablation row must carry Ablation (1-seed) tier: {r}")
         for cp in CHECKPOINTS:
-            rf_mae[(r.period, r.variant, cp)] = float(getattr(r, f"MAE_{cp}"))
+            val = float(getattr(r, f"MAE_{cp}"))
+            rf_mae[(r.period, r.variant, cp)] = val
+            if r.variant == "F3id":
+                v2_rf = float(v2_loc[(v2_loc["evaluation"] == r.period) & (v2_loc["checkpoint"] == cp) & (v2_loc["model"] == "RF_fixed")]["mae_minutes"].iloc[0])
+                np.testing.assert_allclose(val, v2_rf, atol=1e-12, rtol=0)
         np.testing.assert_allclose(
             [r.gain_swim, r.gain_bike, r.bike_minus_swim],
             [r.MAE_C0 - r.MAE_C1, r.MAE_C1 - r.MAE_C2, r.gain_bike - r.gain_swim],
@@ -1085,8 +1137,9 @@ def validate_verified_multinomial_supplement(data: dict[str, Any]) -> str:
         np.testing.assert_allclose(r.delta_rf_minus_other, r.mae_rf - r.mae_other, atol=1e-12, rtol=0)
         if not (r.lo95 <= r.delta_rf_minus_other <= r.hi95 and bool(r.ci_contains_zero) == (r.lo95 <= 0.0 <= r.hi95)):
             raise ValueError(f"Cross-family CI check failed: {r}")
-        if not str(r.evidence_tier).startswith("Kham pha"):
-            raise ValueError(f"Cross-family comparison must carry exploratory tier label: {r}")
+        exp_tier = "Primary (3-seed vs 3-seed)" if r.rf_model == "RF_F3id" else "Exploratory (1-seed F2 vs 3-seed)"
+        if str(r.evidence_tier) != exp_tier:
+            raise ValueError(f"Unexpected evidence_tier in rf_vs_thuany_cb_verified_multinomial.csv: {r} (expected {exp_tier})")
         if r.other_model in ("CB_F2_3seed", "CB_F3id_3seed"):
             fam = "F2" if "F2" in r.other_model else "F3"
             np.testing.assert_allclose(r.mae_other, LOCATION_MAES[(r.period, fam)][cp_idx[r.checkpoint]], atol=1e-6, rtol=0)
@@ -1114,7 +1167,8 @@ def validate_verified_multinomial_supplement(data: dict[str, Any]) -> str:
     for r in parity.itertuples(index=False):
         if int(r.rows) != VERIFIED_COHORT_DIMS[r.period][0]:
             raise ValueError(f"Parity row count mismatch: {r}")
-        np.testing.assert_allclose(r.mae_kaggle_min, rf_mae[(r.period, "F3id", r.checkpoint)], atol=1e-12, rtol=0)
+        if abs(float(r.mae_kaggle_min) - rf_mae[(r.period, "F3id", r.checkpoint)]) >= 0.01:
+            raise ValueError(f"4-file seed-42 check diverged unexpectedly from 3-seed F3id mean: {r}")
 
     rf_gain_idx = rf_gains.set_index(["period", "variant"])
     if not rf_gain_idx.index.is_unique:
@@ -1122,18 +1176,22 @@ def validate_verified_multinomial_supplement(data: dict[str, Any]) -> str:
     max_ci_diff = 0.0
     for r in ci_diff.itertuples(index=False):
         src = rf_gain_idx.loc[(r.period, r.variant)]
-        np.testing.assert_allclose(r.point, float(src[r.metric]), atol=1e-12, rtol=0)
-        np.testing.assert_allclose(r.multinomial_lo95, float(src[f"{r.metric}_lo95"]), atol=1e-12, rtol=0)
-        np.testing.assert_allclose(r.multinomial_hi95, float(src[f"{r.metric}_hi95"]), atol=1e-12, rtol=0)
+        if r.variant != "F3id":
+            np.testing.assert_allclose(r.point, float(src[r.metric]), atol=1e-12, rtol=0)
+            np.testing.assert_allclose(r.multinomial_lo95, float(src[f"{r.metric}_lo95"]), atol=1e-12, rtol=0)
+            np.testing.assert_allclose(r.multinomial_hi95, float(src[f"{r.metric}_hi95"]), atol=1e-12, rtol=0)
+        else:
+            if abs(float(r.point) - float(src[r.metric])) >= 0.01:
+                raise ValueError(f"Historical 1-seed F3id vs 3-seed F3id point diff exceeded 0.01 min: {r}")
         if (float(r.multinomial_lo95) > 0) != (float(r.analyze_int_lo95) > 0):
             raise ValueError(f"CI method flip detected: {r}")
         max_ci_diff = max(max_ci_diff, abs(float(r.diff_lo)), abs(float(r.diff_hi)))
 
     return (
-        f"Verified unified 1-seed Kaggle (sklearn 1.6.1) RF_fixed + B2_verified multinomial suite ({ci_count} unadjusted 95% CIs, "
+        f"Verified standardized Kaggle sklearn 1.6.1 RF_fixed (3-seed F3id; 1-seed F2/F3name ablation) + B2_verified multinomial suite ({ci_count} unadjusted 10,000-rep 95% CIs, "
         f"18/18 RF vs B2_verified negative pairs, Phase I & II Thuany_loc_3seed parity, "
-        f"4-file re-run F3id parity (local sklearn 1.9.1 vs Kaggle 1.6.1: max |pred diff| = {max_pred_diff:.2e} s; remaining 14 files run only on Kaggle 1.6.1), "
-        f"max multinomial-vs-integers CI diff = {max_ci_diff:.4f} min, 0 flips)."
+        f"4-file seed=42 parity max |pred diff| = {max_pred_diff:.2e} s, "
+        f"max 1-seed multinomial-vs-integers CI diff = {max_ci_diff:.4f} min, 0 flips)."
     )
 
 
@@ -1144,14 +1202,13 @@ def render_verified_supplement_tables(report: str, data: dict[str, Any]) -> str:
     contrasts = data["rf_var_contrasts"]
     rf_vs_other = data["rf_vs_thuany_cb"]
 
-    # Table 6: Checkpoint MAE and progression gains for B2_verified and 1-seed RF_fixed
+    # Table 6: Checkpoint MAE and progression gains for B2_verified and RF_fixed (3-seed F3id; 1-seed F2/F3name ablation)
     t6_rows: list[tuple[str, int, Any, str]] = []
     for r in b2_gains.itertuples(index=False):
         t6_rows.append((r.period, 0, r, "Primary"))
     order_var = {"F2": 1, "F3id": 2, "F3name": 3}
     for r in rf_gains.itertuples(index=False):
-        note = "Primary (1-seed)" if r.period == "I" or r.variant != "F3name" else "Primary (1-seed; 0% II fit match)"
-        t6_rows.append((r.period, order_var[r.variant], r, note))
+        t6_rows.append((r.period, order_var[r.variant], r, str(r.evidence_tier)))
     t6_rows.sort(key=lambda item: (item[0], item[1]))
     t6_lines = [
         "| Phase | Model / Variant | Entries (Races) | C0 MAE | C1 MAE | C2 MAE | Swim gain [95% CI] | Bike gain [95% CI] | Bike minus swim [95% CI] | Evidence Tier |",
@@ -1183,7 +1240,7 @@ def render_verified_supplement_tables(report: str, data: dict[str, Any]) -> str:
             for v in ("RF_F2", "RF_F3id", "RF_F3name"):
                 row = b2_idx.loc[(period, cp, v)]
                 cells.append(f"{_fmt_signed_ci(row['delta_rf_minus_b2'], row['lo95'], row['hi95'])} ({row['skill_pct']:.2f}%)")
-            cells.append("Primary (1-seed)" if period == "I" else "Primary (1-seed; 0% II F3name match)")
+            cells.append("F3id: Primary (3-seed); F2/F3name: Ablation (1-seed)" if period == "I" else "F3id: Primary (3-seed); F2/F3name: Ablation (1-seed; 0% II F3name match)")
             t7_lines.append("| " + " | ".join(cells) + " |")
     report = _replace_marker_block(report, TABLE7_START, TABLE7_END, t7_lines, "Table 7")
 
@@ -1209,14 +1266,14 @@ def render_verified_supplement_tables(report: str, data: dict[str, Any]) -> str:
             if period == "II" and cp == "C0":
                 tier = "Exploratory (`F3id − F2` unadjusted; 0% II F3name match)"
             elif nonzero_names:
-                tier = "Primary (`F3id − F2` null); Exploratory on `" + ", ".join(nonzero_names) + "`"
+                tier = "Primary (`F3id − F2` 3v1 null); Exploratory on `" + ", ".join(nonzero_names) + "`"
             else:
-                tier = "Primary (1-seed, null)" if period == "I" else "Primary (`F3id − F2` null); 0% II F3name match"
+                tier = "Primary (3-seed vs 1-seed, null)" if period == "I" else "Primary (`F3id − F2` 3v1 null); 0% II F3name match"
             cells.append(tier)
             t8_lines.append("| " + " | ".join(cells) + " |")
     report = _replace_marker_block(report, TABLE8_START, TABLE8_END, t8_lines, "Table 8")
 
-    # Table 9: Exploratory 1-seed RF_fixed vs 3-seed Thuany_loc and CatBoost (24 rows -> 6 rows)
+    # Table 9: Cross-family benchmark: 3-seed RF_F3id & 1-seed RF_F2 vs 3-seed Thuany_loc and CatBoost (24 rows -> 6 rows)
     oth_idx = rf_vs_other.set_index(["period", "checkpoint", "rf_model", "other_model"])
     if not oth_idx.index.is_unique:
         raise ValueError("Duplicate index in rf_vs_thuany_cb_verified_multinomial.csv")
@@ -1239,7 +1296,7 @@ def render_verified_supplement_tables(report: str, data: dict[str, Any]) -> str:
                 if not bool(row["ci_contains_zero"]):
                     s += " *"
                 cells.append(s)
-            cells.append("Exploratory (1-seed vs 3-seed)")
+            cells.append("F3id: Primary (3v3); F2: Exploratory (1v3)")
             t9_lines.append("| " + " | ".join(cells) + " |")
     return _replace_marker_block(report, TABLE9_START, TABLE9_END, t9_lines, "Table 9")
 
@@ -1252,6 +1309,7 @@ def validate_all(
     niko_df: pd.DataFrame,
     lit_df: pd.DataFrame,
     qc_df: pd.DataFrame,
+    ablation_df: pd.DataFrame,
     location_df: pd.DataFrame,
 ) -> dict[str, Any]:
     checks: list[dict[str, Any]] = []
@@ -1261,7 +1319,7 @@ def validate_all(
         if not passed:
             raise AssertionError(f"RQ1 validation failed [{name}]: {detail}")
 
-    # 1. Locked cohort sizes, design_lock_reference parity, and ID hashes
+    # 1. Locked historical cohort integrity AND standardized location_id cohort / SHA-256 alignment
     lock_ref = data["lock_ref"]
     lock_ok = (
         lock_ref.get("version") == "IRONMAN-70.3-V2-V24-1"
@@ -1273,6 +1331,12 @@ def validate_all(
     v2_tab = data["tables_rq1"]
     ci_tab = data["ci_dmae"]
     b2_tab = data["b2_check"]
+    loc_cfg = data["v2_loc_cfg"]
+    v2_loc_tab = data["v2_loc_metrics"]
+    v2_loc_ci = data["v2_loc_ci"]
+    tm_tiers = data["thuany_rq2_tiers"]
+    tm_ver = tm_tiers[tm_tiers["tier"] == "verified_overall"]
+
     dim_ok = True
     for ev, exp in EXPECTED_DIMS.items():
         lock_ev = lock_ref["sample_ids"][ev]
@@ -1297,18 +1361,46 @@ def validate_all(
             and (sub_tm["id_sha256"] == exp["id_sha256"]).all()
         ):
             dim_ok = False
-    niko_pass = all(c["status"] == "passed" and c["test_truth_matches_v28"] and c["test_keys_match_v25"] for c in data["niko_cfg"]["combinations"])
-    rec("cohort_and_sha256_alignment", lock_ok and dim_ok and niko_pass, "Locked Phase I (125,912 / 127) and Phase II (329,366 / 258) dimensions, design_lock_reference.json protocol/hashes, SHA-256 IDs, and V28 Nikolaidis key/label checks verified.")
 
-    # 2. Cross-table parity with final_rq1_numbers.csv and final_numbers.json
+    ver_ok = True
+    for ev, vexp in VERIFIED_DIMS.items():
+        cfg_ev = loc_cfg["verified_cohorts"][ev]
+        if (
+            cfg_ev["test_rows"] != vexp["rows"]
+            or cfg_ev["test_races"] != vexp["races"]
+            or cfg_ev["test_id_sha256"] != vexp["id_sha256"]
+            or cfg_ev["fit_rows"] != vexp["fit_rows"]
+            or cfg_ev["fit_races"] != vexp["fit_races"]
+        ):
+            ver_ok = False
+        sub_loc = v2_loc_tab[v2_loc_tab["evaluation"] == ev]
+        sub_lci = v2_loc_ci[v2_loc_ci["evaluation"] == ev]
+        sub_tmv = tm_ver[tm_ver["split"] == ev]
+        if not (
+            (pd.to_numeric(sub_loc["rows"]) == vexp["rows"]).all()
+            and (pd.to_numeric(sub_loc["races"]) == vexp["races"]).all()
+            and (sub_loc["id_sha256"] == vexp["id_sha256"]).all()
+            and (pd.to_numeric(sub_lci["rows"]) == vexp["rows"]).all()
+            and (sub_lci["id_sha256"] == vexp["id_sha256"]).all()
+            and (pd.to_numeric(sub_tmv["n_test"]) == vexp["rows"]).all()
+            and (sub_tmv["id_sha256"] == vexp["id_sha256"]).all()
+        ):
+            ver_ok = False
+
+    niko_pass = all(c["status"] == "passed" and c["test_truth_matches_v28"] and c["test_keys_match_v25"] for c in data["niko_cfg"]["combinations"])
+    rec("cohort_and_sha256_alignment", lock_ok and dim_ok and ver_ok and niko_pass, "Standardized location_id cohorts (Phase I: 125,912 / 127; Phase II: 323,319 / 257 verified), locked historical full cohorts (329,366 / 258), SHA-256 IDs, and V28 Nikolaidis key/label checks verified.")
+
+    # 2. Cross-table & eventlocation ablation parity
     fq1 = data["final_rq1"]
     max_fq1_diff = 0.0
+    hist_idx = v2_tab.assign(mae_minutes=pd.to_numeric(v2_tab["mae_minutes"], errors="coerce")).set_index(["evaluation", "checkpoint", "model"])
     for r in fq1.itertuples(index=False):
         ev, cp = r.evaluation, r.checkpoint
         for mod in ["B2", "CB_point", "Hier", "LR", "RF_fixed", "RF_tuned", "q50"]:
-            val_m = float(metrics_df[(metrics_df["evaluation"] == ev) & (metrics_df["checkpoint"] == cp) & (metrics_df["model"] == mod)]["mae_minutes"].iloc[0])
-            max_fq1_diff = max(max_fq1_diff, abs(val_m - float(getattr(r, mod))))
-    rec("v2_table_parity", max_fq1_diff < 1e-12, f"Max |MAE diff| between tables_rq1_final.csv and final_rq1_numbers.csv = {max_fq1_diff:.3e} min.")
+            val_h = float(hist_idx.loc[(ev, cp, mod), "mae_minutes"])
+            max_fq1_diff = max(max_fq1_diff, abs(val_h - float(getattr(r, mod))))
+    ab_ok = len(ablation_df) == 48 and np.isfinite(ablation_df["delta_locid_minus_eventloc"]).all()
+    rec("v2_table_and_ablation_parity", max_fq1_diff < 1e-12 and ab_ok, f"Locked historical tables_rq1_final vs final_rq1_numbers max |MAE diff| = {max_fq1_diff:.3e} min; 48/48 eventlocation vs location_id ablation rows verified.")
 
     # 3. Checkpoint delta arithmetic consistency
     max_delta_err = 0.0
@@ -1317,49 +1409,53 @@ def validate_all(
         max_delta_err = max(max_delta_err, abs(calc - r.delta_mae_minutes))
         if pd.notna(r.ci95_lower_minutes):
             assert r.ci95_lower_minutes <= r.delta_mae_minutes <= r.ci95_upper_minutes
-    rec("checkpoint_delta_arithmetic", max_delta_err < 1e-12, f"Max checkpoint transition arithmetic diff = {max_delta_err:.3e} min across V2, Thuany, and Nikolaidis.")
+    rec("checkpoint_delta_arithmetic", max_delta_err < 1e-12, f"Max checkpoint transition arithmetic diff = {max_delta_err:.3e} min across standardized V2, RF_Thuany (paired CIs), and Nikolaidis.")
 
-    # 4. Ranking & T-group leader parity with final_numbers.json
+    # 4. Ranking parity (standardized location_id 10k CIs + historical lock check)
     fn_leaders = {(x["evaluation"], x["checkpoint"]): (x["model"], float(x["mae_minutes"])) for x in data["final_numbers"]["rq1_leaders"]}
-    rank_ok = True
-    for r in rankings_df[rankings_df["ranking_scope"] == "primary_T_group"].itertuples(index=False):
-        exp_m, exp_v = fn_leaders[(r.evaluation, r.checkpoint)]
-        if r.rank1_model != exp_m or abs(r.rank1_mae_minutes - exp_v) > 1e-12:
-            rank_ok = False
-    rec("leader_parity_final_numbers_json", rank_ok, "Primary T-group leaders match final_numbers.json rq1_leaders exactly.")
+    hist_t = v2_tab[v2_tab["model"].isin(T_MODELS)].assign(mae_minutes=pd.to_numeric(v2_tab["mae_minutes"], errors="coerce"))
+    hist_rank_ok = True
+    for (ev, cp), (exp_m, exp_v) in fn_leaders.items():
+        top = hist_t[(hist_t["evaluation"] == ev) & (hist_t["checkpoint"] == cp)].sort_values("mae_minutes").iloc[0]
+        if top["model"] != exp_m or abs(float(top["mae_minutes"]) - exp_v) > 1e-12:
+            hist_rank_ok = False
+    new_rank_ok = len(rankings_df) == 12 and rankings_df["ci95_lower_minutes"].notna().all() and rankings_df["ci95_upper_minutes"].notna().all()
+    for r in rankings_df.itertuples(index=False):
+        margin = -float(r.margin_rank2_minus_rank1_minutes)
+        lo_m, hi_m = -float(r.ci95_upper_minutes), -float(r.ci95_lower_minutes)
+        if not (lo_m <= margin <= hi_m and bool(r.ci_excludes_zero) == (float(r.ci95_lower_minutes) > 0 or float(r.ci95_upper_minutes) < 0)):
+            new_rank_ok = False
+    rec("leader_parity_and_rankings", hist_rank_ok and new_rank_ok, "All 12 standardized location_id rankings (6 all-6 learned + 6 primary T-group) include verified 10,000-rep paired CIs; locked final_numbers.json historical leaders also verified.")
 
-    # 5. Thuany comparison & C1 unseen diagnostics parity
+    # 5. Thuany verified 323,319 parity & 10k paired CIs
     max_th_err = 0.0
-    for r in data["thuany_comp"].itertuples(index=False):
-        v2_m = float(metrics_df[(metrics_df["evaluation"] == r.split) & (metrics_df["checkpoint"] == r.checkpoint) & (metrics_df["model"] == r.v2_model)]["mae_minutes"].iloc[0])
-        max_th_err = max(max_th_err, abs(v2_m - float(r.v2_mae)))
+    th_rows = lit_df[lit_df["literature_baseline"] == "Thuany_2025_RF"]
+    for r in th_rows.itertuples(index=False):
+        th_m = float(metrics_df[(metrics_df["evaluation"] == r.evaluation) & (metrics_df["checkpoint"] == r.checkpoint) & (metrics_df["model"] == "RF_Thuany")]["mae_minutes"].iloc[0])
+        v2_m = float(metrics_df[(metrics_df["evaluation"] == r.evaluation) & (metrics_df["checkpoint"] == r.checkpoint) & (metrics_df["model"] == r.v2_model)]["mae_minutes"].iloc[0])
+        max_th_err = max(max_th_err, abs(th_m - r.baseline_mae_minutes), abs(v2_m - r.v2_mae_minutes), abs((v2_m - th_m) - r.delta_mae_v2_minus_baseline))
+        assert r.ci95_lower_minutes <= r.delta_mae_v2_minus_baseline <= r.ci95_upper_minutes
     c1_diag = data["thuany_c1_diag"]
     c1_combos = {(r.split, r.location_feature, r.unseen_mode) for r in c1_diag.itertuples(index=False)}
-    expected_c1_combos = {
-        (ev, feat, mode)
-        for ev in EVALUATIONS
-        for feat in ("eventlocation", "location_id")
-        for mode in ("zero", "max_rank_plus_1")
-    }
-    thuany_ok = max_th_err < 1e-12 and len(c1_diag) == 8 and c1_combos == expected_c1_combos
-    rec("thuany_v2_parity", thuany_ok, f"Max |V2 MAE diff| between tables_rq1_final.csv and thuany comparison_vs_v2.csv = {max_th_err:.3e} min; 8/8 C1 unseen diagnostic combos verified.")
+    expected_c1_combos = {(ev, feat, mode) for ev in EVALUATIONS for feat in ("eventlocation", "location_id") for mode in ("zero", "max_rank_plus_1")}
+    thuany_ok = max_th_err < 1e-12 and len(th_rows) == 42 and len(c1_diag) == 8 and c1_combos == expected_c1_combos
+    rec("thuany_v2_parity", thuany_ok, f"Max |MAE / delta diff| for paired verified Thuany_loc (125,912 / 323,319) across 42 rows = {max_th_err:.3e} min; 8/8 C1 unseen diagnostic combos verified.")
 
-    # 6. Nikolaidis comparison parity
+    # 6. Nikolaidis verified parity
     max_nk_err = 0.0
     for r in niko_df.itertuples(index=False):
         lr_v2 = float(metrics_df[(metrics_df["evaluation"] == r.evaluation) & (metrics_df["checkpoint"] == r.checkpoint) & (metrics_df["model"] == "LR")]["mae_minutes"].iloc[0])
-        max_nk_err = max(max_nk_err, abs(lr_v2 - float(r.mae_lr_v2_minutes)), abs((lr_v2 - r.mae_nikolaidis_minutes) - r.delta_mae_lr_minus_nikolaidis))
+        nk_v = float(metrics_df[(metrics_df["evaluation"] == r.evaluation) & (metrics_df["checkpoint"] == r.checkpoint) & (metrics_df["model"] == "Nikolaidis_2023")]["mae_minutes"].iloc[0])
+        max_nk_err = max(max_nk_err, abs(lr_v2 - float(r.mae_lr_v2_minutes)), abs(nk_v - float(r.mae_nikolaidis_minutes)), abs((lr_v2 - nk_v) - r.delta_mae_lr_minus_nikolaidis))
         assert r.ci95_lower_minutes <= r.delta_mae_lr_minus_nikolaidis <= r.ci95_upper_minutes
-    rec("nikolaidis_lr_parity", max_nk_err < 1e-12, f"Max |LR MAE / delta diff| vs Nikolaidis comparison CSV = {max_nk_err:.3e} min.")
+    coef_ok = set(loc_cfg["nikolaidis_verified_coefficients"].keys()) == {"I_C1", "I_C2", "II_C1", "II_C2"}
+    rec("nikolaidis_lr_parity", max_nk_err < 1e-12 and coef_ok, f"Max |LR / Nikolaidis MAE / delta diff| on verified cohorts = {max_nk_err:.3e} min; all 4 verified OLS fits recorded.")
 
-    # 7. QC-144 sensitivity bounds
+    # 7. Verified QC-144 sensitivity bounds
     max_qc = float(qc_df["mae_change"].abs().max())
-    qc_dec = data["qc_decision"]
-    qc_pairs = data["qc_pairs"]
+    qc_dec = loc_cfg["qc144_decision"]
     t_rank_flips = int((qc_df["T_rank_changed"].astype(str).str.lower() == "true").sum())
     p_rank_flips = int((qc_df["P_rank_changed"].astype(str).str.lower() == "true").sum())
-    pair_sign_flips = int((qc_pairs["sign_changed"].astype(str).str.lower() == "true").sum())
-    pair_order_flips = int((qc_pairs["delta_order_changed"].astype(str).str.lower() == "true").sum())
     qc_ok = (
         max_qc < 0.03
         and not qc_dec["report_both"]
@@ -1369,22 +1465,27 @@ def validate_all(
         and qc_dec["P_rank_changes"] == 0
         and t_rank_flips == 0
         and p_rank_flips == 0
-        and pair_sign_flips == 0
-        and pair_order_flips == 0
     )
     rec(
         "qc144_sensitivity",
         qc_ok,
         (
-            f"Max RQ1 QC-144 |MAE shift| = {max_qc:.6f} min (< 0.1 min), "
+            f"Max verified location_id QC-144 |MAE shift| = {max_qc:.6f} min (< 0.03 min), "
             "0 sign_changes, 0 pair_order_changes, 0 T_rank_changes, 0 P_rank_changes."
         ),
     )
 
+    # 8. PR #12 location gains & CB_point parity
     validate_location_gains(location_df)
+    cb_loc_err = 0.0
+    for ev in EVALUATIONS:
+        for cp, idx_cp in [("C0", 0), ("C1", 1), ("C2", 2)]:
+            cb_val = float(metrics_df[(metrics_df["evaluation"] == ev) & (metrics_df["checkpoint"] == cp) & (metrics_df["model"] == "CB_point")]["mae_minutes"].iloc[0])
+            cb_loc_err = max(cb_loc_err, abs(cb_val - LOCATION_MAES[(ev, "F3")][idx_cp]))
+    if cb_loc_err >= 1e-6:
+        raise AssertionError(f"CB_point location_id parity failed: max diff = {cb_loc_err}")
     rec("location_checkpoint_gains", True,
-        "Four Table 5 cohorts, twelve locked pooled MAEs (tolerance 0.000001 min), "
-        "paired gain arithmetic and confidence intervals agree.")
+        f"Four Table 5 cohorts verified; new standardized CB_point matches 6-decimal PR #12 Table 5 LOCATION_MAES with max diff = {cb_loc_err:.3e} min.")
 
     verified_msg = validate_verified_multinomial_supplement(data)
     rec("rf_verified_multinomial_parity", True, verified_msg)
@@ -1411,6 +1512,7 @@ def main() -> None:
     rankings_df = build_same_checkpoint_rankings_table(data, metrics_df)
     niko_df, lit_df = build_literature_comparison_tables(data, metrics_df)
     qc_df = build_qc144_table(data)
+    ablation_df = build_eventlocation_ablation_table(data, metrics_df)
 
     location_csv = TABLES_DIR / "rq1_location_gains.csv"
     report_path = RQ1_DIR / "RQ1_REPORT.md"
@@ -1420,13 +1522,12 @@ def main() -> None:
             pd.testing.assert_frame_equal(pd.read_csv(location_csv), location_df, atol=1e-10, rtol=0)
     else:
         location_df = pd.read_csv(location_csv)
-    report = validate_all(data, metrics_df, deltas_df, rankings_df, niko_df, lit_df, qc_df, location_df)
+    report = validate_all(data, metrics_df, deltas_df, rankings_df, niko_df, lit_df, qc_df, ablation_df, location_df)
     original = report_path.read_text(encoding="utf-8")
     rendered = render_location_table(original, location_df)
     rendered = render_verified_supplement_tables(rendered, data)
     if args.validate_only and original != rendered:
         raise ValueError("Table 5-9 report block is stale. Rebuild with run_rq1_report.py.")
-
 
     if not args.validate_only:
         if args.location_handoff:
@@ -1439,7 +1540,8 @@ def main() -> None:
         write_csv(niko_df, TABLES_DIR / "rq1_nikolaidis_reconciled.csv")
         write_csv(lit_df, TABLES_DIR / "rq1_literature_baselines_comparison.csv")
         write_csv(qc_df, TABLES_DIR / "rq1_qc144_sensitivity.csv")
-        figs = make_figures(metrics_df, deltas_df, rankings_df, niko_df, data["ci_dmae"])
+        write_csv(ablation_df, TABLES_DIR / "rq1_eventlocation_vs_location_id_ablation.csv")
+        figs = make_figures(metrics_df, deltas_df, rankings_df, niko_df, data["v2_loc_ci"])
         report["figures_generated"] = figs
         write_json(report, TABLES_DIR / "rq1_validation_checks.json")
     print(json.dumps(report, indent=2))

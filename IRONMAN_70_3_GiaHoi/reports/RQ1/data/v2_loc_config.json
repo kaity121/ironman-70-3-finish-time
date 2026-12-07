@@ -1,0 +1,74 @@
+{
+  "protocol": "IRONMAN-70.3-V2-V24-1 (standardized location_id on verified cohorts)",
+  "environment": {
+    "python": "3.13.18",
+    "sklearn": "1.6.1",
+    "pandas": "2.3.3",
+    "numpy": "2.1.3",
+    "pyarrow": "23.0.1",
+    "catboost": "1.2.10",
+    "platform": "Kaggle CPU (Linux-6.18.55+-x86_64-with-glibc2.39)"
+  },
+  "verified_cohorts": {
+    "I": {
+      "fit_rows": 494618,
+      "fit_races": 439,
+      "test_rows": 125912,
+      "test_races": 127,
+      "test_id_sha256": "5fa6eecef84a25bcced78e5e99ac528ca45f3b4ea53047b5a28e517a43f8d56b"
+    },
+    "II": {
+      "fit_rows": 696396,
+      "fit_races": 642,
+      "test_rows": 323319,
+      "test_races": 257,
+      "test_id_sha256": "a83567c6c588e7d3e846d6f02d2c7118a5fdb984642e490b520b529120f7d0a3"
+    }
+  },
+  "bootstrap": {
+    "iterations": 10000,
+    "seed": 42,
+    "unit": "raceid within eventyear",
+    "method": "rng.multinomial + np.quantile"
+  },
+  "qc144_decision": {
+    "excluded_from_sensitivity": 144,
+    "max_abs_mae_change": 0.026013229502567,
+    "sign_changes": 0,
+    "pair_order_changes": 0,
+    "T_rank_changes": 0,
+    "P_rank_changes": 0,
+    "report_both": false
+  },
+  "nikolaidis_verified_coefficients": {
+    "I_C1": {
+      "variable": "swimtime",
+      "fit_rows": 494618,
+      "intercept": 12207.618772502166,
+      "slope": 3.8496192353061405
+    },
+    "I_C2": {
+      "variable": "biketime",
+      "fit_rows": 494618,
+      "intercept": 839.25530923509,
+      "slope": 1.9027426441727735
+    },
+    "II_C1": {
+      "variable": "swimtime",
+      "fit_rows": 696396,
+      "intercept": 12051.108304288742,
+      "slope": 3.909731411258866
+    },
+    "II_C2": {
+      "variable": "biketime",
+      "fit_rows": 696396,
+      "intercept": 846.1672473713807,
+      "slope": 1.9032991858785795
+    }
+  },
+  "pr12_cb_point_parity_diff_max": 0.0,
+  "parquets_verified": {
+    "main_location_id": 100,
+    "ablation_f2_f3name": 12
+  }
+}
