@@ -1,0 +1,149 @@
+{
+  "reference_doi": "10.1038/s41598-023-38181-y",
+  "estimator": "sklearn.linear_model.LinearRegression",
+  "sklearn_version": "1.9.0",
+  "fit_intercept": true,
+  "windows": {
+    "I": {
+      "fit": [
+        2004,
+        2016
+      ],
+      "test": [
+        2019,
+        2020
+      ]
+    },
+    "II": {
+      "fit": [
+        2004,
+        2018
+      ],
+      "test": [
+        2021,
+        2023
+      ]
+    }
+  },
+  "cohort_selection": "resultid, raceid, eventyear from split_roles.csv",
+  "target": "FinishTime",
+  "input_unit": "seconds",
+  "target_unit": "seconds",
+  "prediction_unit": "seconds",
+  "prediction": "intercept + slope * split_seconds",
+  "lr_routing_source": "D:\\2.IT\\2.prj_school\\1.Ironman\\4_Bổ sung\\V24_V40\\scripts\\score_locked.py",
+  "lr_training_source": "D:\\2.IT\\2.prj_school\\1.Ironman\\4_Bổ sung\\V24_V40\\scripts\\locked_eval.py",
+  "design_lock": "D:\\2.IT\\2.prj_school\\1.Ironman\\4_Bổ sung\\V24_V40\\out\\design_lock_v2.json",
+  "design_lock_sha256": "15bb1397c7175ecdde2bdbbdedf95b561d330ca7192127935799fd296c8d9231",
+  "manifest_sources": {
+    "D:\\2.IT\\2.prj_school\\1.Ironman\\4_Bổ sung\\V06_V15\\work_v2\\out\\sample_master.csv": {
+      "rows": 1152658,
+      "sha256": "edd6288fa669705a7b2e018b4a8c7ee78c685001385e7cb5e57bec5d9b828c0f"
+    },
+    "D:\\2.IT\\2.prj_school\\1.Ironman\\4_Bổ sung\\V06_V15\\work_v2\\out\\split_roles.csv": {
+      "rows": 1152658,
+      "sha256": "8ae36781807489644f592e13fe9da9d2fc923b6dfeb4c855ee8ccf53603f1f57"
+    }
+  },
+  "v29_table": "D:\\2.IT\\2.prj_school\\1.Ironman\\4_Bổ sung\\V24_V40\\V29\\tables_rq1_final.csv",
+  "v28_audit": "D:\\2.IT\\2.prj_school\\1.Ironman\\4_Bổ sung\\V24_V40\\out\\v28_prediction_checks.csv",
+  "v28_truth": "D:\\2.IT\\2.prj_school\\1.Ironman\\4_Bổ sung\\V24_V40\\out\\locked_scoring_labels.parquet",
+  "combinations": [
+    {
+      "period": "I",
+      "checkpoint": "post-swim",
+      "input_variable": "SwimTime",
+      "fit_rows": 495489,
+      "test_rows": 125912,
+      "lr_prediction_file": "D:\\2.IT\\2.prj_school\\1.Ironman\\4_Bổ sung\\V24_V40\\cache\\V25\\I_C1_LR_F3_42.parquet",
+      "lr_config": "D:\\2.IT\\2.prj_school\\1.Ironman\\4_Bổ sung\\V24_V40\\cache\\V25\\I_C1_LR_F3_42.json",
+      "fit_id_sha256": "f11bcdb5e46157e19a96cf131b1bd0c498c786a24eacb2a061c5aad537c88f9a",
+      "test_id_sha256": "5fa6eecef84a25bcced78e5e99ac528ca45f3b4ea53047b5a28e517a43f8d56b",
+      "fit_races": 440,
+      "test_races": 127,
+      "fit_ids_match_v24_v25": true,
+      "test_keys_match_v25": true,
+      "test_truth_matches_v28": true,
+      "prediction_file": "predictions_I_post-swim.parquet",
+      "prediction_sha256": "df2a8e2612045a84e9e4e541f70347c69ba597b98b5d3071f79205f283a85b0b",
+      "prediction_rows": 125912,
+      "duplicate_or_missing_test_ids": 0,
+      "missing_predictions": 0,
+      "saved_finish_and_split_match": true,
+      "max_formula_delta_seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "period": "I",
+      "checkpoint": "post-bike",
+      "input_variable": "BikeTime",
+      "fit_rows": 495489,
+      "test_rows": 125912,
+      "lr_prediction_file": "D:\\2.IT\\2.prj_school\\1.Ironman\\4_Bổ sung\\V24_V40\\cache\\V25\\I_C2_LR_F3_42.parquet",
+      "lr_config": "D:\\2.IT\\2.prj_school\\1.Ironman\\4_Bổ sung\\V24_V40\\cache\\V25\\I_C2_LR_F3_42.json",
+      "fit_id_sha256": "f11bcdb5e46157e19a96cf131b1bd0c498c786a24eacb2a061c5aad537c88f9a",
+      "test_id_sha256": "5fa6eecef84a25bcced78e5e99ac528ca45f3b4ea53047b5a28e517a43f8d56b",
+      "fit_races": 440,
+      "test_races": 127,
+      "fit_ids_match_v24_v25": true,
+      "test_keys_match_v25": true,
+      "test_truth_matches_v28": true,
+      "prediction_file": "predictions_I_post-bike.parquet",
+      "prediction_sha256": "3ee9b5f8950a6e51f5e7d3ded492e60f7d5dee1dbf56dceba9ae3c5e50b5e367",
+      "prediction_rows": 125912,
+      "duplicate_or_missing_test_ids": 0,
+      "missing_predictions": 0,
+      "saved_finish_and_split_match": true,
+      "max_formula_delta_seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "period": "II",
+      "checkpoint": "post-swim",
+      "input_variable": "SwimTime",
+      "fit_rows": 697267,
+      "test_rows": 329366,
+      "lr_prediction_file": "D:\\2.IT\\2.prj_school\\1.Ironman\\4_Bổ sung\\V24_V40\\cache\\V25\\II_C1_LR_F3_42.parquet",
+      "lr_config": "D:\\2.IT\\2.prj_school\\1.Ironman\\4_Bổ sung\\V24_V40\\cache\\V25\\II_C1_LR_F3_42.json",
+      "fit_id_sha256": "5a027429241a4adbe3c4e327b78869e26445603f690c823d2f7f0600d982c509",
+      "test_id_sha256": "1768a6cff9155648d155f82e9ba0d67ec494e12c63e533fe8f5989fb97372893",
+      "fit_races": 643,
+      "test_races": 258,
+      "fit_ids_match_v24_v25": true,
+      "test_keys_match_v25": true,
+      "test_truth_matches_v28": true,
+      "prediction_file": "predictions_II_post-swim.parquet",
+      "prediction_sha256": "f3f7f6ae6836ca68b6b739d4f9db1cf2a98a148feff31b40411f7ce965b9680b",
+      "prediction_rows": 329366,
+      "duplicate_or_missing_test_ids": 0,
+      "missing_predictions": 0,
+      "saved_finish_and_split_match": true,
+      "max_formula_delta_seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "period": "II",
+      "checkpoint": "post-bike",
+      "input_variable": "BikeTime",
+      "fit_rows": 697267,
+      "test_rows": 329366,
+      "lr_prediction_file": "D:\\2.IT\\2.prj_school\\1.Ironman\\4_Bổ sung\\V24_V40\\cache\\V25\\II_C2_LR_F3_42.parquet",
+      "lr_config": "D:\\2.IT\\2.prj_school\\1.Ironman\\4_Bổ sung\\V24_V40\\cache\\V25\\II_C2_LR_F3_42.json",
+      "fit_id_sha256": "5a027429241a4adbe3c4e327b78869e26445603f690c823d2f7f0600d982c509",
+      "test_id_sha256": "1768a6cff9155648d155f82e9ba0d67ec494e12c63e533fe8f5989fb97372893",
+      "fit_races": 643,
+      "test_races": 258,
+      "fit_ids_match_v24_v25": true,
+      "test_keys_match_v25": true,
+      "test_truth_matches_v28": true,
+      "prediction_file": "predictions_II_post-bike.parquet",
+      "prediction_sha256": "7aae1584785acf918fb6c727d22db82dabafca15563e1ad1812adb9b5729297c",
+      "prediction_rows": 329366,
+      "duplicate_or_missing_test_ids": 0,
+      "missing_predictions": 0,
+      "saved_finish_and_split_match": true,
+      "max_formula_delta_seconds": 0.0,
+      "status": "passed"
+    }
+  ]
+}

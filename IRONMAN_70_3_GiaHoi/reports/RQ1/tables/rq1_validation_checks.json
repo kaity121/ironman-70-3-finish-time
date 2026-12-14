@@ -1,0 +1,60 @@
+{
+  "overall_status": "PASS",
+  "checks_passed": 9,
+  "checks_total": 9,
+  "baseline_sources_used": {
+    "thuany": "rq1_verified_snapshot",
+    "nikolaidis": "rq1_verified_snapshot"
+  },
+  "checks": [
+    {
+      "check": "cohort_and_sha256_alignment",
+      "status": "PASS",
+      "detail": "Standardized location_id cohorts (125,912 / 127 I; 323,319 / 257 II), 112-file manifest (100 main + 12 F2/F3name, sklearn 1.6.1, catboost 1.2.10), lock_ref hashes/hyperparams, SHA-256 IDs, and V28 Nikolaidis checks verified."
+    },
+    {
+      "check": "v2_table_and_ablation_parity",
+      "status": "PASS",
+      "detail": "Locked historical tables_rq1_final vs final_rq1_numbers max |MAE diff| = 3.553e-15 min; 48/48 eventlocation vs location_id ablation rows verified (Phase II flagged cross-cohort)."
+    },
+    {
+      "check": "checkpoint_delta_arithmetic",
+      "status": "PASS",
+      "detail": "Max checkpoint transition arithmetic diff = 1.421e-14 min across standardized V2, RF_Thuany (paired CIs), and Nikolaidis."
+    },
+    {
+      "check": "leader_parity_and_rankings",
+      "status": "PASS",
+      "detail": "All 12 standardized location_id rankings (6 all-6 learned + 6 primary T-group) include verified 10,000-rep paired CIs; locked final_numbers.json historical leaders also verified."
+    },
+    {
+      "check": "thuany_v2_parity",
+      "status": "PASS",
+      "detail": "Max |MAE / delta diff| for paired verified Thuany_loc (125,912 / 323,319) across 42 rows = 9.326e-15 min; 8/8 C1 unseen diagnostic combos verified."
+    },
+    {
+      "check": "nikolaidis_lr_parity",
+      "status": "PASS",
+      "detail": "Max |LR / Nikolaidis MAE / delta diff| on verified cohorts = 2.054e-15 min; all 4 verified OLS fits recorded."
+    },
+    {
+      "check": "qc144_sensitivity",
+      "status": "PASS",
+      "detail": "Max verified location_id QC-144 |MAE shift| = 0.026013 min (< 0.03 min), 0 sign_changes, 0 pair_order_changes (48 pairs checked), 0 T_rank_changes, 0 P_rank_changes."
+    },
+    {
+      "check": "location_checkpoint_gains",
+      "status": "PASS",
+      "detail": "Four Table 5 cohorts verified; new standardized CB_point matches 6-decimal PR #12 Table 5 LOCATION_MAES with max diff = 4.852e-07 min."
+    },
+    {
+      "check": "rf_verified_multinomial_parity",
+      "status": "PASS",
+      "detail": "Verified standardized Kaggle sklearn 1.6.1 RF_fixed (3-seed F3id; 1-seed F2/F3name ablation) + B2_verified multinomial suite (84 unadjusted 10,000-rep 95% CIs, 18/18 RF vs B2_verified negative pairs, Phase I & II Thuany_loc_3seed parity, 4-file seed=42 parity max |pred diff| = 1.46e-11 s, max 1-seed multinomial-vs-integers CI diff = 0.0672 min, 0 flips)."
+    }
+  ],
+  "figures_generated": [
+    "fig1_rq1_mae_progression.png",
+    "fig2_rq1_checkpoint_gains_and_gaps.png"
+  ]
+}
