@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "csv_checks": {
+    "final_vs_rq3_final_rows": 36,
+    "method_deltas_verified_rows": 72,
+    "seed_rows_verified": 108,
+    "crossing_rows_verified": 36,
+    "max_crossing_rate_pct": 1.208,
+    "qc144_interval_rows": 18,
+    "qc144_max_abs_dcov_pp": 0.0244,
+    "qc144_max_abs_dwidth_min": 0.0044,
+    "qc144_max_abs_dis_min": 0.2275
+  },
+  "markdown_checks": {
+    "report_file": "reports/RQ3/RQ3_REPORT.md",
+    "table_3_1_values_verified": 168,
+    "appendix_table_1_values_verified": 72,
+    "appendix_table_2_values_verified": 216
+  }
+}
