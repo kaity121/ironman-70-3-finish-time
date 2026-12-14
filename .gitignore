@@ -2,6 +2,7 @@ __pycache__/
 .venv/
 .env
 .env.*
+!.env.example
 *.parquet
 !thuany_baseline/predictions_thuany.parquet
 predictions/
