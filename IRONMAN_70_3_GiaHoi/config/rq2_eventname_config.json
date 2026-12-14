@@ -1,0 +1,164 @@
+{
+  "schema_version": "RQ2-EventName-V2-1.0",
+  "research_question": "Does including EventName improve IRONMAN 70.3 finish-time prediction, particularly for competition names unseen in training?",
+  "parent_design_lock": {
+    "version": "IRONMAN-70.3-V2-V24-1",
+    "reference_config": "config/design_lock_reference.json",
+    "original_v24_sha256_file": "reference/original_v24.sha256"
+  },
+  "variable_standardization": {
+    "source_table": "dbo.Races (data/dao/races_rows.csv)",
+    "source_column": "eventlocation",
+    "source_column_display": "EventLocation",
+    "analytical_variable": "EventName",
+    "value_transformation": "none",
+    "rules": [
+      "Preserve raw EventLocation in upstream source files for full compatibility with frozen V24-V40 artifacts.",
+      "Use EventName consistently across RQ2 analytical datasets, tables, figures, and reports.",
+      "Do not modify cell values, strip whitespace, change capitalization, merge aliases, or drop records."
+    ]
+  },
+  "feature_families": {
+    "F2_without_EventName": [
+      "gender",
+      "ageband",
+      "eventyear",
+      "countryiso"
+    ],
+    "F3_with_EventName": [
+      "gender",
+      "ageband",
+      "eventyear",
+      "countryiso",
+      "EventName"
+    ],
+    "checkpoints": {
+      "C0": {
+        "label": "Pre-race",
+        "added_splits": []
+      },
+      "C1": {
+        "label": "After swimming",
+        "added_splits": [
+          "swimtime"
+        ]
+      },
+      "C2": {
+        "label": "After cycling",
+        "added_splits": [
+          "swimtime",
+          "biketime"
+        ]
+      }
+    }
+  },
+  "evaluation_windows": {
+    "I": {
+      "fit": [2004, 2016],
+      "calibration": [2017, 2018],
+      "test": [2019, 2020],
+      "source_regime": "Within Kaggle (2004-2020)"
+    },
+    "II": {
+      "fit": [2004, 2018],
+      "calibration": [2019, 2020],
+      "test": [2021, 2023],
+      "source_regime": "Cross-source shift: Kaggle (2004-2020) -> Endurance (2021-2023)"
+    }
+  },
+  "model_comparisons": {
+    "primary": {
+      "contrast_id": "CatBoost_With_vs_Without_EventName",
+      "left_model": "CB_point",
+      "left_label": "CatBoost (With EventName, F3)",
+      "right_model": "CB_F2",
+      "right_label": "CatBoost (Without EventName, F2)",
+      "delta_definition": "MAE_with_EventName - MAE_without_EventName",
+      "seeds": [42, 2026, 31415],
+      "units": "minutes"
+    },
+    "secondary_linear": [
+      {
+        "contrast_id": "Hier_REML_vs_OLS_Without_EventName",
+        "left_model": "Hier",
+        "left_label": "Hierarchical REML (With EventName Random Intercept)",
+        "right_model": "OLS",
+        "right_label": "OLS (Without EventName, F2)",
+        "delta_definition": "MAE_Hier - MAE_OLS",
+        "seeds": [42],
+        "units": "minutes"
+      },
+      {
+        "contrast_id": "Hier_REML_vs_LR_OneHot_EventName",
+        "left_model": "Hier",
+        "left_label": "Hierarchical REML (With EventName Random Intercept)",
+        "right_model": "LR_name",
+        "right_label": "Linear Regression (With One-Hot EventName, F3)",
+        "delta_definition": "MAE_Hier - MAE_LR_name",
+        "seeds": [42],
+        "units": "minutes"
+      }
+    ]
+  },
+  "eventname_history_tiers": {
+    "matching_rule": "Exact verbatim case-sensitive match of EventName against fit then calibration of the same evaluation period (V14 raw_tier protocol).",
+    "scoring_threshold": {
+      "min_records": 200,
+      "min_races": 20
+    },
+    "tiers": [
+      {
+        "raw_tier": "seen_fit",
+        "EventName_tier": "Seen in Training",
+        "definition": "EventName appeared in the evaluation period's training (fit) set."
+      },
+      {
+        "raw_tier": "calibration_only",
+        "EventName_tier": "Calibration-only",
+        "definition": "EventName did not appear in training (fit), but appeared in the evaluation period's calibration set."
+      },
+      {
+        "raw_tier": "new",
+        "EventName_tier": "Unseen",
+        "definition": "EventName appeared in neither training (fit) nor calibration prior to the test window."
+      },
+      {
+        "raw_tier": "unverified",
+        "EventName_tier": "Unverified (Empty)",
+        "definition": "Empty EventName string (0 records in both Evaluation I and II)."
+      }
+    ]
+  },
+  "confidence_interval_protocol": {
+    "method": "Stratified cluster percentile bootstrap (2.5% / 97.5%)",
+    "resampling_unit": "raceid within eventyear",
+    "weighting": "record-weighted ratio estimator",
+    "pairing": "paired per resultid prior to race aggregation",
+    "iterations": 10000,
+    "seed": 42
+  },
+  "source_artifacts": {
+    "location_map": "reference/results/V06_V15/location_map.csv",
+    "location_tiers": "reference/results/V06_V15/location_tiers.csv",
+    "location_tier_summary": "reference/results/V06_V15/location_tier_summary.csv",
+    "split_role_summary": "reference/results/V06_V15/split_role_summary.csv",
+    "dev_geo_deltas": "reference/results/V16_V23/dev_geo_deltas.csv",
+    "rq2_final": "reference/results/evaluation/out/rq2_final.csv",
+    "final_rq2_numbers": "reference/results/evaluation/out/final_rq2_numbers.csv",
+    "v28_prediction_checks": "reference/results/evaluation/out/v28_prediction_checks.csv",
+    "tables_rq1_final": "reference/results/evaluation/out/tables_rq1_final.csv",
+    "ci_dmae_final": "reference/results/evaluation/out/ci_dmae_final.csv",
+    "qc_sensitivity_pairs": "reference/results/evaluation/out/qc_sensitivity_pairs.csv",
+    "qc_sensitivity_final": "reference/results/evaluation/out/qc_sensitivity_final.csv",
+    "name_holdout_groups": "reference/results/evaluation/out/name_holdout_groups.csv",
+    "robustness": "reference/results/evaluation/out/robustness.csv",
+    "final_numbers": "reference/results/evaluation/out/final_numbers.json",
+    "final_numbers_v37": "reference/results/evaluation/V37_moi/out/final_numbers.json"
+  },
+  "outputs": {
+    "base_dir": "reports/RQ2",
+    "data_dir": "reports/RQ2/data",
+    "tables_dir": "reports/RQ2/tables",
+    "figures_dir": "reports/RQ2/figures"
+  }
+}

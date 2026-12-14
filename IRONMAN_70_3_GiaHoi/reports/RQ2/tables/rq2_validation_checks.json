@@ -1,0 +1,68 @@
+{
+  "status": "PASS",
+  "total_checks": 11,
+  "passed_checks": 11,
+  "checks": [
+    {
+      "check": "row_counts_preserved",
+      "passed": true,
+      "detail": "location_map=1028, location_tiers=385, name_holdout=323"
+    },
+    {
+      "check": "race_ids_preserved",
+      "passed": true,
+      "detail": "All 1,028 race IDs in map and 385 test race IDs in tiers match exactly."
+    },
+    {
+      "check": "eventname_exact_value_identity",
+      "passed": true,
+      "detail": "100% exact string identity between source eventlocation and analytical EventName across all tables."
+    },
+    {
+      "check": "no_empty_or_whitespace_diff",
+      "passed": true,
+      "detail": "0 empty EventName values; 0 leading/trailing whitespace differences."
+    },
+    {
+      "check": "tier_recomputation_and_disjointness",
+      "passed": true,
+      "detail": "Independent recomputation of V14 tier rule on EventName matches location_tiers.csv 100%; tiers are mutually exclusive with zero temporal leakage."
+    },
+    {
+      "check": "split_totals_match_design_lock",
+      "passed": true,
+      "detail": "Eval I: 125,912 rows / 127 races; Eval II: 329,366 rows / 258 races."
+    },
+    {
+      "check": "rq2_arithmetic_and_ci_consistency",
+      "passed": true,
+      "detail": "Max |MAE_left - MAE_right - Delta_MAE| = 1.34e-14; all 36 scored rows satisfy lo95 <= delta <= hi95 and exact ci_contains_zero."
+    },
+    {
+      "check": "mae_exact_parity_before_after_rename",
+      "passed": true,
+      "detail": "Zero MAE drift after EventLocation -> EventName standardization (max diff = 0.0e+00)."
+    },
+    {
+      "check": "overall_mae_matches_v28_and_rq1",
+      "passed": true,
+      "detail": "Pooled overall CB_point MAE matches tables_rq1_final.csv and v28_prediction_checks.csv (max diff = 7.11e-15)."
+    },
+    {
+      "check": "no_stale_eventlocation_columns_in_rq2_outputs",
+      "passed": true,
+      "detail": "Zero stale 'eventlocation' column headers across all standardized RQ2 datasets and tables."
+    },
+    {
+      "check": "upstream_json_bug_documented",
+      "passed": true,
+      "detail": "Confirmed and catalogued all 5 ci_contains_zero boolean serialization discrepancies in frozen final_numbers.json."
+    }
+  ],
+  "generated_figures": [
+    "fig1_rq2_catboost_delta_by_tier.png",
+    "fig2_rq2_mae_with_vs_without.png",
+    "fig3_rq2_linear_vs_catboost_contrast.png",
+    "fig4_rq2_eventname_tier_composition.png"
+  ]
+}

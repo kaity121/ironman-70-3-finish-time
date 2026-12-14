@@ -1,0 +1,62 @@
+{
+  "status": "PASS",
+  "total_checks": 10,
+  "passed_checks": 10,
+  "checks": [
+    {
+      "check": "pr8_eventname_baseline_preserved",
+      "passed": true,
+      "detail": "Original PR #8 EventName table intact (24 rows, 12 scored strata)."
+    },
+    {
+      "check": "pr12_location_branch_integrity",
+      "passed": true,
+      "detail": "24 location rows (12 scored across Eval I & II); max arithmetic diff = 9.77e-15; exact CI flags."
+    },
+    {
+      "check": "four_way_cluster_cohort_dimensions",
+      "passed": true,
+      "detail": "3 checkpoints x 85 test editions = 92,966 rows; 36 seed runs; 15 pairwise contrasts."
+    },
+    {
+      "check": "four_way_bootstrap_exact_recomputation",
+      "passed": true,
+      "detail": "Recomputed all 15 contrasts via 10,000-rep cluster bootstrap: max MAE diff=7.11e-15, delta diff=6.66e-16, CI diff=5.55e-16."
+    },
+    {
+      "check": "exact_reproduction_of_pr12_era5_branch",
+      "passed": true,
+      "detail": "Retrained F2 and F2+ERA5 match PR #12 Branch 02 mae.csv across all 3 checkpoints (max diff = 1.42e-14 min)."
+    },
+    {
+      "check": "seed_mean_mae_consistency",
+      "passed": true,
+      "detail": "3-seed mean MAE matches cluster MAE across all 12 model x checkpoint pairs (max diff = 7.11e-15)."
+    },
+    {
+      "check": "identical_fit_test_cohort_sha256",
+      "passed": true,
+      "detail": "All 4 models share identical fit_sha256 (b1a9b4936cc6...) and test_sha256 (f8152073cdf4...)."
+    },
+    {
+      "check": "retrospective_weather_properly_flagged",
+      "passed": true,
+      "detail": "All ERA5 models/contrasts explicitly flagged retrospective=True; location_id flagged prospective_available=True."
+    },
+    {
+      "check": "no_target_leakage_in_feature_config",
+      "passed": true,
+      "detail": "Zero target or post-bike split variables in base/location/weather feature lists."
+    },
+    {
+      "check": "coverage_audit_verified",
+      "passed": true,
+      "detail": "Coverage audit confirms 85/85 Eval II new-location races (92,966 rows) have 100% verified location + single-day ERA5."
+    }
+  ],
+  "generated_figures": [
+    "fig5_rq2_verified_location_delta_by_tier.png",
+    "fig6_rq2_four_way_ablation_eval2_new.png",
+    "fig7_rq2_four_way_mae_bars.png"
+  ]
+}

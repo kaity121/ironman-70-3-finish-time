@@ -1,0 +1,25 @@
+﻿evaluation,checkpoint,checkpoint_label,EventName_tier,raw_tier,test_records,test_races,unique_event_names,mae_with_EventName_minutes,mae_without_EventName_minutes,delta_mae_minutes,ci95_low_minutes,ci95_high_minutes,ci_contains_zero,id_sha256,status
+I,C0,C0 (Pre-race),Seen in Training,seen_fit,77565,72,62,35.831899937114876,36.28854188853892,-0.45664195142404385,-1.1681127931802742,0.2534332798851504,True,44bac67f9f223b52e6cfdb8f3afd5dfa1c36ed199e5c6227d95b661fca2f5140,scored
+I,C0,C0 (Pre-race),Calibration-only,calibration_only,27828,34,30,36.780290474083536,36.6298892143099,0.15040125977363886,-0.9193923135377199,1.311987877535461,True,bd221ab4565028d50e8a9b207584e83b45e9b915b6d3d2afa773dc2fba777430,scored
+I,C0,C0 (Pre-race),Unseen,new,20519,21,18,36.908292472258026,34.80681332991163,2.101479142346404,0.8176241084648826,3.564980025396601,False,9450efa651eb26a80768a69324e629277ec468522c913538bb3dd1d3de12b93c,scored
+I,C0,C0 (Pre-race),Unverified (Empty),unverified,0,0,0,,,,,,,,count_only
+I,C1,C1 (After swimming),Seen in Training,seen_fit,77565,72,62,28.32650908942032,28.82170921648676,-0.49520012706643746,-1.3649411563479463,0.4058850182256784,True,44bac67f9f223b52e6cfdb8f3afd5dfa1c36ed199e5c6227d95b661fca2f5140,scored
+I,C1,C1 (After swimming),Calibration-only,calibration_only,27828,34,30,28.837121331941304,28.871218954798405,-0.034097622857098844,-0.79694349372804,0.8212501283649538,True,bd221ab4565028d50e8a9b207584e83b45e9b915b6d3d2afa773dc2fba777430,scored
+I,C1,C1 (After swimming),Unseen,new,20519,21,18,28.167215133338942,27.238164782556154,0.9290503507827973,0.01402510450962775,1.9741548959190423,False,9450efa651eb26a80768a69324e629277ec468522c913538bb3dd1d3de12b93c,scored
+I,C1,C1 (After swimming),Unverified (Empty),unverified,0,0,0,,,,,,,,count_only
+I,C2,C2 (After cycling),Seen in Training,seen_fit,77565,72,62,14.444359973335677,15.463373953110604,-1.019013979774928,-1.7094829590294844,-0.37948640936977307,False,44bac67f9f223b52e6cfdb8f3afd5dfa1c36ed199e5c6227d95b661fca2f5140,scored
+I,C2,C2 (After cycling),Calibration-only,calibration_only,27828,34,30,14.829777545138564,14.461855098105435,0.3679224470331267,-0.4820023005361326,1.3674165300412469,True,bd221ab4565028d50e8a9b207584e83b45e9b915b6d3d2afa773dc2fba777430,scored
+I,C2,C2 (After cycling),Unseen,new,20519,21,18,13.248135478866143,13.532171013771924,-0.28403553490578276,-0.8885903308125562,0.36830849275824856,True,9450efa651eb26a80768a69324e629277ec468522c913538bb3dd1d3de12b93c,scored
+I,C2,C2 (After cycling),Unverified (Empty),unverified,0,0,0,,,,,,,,count_only
+II,C0,C0 (Pre-race),Seen in Training,seen_fit,0,0,0,,,,,,,,count_only
+II,C0,C0 (Pre-race),Calibration-only,calibration_only,0,0,0,,,,,,,,count_only
+II,C0,C0 (Pre-race),Unseen,new,329366,258,128,42.131978367855496,41.30276344912693,0.8292149187285682,0.5613216241376626,1.0882907395069135,False,1768a6cff9155648d155f82e9ba0d67ec494e12c63e533fe8f5989fb97372893,scored
+II,C0,C0 (Pre-race),Unverified (Empty),unverified,0,0,0,,,,,,,,count_only
+II,C1,C1 (After swimming),Seen in Training,seen_fit,0,0,0,,,,,,,,count_only
+II,C1,C1 (After swimming),Calibration-only,calibration_only,0,0,0,,,,,,,,count_only
+II,C1,C1 (After swimming),Unseen,new,329366,258,128,33.824996794633904,32.9523016518549,0.8726951427789977,0.5703583377430623,1.1791536740382422,False,1768a6cff9155648d155f82e9ba0d67ec494e12c63e533fe8f5989fb97372893,scored
+II,C1,C1 (After swimming),Unverified (Empty),unverified,0,0,0,,,,,,,,count_only
+II,C2,C2 (After cycling),Seen in Training,seen_fit,0,0,0,,,,,,,,count_only
+II,C2,C2 (After cycling),Calibration-only,calibration_only,0,0,0,,,,,,,,count_only
+II,C2,C2 (After cycling),Unseen,new,329366,258,128,15.719962482635543,15.583668492138703,0.13629399049684274,-0.07687202443120134,0.3553483424295195,True,1768a6cff9155648d155f82e9ba0d67ec494e12c63e533fe8f5989fb97372893,scored
+II,C2,C2 (After cycling),Unverified (Empty),unverified,0,0,0,,,,,,,,count_only
