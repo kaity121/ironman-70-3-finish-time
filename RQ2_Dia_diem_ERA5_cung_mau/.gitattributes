@@ -1,0 +1,2 @@
+# Preserve the bytes of the inputs and results from the validated run.
+* -text

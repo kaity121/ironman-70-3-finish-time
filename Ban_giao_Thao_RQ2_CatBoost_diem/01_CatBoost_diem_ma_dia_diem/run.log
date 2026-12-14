@@ -1,0 +1,66 @@
+D:\2.IT\2.prj_school\1.Ironman\4_Bổ sung\Theo_RQ\Location_RQ2\Run_20261203\run_location_rq2.py:56: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  v14=read('tiers').set_index(['evaluation','raceid'],verify_integrity=True)
+D:\2.IT\2.prj_school\1.Ironman\4_Bổ sung\Theo_RQ\Location_RQ2\Run_20261203\run_location_rq2.py:57: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  summary=read('summary').set_index(['evaluation','tier'],verify_integrity=True)
+INPUTS LOCKED {'I': {'fit': {'rows': 494618, 'id_sha256': 'a5c40bbb905349f62d56e81d112ba1953f627185bec93659dbb3b8237f286c82'}, 'calibration': {'rows': 201778, 'id_sha256': '15a19655bac9511bfdece28ede7aa2b9d45ca727292314329500acba3722a585'}, 'test': {'rows': 125912, 'id_sha256': '5fa6eecef84a25bcced78e5e99ac528ca45f3b4ea53047b5a28e517a43f8d56b'}, 'test_full': {'rows': 125912, 'id_sha256': '5fa6eecef84a25bcced78e5e99ac528ca45f3b4ea53047b5a28e517a43f8d56b'}}, 'II': {'fit': {'rows': 696396, 'id_sha256': '016a3837795ddd335310751afee98930783385fed17d870dc0095572320b37d4'}, 'calibration': {'rows': 125912, 'id_sha256': '5fa6eecef84a25bcced78e5e99ac528ca45f3b4ea53047b5a28e517a43f8d56b'}, 'test': {'rows': 323319, 'id_sha256': 'a83567c6c588e7d3e846d6f02d2c7118a5fdb984642e490b520b529120f7d0a3'}, 'test_full': {'rows': 329366, 'id_sha256': '1768a6cff9155648d155f82e9ba0d67ec494e12c63e533fe8f5989fb97372893'}}}
+DONE I C0 F2 42 43.2 sec {'rounds': 457}
+DONE I C0 F2 2026 32.3 sec {'rounds': 457}
+DONE I C0 F2 31415 39.6 sec {'rounds': 457}
+DONE I C0 F3 42 38.6 sec {'rounds': 457}
+DONE I C0 F3 2026 72.9 sec {'rounds': 457}
+DONE I C0 F3 31415 70.7 sec {'rounds': 457}
+DONE I C0 Hier 42 16.3 sec {'converged': True, 'group_variance_seconds2': 780060.8514564794, 'residual_variance_seconds2': 7101363.47050293, 'rank': 231}
+DONE I C0 LR_name 42 12.7 sec {}
+DONE I C0 OLS 42 7.9 sec {}
+SCORED I C0
+DONE I C1 F2 42 18.6 sec {'rounds': 235}
+DONE I C1 F2 2026 44.3 sec {'rounds': 235}
+DONE I C1 F2 31415 38.2 sec {'rounds': 235}
+DONE I C1 F3 42 26.3 sec {'rounds': 235}
+DONE I C1 F3 2026 21.2 sec {'rounds': 235}
+DONE I C1 F3 31415 21.5 sec {'rounds': 235}
+DONE I C1 Hier 42 2.5 sec {'converged': True, 'group_variance_seconds2': 1081323.0543036303, 'residual_variance_seconds2': 4324352.838983749, 'rank': 232}
+DONE I C1 LR_name 42 21.1 sec {}
+DONE I C1 OLS 42 15.0 sec {}
+SCORED I C1
+DONE I C2 F2 42 111.2 sec {'rounds': 764}
+DONE I C2 F2 2026 74.5 sec {'rounds': 764}
+DONE I C2 F2 31415 58.1 sec {'rounds': 764}
+DONE I C2 F3 42 70.9 sec {'rounds': 764}
+DONE I C2 F3 2026 68.5 sec {'rounds': 764}
+DONE I C2 F3 31415 74.2 sec {'rounds': 764}
+DONE I C2 Hier 42 2.4 sec {'converged': True, 'group_variance_seconds2': 417051.704892562, 'residual_variance_seconds2': 1136521.9063846192, 'rank': 233}
+DONE I C2 LR_name 42 24.0 sec {}
+DONE I C2 OLS 42 14.3 sec {}
+SCORED I C2
+DONE II C0 F2 42 39.5 sec {'rounds': 457}
+DONE II C0 F2 2026 41.3 sec {'rounds': 457}
+DONE II C0 F2 31415 69.7 sec {'rounds': 457}
+DONE II C0 F3 42 46.3 sec {'rounds': 457}
+DONE II C0 F3 2026 86.4 sec {'rounds': 457}
+DONE II C0 F3 31415 89.3 sec {'rounds': 457}
+DONE II C0 Hier 42 3.2 sec {'converged': True, 'group_variance_seconds2': 964592.613689858, 'residual_variance_seconds2': 7050011.585845457, 'rank': 238}
+DONE II C0 LR_name 42 28.9 sec {}
+DONE II C0 OLS 42 15.2 sec {}
+SCORED II C0
+DONE II C1 F2 42 44.5 sec {'rounds': 235}
+DONE II C1 F2 2026 24.4 sec {'rounds': 235}
+DONE II C1 F2 31415 30.7 sec {'rounds': 235}
+DONE II C1 F3 42 26.9 sec {'rounds': 235}
+DONE II C1 F3 2026 45.1 sec {'rounds': 235}
+DONE II C1 F3 31415 39.6 sec {'rounds': 235}
+DONE II C1 Hier 42 1.8 sec {'converged': True, 'group_variance_seconds2': 1068172.0832640799, 'residual_variance_seconds2': 4310906.643558558, 'rank': 239}
+DONE II C1 LR_name 42 32.4 sec {}
+DONE II C1 OLS 42 15.8 sec {}
+SCORED II C1
+DONE II C2 F2 42 87.7 sec {'rounds': 764}
+DONE II C2 F2 2026 74.5 sec {'rounds': 764}
+DONE II C2 F2 31415 68.6 sec {'rounds': 764}
+DONE II C2 F3 42 86.6 sec {'rounds': 764}
+DONE II C2 F3 2026 93.8 sec {'rounds': 764}
+DONE II C2 F3 31415 101.8 sec {'rounds': 764}
+DONE II C2 Hier 42 2.3 sec {'converged': True, 'group_variance_seconds2': 424718.29855340096, 'residual_variance_seconds2': 1131365.62936824, 'rank': 240}
+DONE II C2 LR_name 42 29.6 sec {}
+DONE II C2 OLS 42 17.9 sec {}
+SCORED II C2
+COMPLETE 0 fit groups blocked

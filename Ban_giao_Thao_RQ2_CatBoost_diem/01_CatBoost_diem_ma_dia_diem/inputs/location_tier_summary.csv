@@ -1,0 +1,9 @@
+﻿evaluation,tier,races,verified_locations,rows,below_threshold,history_unverified_races,history_unknown_host_races
+I,seen_fit,79,66,79744,False,1,0
+I,calibration_only,31,28,30071,False,1,0
+I,new,17,14,16097,True,1,0
+I,unverified,0,0,0,True,1,0
+II,seen_fit,154,71,206199,False,1,0
+II,calibration_only,18,8,24154,True,1,0
+II,new,85,46,92966,False,1,0
+II,unverified,1,0,6047,True,1,0

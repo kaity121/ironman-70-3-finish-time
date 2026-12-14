@@ -1,0 +1,4 @@
+﻿checkpoint,contrast,comparison,delta_mae_minutes,lo95,hi95,threshold_c,cooler_editions,warmer_editions,cooler_results,warmer_results,source,group_source,retrospective
+C0,warmer_minus_cooler_delta_mae,add_era5_given_location,-0.319,-0.717,+0.038,19.175,43,42,48525,44441,ket_luan_MAE_ERA5_theo_nhom_nhiet_do.md,bang_MAE_ERA5_theo_nhom_nhiet_do.csv,True
+C1,warmer_minus_cooler_delta_mae,add_era5_given_location,+0.280,-0.677,+1.162,19.175,43,42,48525,44441,ket_luan_MAE_ERA5_theo_nhom_nhiet_do.md,bang_MAE_ERA5_theo_nhom_nhiet_do.csv,True
+C2,warmer_minus_cooler_delta_mae,add_era5_given_location,-0.292,-0.943,+0.390,19.175,43,42,48525,44441,ket_luan_MAE_ERA5_theo_nhom_nhiet_do.md,bang_MAE_ERA5_theo_nhom_nhiet_do.csv,True

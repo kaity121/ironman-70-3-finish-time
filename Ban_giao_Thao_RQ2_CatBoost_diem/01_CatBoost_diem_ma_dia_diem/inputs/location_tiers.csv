@@ -1,0 +1,386 @@
+﻿evaluation,raceid,eventyear,eventlocation,location_id,status,tier,rows,raw_tier,prior_windows_tier,prior_claude_tier,changed_vs_windows,changed_vs_claude,history_unverified_races,provisional_absence,prior_codex_tier,history_unknown_host_races
+I,647,2019,IRONMAN 70.3 Alagoas,br-maceio,verified,calibration_only,1004,calibration_only,unverified,cal_only,True,True,1,False,unverified,0
+I,648,2019,IRONMAN 70.3 Arizona,us-tempe-arizona,verified,seen_fit,721,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,649,2019,IRONMAN 70.3 Astana,kz-astana,verified,calibration_only,836,calibration_only,unverified,cal_only,True,True,1,False,unverified,0
+I,650,2019,IRONMAN 70.3 Atlantic City,us-atlantic-city-new-jersey,verified,seen_fit,898,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,651,2019,IRONMAN 70.3 Augusta,us-ga-augusta,verified,seen_fit,1992,seen_fit,seen_fit,seen_fit,False,False,1,False,seen_fit,0
+I,652,2019,IRONMAN 70.3 Austria / St. Polten,at-st-polten,verified,seen_fit,1763,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,653,2019,IRONMAN 70.3 Bangsaen,th-bang-saen,verified,new,1253,new,unverified,new,True,False,1,False,unverified,0
+I,654,2019,IRONMAN 70.3 Barcelona,es-barcelona,verified,seen_fit,1422,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,655,2019,IRONMAN 70.3 Bariloche,ar-bariloche,verified,calibration_only,319,calibration_only,unverified,cal_only,True,True,1,False,unverified,0
+I,656,2019,IRONMAN 70.3 Bintan,id-bintan,verified,seen_fit,661,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,657,2019,IRONMAN 70.3 Boulder,us-boulder-colorado,verified,seen_fit,1562,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,658,2019,IRONMAN 70.3 Cairns,au-cairns-queensland,verified,seen_fit,833,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,659,2019,IRONMAN 70.3 Calgary,ca-calgary-alberta,verified,seen_fit,604,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,660,2019,IRONMAN 70.3 Campeche,mx-campeche,verified,calibration_only,542,calibration_only,unverified,cal_only,True,True,1,False,unverified,0
+I,661,2019,IRONMAN 70.3 Canada,ca-whistler-british-columbia,verified,seen_fit,1089,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,662,2019,IRONMAN 70.3 Cartagena,co-cartagena,verified,seen_fit,1622,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,663,2019,IRONMAN 70.3 Cascais Portugal,pt-cascais,verified,calibration_only,1048,calibration_only,unverified,cal_only,True,True,1,False,unverified,0
+I,664,2019,IRONMAN 70.3 Chattanooga,us-tn-chattanooga,verified,seen_fit,670,seen_fit,unverified,seen_fit,True,False,1,False,calibration_only,0
+I,665,2019,IRONMAN 70.3 Coeur d'Alene,us-coeur-d-alene-idaho,verified,seen_fit,1698,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,666,2019,IRONMAN 70.3 Colombo,lk-colombo,verified,seen_fit,385,calibration_only,unverified,cal_only,True,True,1,False,unverified,0
+I,667,2019,IRONMAN 70.3 Connecticut,us-middlebury-connecticut,verified,new,138,new,unverified,new,True,False,1,False,unverified,0
+I,668,2019,IRONMAN 70.3 Coquimbo,cl-coquimbo,verified,calibration_only,446,calibration_only,unverified,cal_only,True,True,1,False,unverified,0
+I,669,2019,IRONMAN 70.3 Costa Rica,cr-playa-del-coco,verified,calibration_only,576,calibration_only,unverified,cal_only,True,True,1,False,unverified,0
+I,670,2019,IRONMAN 70.3 Cozumel,mx-cozumel,verified,seen_fit,1281,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,671,2019,IRONMAN 70.3 Davao Philippines,ph-davao,verified,calibration_only,1078,calibration_only,unverified,chua_xac_minh,True,True,1,False,unverified,0
+I,672,2019,IRONMAN 70.3 Dubai,ae-dubai,verified,seen_fit,1541,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,673,2019,IRONMAN 70.3 Dun Laoghaire,ie-dun-laoghaire,verified,calibration_only,386,calibration_only,unverified,cal_only,True,True,1,False,unverified,0
+I,674,2019,IRONMAN 70.3 Durban,za-kwazulu-natal,verified,calibration_only,1040,seen_fit,unverified,seen_fit,True,True,1,False,unverified,0
+I,675,2019,IRONMAN 70.3 Ecuador,ec-manta,verified,seen_fit,987,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,676,2019,IRONMAN 70.3 Emilia Romagna,it-cervia,verified,new,1320,new,unverified,new,True,False,1,False,unverified,0
+I,677,2019,IRONMAN 70.3 European Championship Elsinore,dk-elsinore,verified,seen_fit,1180,calibration_only,unverified,chua_xac_minh,True,True,1,False,unverified,0
+I,678,2019,IRONMAN 70.3 Finland,fi-lahti,verified,calibration_only,1210,calibration_only,unverified,cal_only,True,True,1,False,calibration_only,0
+I,679,2019,IRONMAN 70.3 Florianopolis,br-florianopolis,verified,calibration_only,1120,calibration_only,unverified,cal_only,True,True,1,False,unverified,0
+I,680,2019,IRONMAN 70.3 Florida,us-haines-city-florida,verified,seen_fit,1102,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,681,2019,IRONMAN 70.3 Fortaleza,br-fortaleza,verified,calibration_only,451,calibration_only,unverified,cal_only,True,True,1,False,unverified,0
+I,682,2019,IRONMAN 70.3 Gdynia,pl-gdynia,verified,seen_fit,1687,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,683,2019,IRONMAN 70.3 Geelong,au-geelong-victoria,verified,seen_fit,962,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,684,2019,IRONMAN 70.3 Goa,in-goa,verified,new,417,new,unverified,new,True,False,1,False,unverified,0
+I,685,2019,IRONMAN 70.3 Goseong,kr-goseong,verified,new,1064,new,unverified,new,True,False,1,False,unverified,0
+I,686,2019,IRONMAN 70.3 Greece Costa Navarino,gr-costa-navarino,verified,new,296,new,unverified,new,True,False,1,False,unverified,0
+I,687,2019,IRONMAN 70.3 Gulf Coast,us-panama-city-beach-florida,verified,calibration_only,1174,calibration_only,unverified,cal_only,True,True,1,False,unverified,0
+I,688,2019,IRONMAN 70.3 Haugesund / Norway,no-haugesund,verified,seen_fit,454,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,689,2019,IRONMAN 70.3 Hawaii,us-kohala-hawaii,verified,seen_fit,886,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,690,2019,IRONMAN 70.3 Indian Wells La Quinta,us-indian-wells-california,verified,calibration_only,1379,calibration_only,unverified,cal_only,True,True,1,False,unverified,0
+I,691,2019,IRONMAN 70.3 Japan,jp-tokoname,verified,seen_fit,547,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,692,2019,IRONMAN 70.3 Jonkoping,se-jonkoping,verified,seen_fit,1018,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,693,2019,IRONMAN 70.3 Kraichgau,de-kraichgau,verified,seen_fit,1884,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,694,2019,IRONMAN 70.3 Lake Placid,us-lake-placid-new-york,verified,calibration_only,677,calibration_only,unverified,cal_only,True,True,1,False,unverified,0
+I,695,2019,IRONMAN 70.3 Langkawi,my-langkawi,verified,calibration_only,647,calibration_only,unverified,cal_only,True,True,1,False,unverified,0
+I,696,2019,IRONMAN 70.3 Les Sables d'Olonne,fr-les-sables-d-olonne,verified,new,1927,new,unverified,new,True,False,1,False,unverified,0
+I,697,2019,IRONMAN 70.3 Liuzhou,cn-liuzhou,verified,calibration_only,339,calibration_only,unverified,cal_only,True,True,1,False,unverified,0
+I,698,2019,IRONMAN 70.3 Los Cabos,mx-los-cabos,verified,seen_fit,566,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,699,2019,IRONMAN 70.3 Lubbock,us-lubbock-texas,verified,seen_fit,561,new,unverified,new,True,True,1,False,unverified,0
+I,700,2019,IRONMAN 70.3 Luxembourg - RÃ©gion Moselle,lu-remich,verified,seen_fit,1755,new,unverified,chua_xac_minh,True,True,1,False,unverified,0
+I,701,2019,IRONMAN 70.3 Maine,us-old-orchard-beach-maine,verified,calibration_only,1380,calibration_only,unverified,cal_only,True,True,1,False,unverified,0
+I,702,2019,IRONMAN 70.3 Mallorca,es-alcudia,verified,seen_fit,2198,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,703,2019,IRONMAN 70.3 Marbella,es-marbella,verified,calibration_only,1343,calibration_only,unverified,cal_only,True,True,1,False,unverified,0
+I,704,2019,IRONMAN 70.3 Marrakech,ma-marrakech,verified,new,1231,new,unverified,new,True,False,1,False,unverified,0
+I,705,2019,IRONMAN 70.3 Middle East Championship Bahrain,bh-manama,verified,seen_fit,903,seen_fit,unverified,chua_xac_minh,True,True,1,False,unverified,0
+I,706,2019,IRONMAN 70.3 Mont-Tremblant,ca-qc-mont-tremblant,verified,seen_fit,2237,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,707,2019,IRONMAN 70.3 Monterrey,mx-monterrey,verified,seen_fit,1406,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,708,2019,IRONMAN 70.3 Muncie,us-muncie-indiana,verified,seen_fit,1231,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,709,2019,IRONMAN 70.3 Muskoka,ca-muskoka-ontario,verified,calibration_only,1170,seen_fit,unverified,seen_fit,True,True,1,False,unverified,0
+I,710,2019,IRONMAN 70.3 New Zealand,nz-taupo,verified,seen_fit,289,calibration_only,unverified,cal_only,True,True,1,False,unverified,0
+I,711,2019,IRONMAN 70.3 North Carolina,us-wilmington-north-carolina,verified,seen_fit,961,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,712,2019,IRONMAN 70.3 Oceanside California,us-ca-oceanside,verified,seen_fit,1528,calibration_only,calibration_only,chua_xac_minh,True,True,1,False,calibration_only,0
+I,713,2019,IRONMAN 70.3 Ohio,us-delaware-ohio,verified,seen_fit,1577,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,714,2019,IRONMAN 70.3 Oman,om-muscat,verified,new,601,new,unverified,new,True,False,1,False,unverified,0
+I,715,2019,IRONMAN 70.3 Otepaa,ee-otepaa,verified,seen_fit,736,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,716,2019,IRONMAN 70.3 Pays D'Aix,fr-aix-en-provence,verified,seen_fit,907,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,717,2019,IRONMAN 70.3 Peru,pe-lima,verified,calibration_only,945,calibration_only,unverified,cal_only,True,True,1,False,unverified,0
+I,718,2019,IRONMAN 70.3 Philippines,ph-cebu,verified,seen_fit,809,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,719,2019,IRONMAN 70.3 Port Macquarie,au-port-macquarie-new-south-wales,verified,seen_fit,1003,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,720,2019,IRONMAN 70.3 Pucon,cl-pucon,verified,seen_fit,1457,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,721,2019,IRONMAN 70.3 Puerto Rico,pr-san-juan,verified,seen_fit,645,calibration_only,unverified,chua_xac_minh,True,True,1,False,unverified,0
+I,722,2019,IRONMAN 70.3 Punta del Este,uy-punta-del-este,verified,seen_fit,921,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,723,2019,IRONMAN 70.3 Rio de Janeiro,br-rio-de-janeiro,verified,seen_fit,717,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,724,2019,IRONMAN 70.3 Santa Cruz,us-santa-cruz-california,verified,seen_fit,781,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,725,2019,IRONMAN 70.3 Santa Rosa,us-santa-rosa-california,verified,seen_fit,684,calibration_only,unverified,cal_only,True,True,1,False,unverified,0
+I,726,2019,IRONMAN 70.3 Sao Paulo,br-sao-paulo,verified,new,949,new,unverified,new,True,False,1,False,unverified,0
+I,727,2019,IRONMAN 70.3 Shanghai,cn-shanghai,verified,calibration_only,634,calibration_only,unverified,cal_only,True,True,1,False,unverified,0
+I,728,2019,IRONMAN 70.3 Slovenian Istria,si-istria,verified,calibration_only,1130,calibration_only,unverified,cal_only,True,True,1,False,unverified,0
+I,729,2019,IRONMAN 70.3 South Africa,za-buffalo-city,verified,seen_fit,1016,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,730,2019,IRONMAN 70.3 South American Championship Buenos Aires,ar-buenos-aires,verified,seen_fit,1043,calibration_only,unverified,chua_xac_minh,True,True,1,False,unverified,0
+I,731,2019,IRONMAN 70.3 St. George,us-ut-st-george,verified,seen_fit,1684,seen_fit,unverified,seen_fit,True,False,1,False,seen_fit,0
+I,732,2019,IRONMAN 70.3 Staffordshire,gb-stafford,verified,calibration_only,1094,seen_fit,unverified,seen_fit,True,True,1,False,unverified,0
+I,733,2019,IRONMAN 70.3 Steelhead,us-benton-harbor-michigan,verified,seen_fit,1331,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,734,2019,IRONMAN 70.3 Subic Bay,ph-subic-bay,verified,seen_fit,448,new,unverified,chua_xac_minh,True,True,1,False,unverified,0
+I,735,2019,IRONMAN 70.3 Sunshine Coast,au-qld-mooloolaba,verified,seen_fit,1341,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,736,2019,IRONMAN 70.3 Superfrog,us-imperial-beach-california,verified,calibration_only,589,seen_fit,unverified,seen_fit,True,True,1,False,unverified,0
+I,737,2019,IRONMAN 70.3 Switzerland,ch-rapperswil-jona,verified,seen_fit,1853,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,738,2019,IRONMAN 70.3 Taiwan,tw-taitung,verified,seen_fit,32,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,739,2019,IRONMAN 70.3 Taupo,nz-taupo,verified,seen_fit,792,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,740,2019,IRONMAN 70.3 Texas,us-galveston-texas,verified,seen_fit,321,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,741,2019,IRONMAN 70.3 Traverse City,us-traverse-city-michigan,verified,new,1796,new,unverified,new,True,False,1,False,unverified,0
+I,742,2019,IRONMAN 70.3 Turkey,tr-belek,verified,seen_fit,1124,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,743,2019,IRONMAN 70.3 Vichy,fr-vichy,verified,seen_fit,1392,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,744,2019,IRONMAN 70.3 Victoria,ca-victoria-british-columbia,verified,seen_fit,1429,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,745,2019,IRONMAN 70.3 Vietnam,vn-da-nang,verified,seen_fit,1012,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,746,2019,IRONMAN 70.3 Virginia,us-williamsburg-virginia,verified,new,1156,new,unverified,new,True,False,1,False,unverified,0
+I,747,2019,IRONMAN 70.3 Waco,us-waco-texas,verified,new,834,new,unverified,new,True,False,1,False,unverified,0
+I,748,2019,IRONMAN 70.3 Western Australia,au-busselton-western-australia,verified,seen_fit,665,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,749,2019,IRONMAN 70.3 Western Sydney,au-penrith-new-south-wales,verified,seen_fit,1243,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,750,2019,IRONMAN 70.3 Weymouth,gb-weymouth,verified,seen_fit,332,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,751,2019,IRONMAN 70.3 Wisconsin,us-madison-wisconsin,verified,calibration_only,1479,calibration_only,unverified,cal_only,True,True,1,False,unverified,0
+I,752,2019,IRONMAN 70.3 World Championship,fr-nice,verified,calibration_only,4762,seen_fit,unverified,chua_xac_minh,True,True,1,False,calibration_only,0
+I,753,2019,IRONMAN 70.3 Xiamen,cn-xiamen,verified,seen_fit,552,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,754,2019,IRONMAN 70.3 Zell am See Kaprun,at-zell-am-see,verified,seen_fit,1658,new,unverified,seen_fit,True,False,1,False,seen_fit,0
+I,755,2020,IRONMAN 70.3 Arizona,us-tempe-arizona,verified,seen_fit,401,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,756,2020,IRONMAN 70.3 Bangsaen,th-bang-saen,verified,new,1065,new,unverified,new,True,False,1,False,unverified,0
+I,757,2020,IRONMAN 70.3 Bariloche,ar-bariloche,verified,calibration_only,602,calibration_only,unverified,cal_only,True,True,1,False,unverified,0
+I,758,2020,IRONMAN 70.3 Busselton,au-busselton-western-australia,verified,seen_fit,675,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,759,2020,IRONMAN 70.3 Cairns,au-cairns-queensland,verified,seen_fit,249,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,760,2020,IRONMAN 70.3 Campeche,mx-campeche,verified,calibration_only,514,calibration_only,unverified,cal_only,True,True,1,False,unverified,0
+I,761,2020,IRONMAN 70.3 Cozumel,mx-cozumel,verified,seen_fit,431,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,762,2020,IRONMAN 70.3 Dubai,ae-dubai,verified,seen_fit,598,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,763,2020,IRONMAN 70.3 Gdynia,pl-gdynia,verified,seen_fit,595,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,764,2020,IRONMAN 70.3 Geelong,au-geelong-victoria,verified,seen_fit,1173,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,765,2020,IRONMAN 70.3 Gulf Coast,us-panama-city-beach-florida,verified,calibration_only,157,calibration_only,unverified,cal_only,True,True,1,False,unverified,0
+I,766,2020,IRONMAN 70.3 Les Sables d'Olonne,fr-les-sables-d-olonne,verified,new,1017,new,unverified,new,True,False,1,False,unverified,0
+I,767,2020,IRONMAN 70.3 New Zealand,nz-taupo,verified,seen_fit,658,calibration_only,unverified,cal_only,True,True,1,False,unverified,0
+I,768,2020,IRONMAN 70.3 Oman,om-muscat,verified,new,605,new,unverified,new,True,False,1,False,unverified,0
+I,769,2020,IRONMAN 70.3 South Africa,za-buffalo-city,verified,seen_fit,727,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,770,2020,IRONMAN 70.3 Sunshine Coast,au-qld-mooloolaba,verified,seen_fit,671,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,771,2020,IRONMAN 70.3 Taiwan,tw-taitung,verified,seen_fit,315,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+I,772,2020,IRONMAN 70.3 Tallinn,ee-tallinn,verified,new,428,new,unverified,new,True,False,1,False,unverified,0
+I,773,2020,IRONMAN 70.3 Turkey,tr-belek,verified,seen_fit,662,seen_fit,unverified,seen_fit,True,False,1,False,unverified,0
+II,774,2021,Ironman 70.3 Acapulco,mx-acapulco,verified,new,888,new,unverified,new,True,False,1,False,unverified,0
+II,775,2021,Ironman 70.3 Aix-en-Provence,fr-aix-en-provence,verified,seen_fit,709,new,unverified,new,True,True,1,False,unverified,0
+II,776,2021,Ironman 70.3 Alcúdia-Mallorca,es-alcudia,verified,seen_fit,760,new,unverified,chua_xac_minh,True,True,1,False,unverified,0
+II,777,2021,Ironman 70.3 Andorra,ad-andorra-la-vella,verified,new,471,new,unverified,new,True,False,1,False,unverified,0
+II,778,2021,Ironman 70.3 Arizona,us-tempe-arizona,verified,seen_fit,1104,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,779,2021,Ironman 70.3 Atlantic City,us-atlantic-city-new-jersey,verified,seen_fit,1512,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,780,2021,Ironman 70.3 Augusta,us-ga-augusta,verified,seen_fit,2170,new,seen_fit,seen_fit,False,False,1,False,seen_fit,0
+II,781,2021,Ironman 70.3 Barcelona,es-calella,verified,seen_fit,1261,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,782,2021,Ironman 70.3 Bolton,gb-bolton,verified,new,905,new,unverified,new,True,False,1,False,unverified,0
+II,783,2021,Ironman 70.3 Boulder,us-boulder-colorado,verified,seen_fit,1372,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,784,2021,Ironman 70.3 Busselton,au-busselton-western-australia,verified,seen_fit,834,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,786,2021,Ironman 70.3 Calgary,ca-calgary-alberta,verified,seen_fit,779,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,787,2021,Ironman 70.3 Cartagena,co-cartagena,verified,seen_fit,1517,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,788,2021,Ironman 70.3 Chattanooga,us-tn-chattanooga,verified,seen_fit,1925,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,789,2021,Ironman 70.3 Cozumel,mx-cozumel,verified,seen_fit,2363,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,790,2021,Ironman 70.3 Des Moines,us-des-moines-iowa,verified,new,2262,new,unverified,new,True,False,1,False,unverified,0
+II,791,2021,Ironman 70.3 Dubai,ae-dubai,verified,seen_fit,907,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,792,2021,Ironman 70.3 Duisburg,de-duisburg,verified,new,1373,new,unverified,new,True,False,1,False,unverified,0
+II,793,2021,Ironman 70.3 Durban,za-durban,verified,seen_fit,70,new,unverified,chua_xac_minh,True,True,1,False,unverified,0
+II,794,2021,Ironman 70.3 Eagleman,us-cambridge-maryland,verified,seen_fit,1500,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,795,2021,Ironman 70.3 Ecuador,ec-manta,verified,seen_fit,634,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,796,2021,Ironman 70.3 Egypt,eg-sahl-hasheesh,verified,new,757,new,unverified,new,True,False,1,False,unverified,0
+II,797,2021,Ironman 70.3 Elsinore,dk-elsinore,verified,seen_fit,1061,new,unverified,chua_xac_minh,True,True,1,False,unverified,0
+II,798,2021,Ironman 70.3 Finland,fi-lahti,verified,seen_fit,834,new,unverified,seen_fit,True,False,1,False,seen_fit,0
+II,799,2021,Ironman 70.3 Florida,us-haines-city-florida,verified,seen_fit,2190,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,800,2021,Ironman 70.3 Gdynia,pl-gdynia,verified,seen_fit,1060,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,801,2021,Ironman 70.3 Geelong,au-geelong-victoria,verified,seen_fit,4,new,unverified,chua_xac_minh,True,True,1,False,unverified,0
+II,802,2021,Ironman 70.3 Graz,at-graz,verified,new,969,new,unverified,new,True,False,1,False,unverified,0
+II,803,2021,Ironman 70.3 Greece Costa Navarino,gr-costa-navarino,verified,calibration_only,641,new,unverified,cal_only,True,True,1,False,unverified,0
+II,804,2021,Ironman 70.3 Gulf Coast,us-panama-city-beach-florida,verified,seen_fit,1287,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,805,2021,Ironman 70.3 Hawaii,us-kohala-hawaii,verified,seen_fit,996,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,806,2021,Ironman 70.3 Indian Wells - La Quinta,us-indian-wells-california,verified,seen_fit,1458,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,807,2021,Ironman 70.3 Italy Emilia-Romagna,it-cervia,verified,calibration_only,1460,new,unverified,chua_xac_minh,True,True,1,False,unverified,0
+II,808,2021,Ironman 70.3 Jönköping,se-jonkoping,verified,seen_fit,640,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,809,2021,Ironman 70.3 Lanzarote,es-lanzarote,verified,seen_fit,435,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,810,2021,Ironman 70.3 Les Sables d'Olonne-Vendée,fr-les-sables-d-olonne,verified,calibration_only,1637,new,unverified,chua_xac_minh,True,True,1,False,unverified,0
+II,811,2021,Ironman 70.3 Lubbock,us-lubbock-texas,verified,seen_fit,1066,new,unverified,cal_only,True,True,1,False,unverified,0
+II,812,2021,Ironman 70.3 Luxembourg,lu-remich,verified,seen_fit,2001,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,813,2021,Ironman 70.3 Maastricht-Limburg,nl-maastricht,verified,new,1823,new,unverified,new,True,False,1,False,unverified,0
+II,814,2021,Ironman 70.3 Maine,us-old-orchard-beach-maine,verified,seen_fit,1047,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,815,2021,Ironman 70.3 Marbella,es-marbella,verified,seen_fit,491,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,816,2021,Ironman 70.3 Memphis,us-memphis-tennessee,verified,new,1487,new,unverified,new,True,False,1,False,unverified,0
+II,817,2021,Ironman 70.3 Michigan,us-frankfort-michigan,verified,new,1833,new,unverified,new,True,False,1,False,unverified,0
+II,818,2021,Ironman 70.3 Monterrey,mx-monterrey,verified,seen_fit,455,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,819,2021,Ironman 70.3 Munice,us-muncie-indiana,verified,seen_fit,716,new,unverified,chua_xac_minh,True,True,1,False,unverified,0
+II,820,2021,Ironman 70.3 Muskoka,ca-muskoka-ontario,verified,seen_fit,824,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,821,2021,Ironman 70.3 Musselman,us-geneva-new-york,verified,new,1019,new,unverified,new,True,False,1,False,unverified,0
+II,822,2021,Ironman 70.3 New Zealand,nz-taupo,verified,seen_fit,4,new,unverified,chua_xac_minh,True,True,1,False,unverified,0
+II,823,2021,Ironman 70.3 Nice,fr-nice,verified,seen_fit,1525,new,unverified,seen_fit,True,False,1,False,seen_fit,0
+II,824,2021,Ironman 70.3 North Carolina,us-wilmington-north-carolina,verified,seen_fit,1978,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,825,2021,Ironman 70.3 Oceanside,us-ca-oceanside,verified,seen_fit,1449,new,seen_fit,seen_fit,False,False,1,False,seen_fit,0
+II,826,2021,Ironman 70.3 Ohio,us-delaware-ohio,verified,seen_fit,1811,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,827,2021,Ironman 70.3 Oregon,us-salem-oregon,verified,new,1728,new,unverified,new,True,False,1,False,unverified,0
+II,828,2021,Ironman 70.3 Portugal - Cascais,pt-cascais,verified,seen_fit,1116,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,829,2021,Ironman 70.3 Santa Cruz,us-santa-cruz-california,verified,seen_fit,1598,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,830,2021,Ironman 70.3 Sardegna,it-santa-margherita-di-pula,verified,new,1226,new,unverified,new,True,False,1,False,unverified,0
+II,831,2021,Ironman 70.3 Slovenia,si-koper,verified,new,494,new,unverified,new,True,False,1,False,unverified,0
+II,832,2021,Ironman 70.3 St. George,us-ut-st-george,verified,seen_fit,2310,new,unverified,seen_fit,True,False,1,False,seen_fit,0
+II,833,2021,Ironman 70.3 St. Petersburg,ru-st-petersburg,verified,new,1747,new,unverified,new,True,False,1,False,unverified,0
+II,834,2021,Ironman 70.3 Staffordshire,gb-stafford,verified,seen_fit,896,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,836,2021,Ironman 70.3 Switzerland,ch-rapperswil-jona,verified,seen_fit,998,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,837,2021,Ironman 70.3 Tallinn,ee-tallinn,verified,calibration_only,810,new,unverified,cal_only,True,True,1,False,unverified,0
+II,838,2021,Ironman 70.3 Texas,us-galveston-texas,verified,seen_fit,1654,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,839,2021,Ironman 70.3 Tiberias,il-tiberias,verified,new,1579,new,unverified,new,True,False,1,False,unverified,0
+II,840,2021,Ironman 70.3 Timberman,us-laconia-new-hampshire,verified,new,651,new,unverified,seen_fit,True,True,1,False,unverified,0
+II,841,2021,Ironman 70.3 Turkey,tr-belek,verified,seen_fit,2424,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,842,2021,Ironman 70.3 Venice-Jesolo,it-jesolo,verified,new,1025,new,unverified,new,True,False,1,False,unverified,0
+II,843,2021,Ironman 70.3 Vichy,fr-vichy,verified,seen_fit,1128,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,844,2021,Ironman 70.3 Virginia,us-roanoke-virginia,verified,new,1330,new,unverified,cal_only,True,True,1,False,unverified,0
+II,845,2021,Ironman 70.3 WC St. George,us-ut-st-george,verified,seen_fit,3355,new,unverified,chua_xac_minh,True,True,1,False,seen_fit,0
+II,846,2021,Ironman 70.3 Waco,us-waco-texas,verified,calibration_only,1487,new,unverified,cal_only,True,True,1,False,unverified,0
+II,847,2021,Ironman 70.3 Warsaw,pl-warsaw,verified,new,523,new,unverified,new,True,False,1,False,unverified,0
+II,848,2021,Ironman 70.3 Washington,us-maple-valley-washington,verified,new,1322,new,unverified,new,True,False,1,False,unverified,0
+II,849,2021,Ironman 70.3 Westfriesland,nl-westfriesland,verified,new,857,new,unverified,new,True,False,1,False,unverified,0
+II,850,2021,Ironman 70.3 Weymouth,gb-weymouth,verified,seen_fit,1453,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,851,2021,Ironman 70.3 Wisconsin,us-madison-wisconsin,verified,seen_fit,757,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,852,2021,Ironman 70.3 Zell am See,at-zell-am-see,verified,seen_fit,1093,new,unverified,seen_fit,True,False,1,False,seen_fit,0
+II,853,2022,Ironman 70.3 Acapulco,mx-acapulco,verified,new,838,new,unverified,new,True,False,1,False,unverified,0
+II,854,2022,Ironman 70.3 Andorra,ad-andorra-la-vella,verified,new,446,new,unverified,new,True,False,1,False,unverified,0
+II,855,2022,Ironman 70.3 Argentina,ar-mar-del-plata,verified,new,317,new,unverified,new,True,False,1,False,unverified,0
+II,857,2022,Ironman 70.3 Atlantic City,us-atlantic-city-new-jersey,verified,seen_fit,1619,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,858,2022,Ironman 70.3 Augusta,us-ga-augusta,verified,seen_fit,1760,new,seen_fit,seen_fit,False,False,1,False,seen_fit,0
+II,859,2022,Ironman 70.3 Bahrain,bh-manama,verified,seen_fit,628,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,860,2022,Ironman 70.3 Barcelona,es-calella,verified,seen_fit,1127,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,861,2022,Ironman 70.3 Boulder,us-boulder-colorado,verified,seen_fit,1844,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,862,2022,Ironman 70.3 Calgary,ca-calgary-alberta,verified,seen_fit,448,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,863,2022,Ironman 70.3 Cartagena,co-cartagena,verified,seen_fit,1596,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,864,2022,Ironman 70.3 Chattanooga,us-tn-chattanooga,verified,seen_fit,2631,new,unverified,seen_fit,True,False,1,False,seen_fit,0
+II,865,2022,Ironman 70.3 Coeur d'Alene,us-coeur-d-alene-idaho,verified,seen_fit,2060,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,866,2022,Ironman 70.3 Cozumel,mx-cozumel,verified,seen_fit,1637,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,867,2022,Ironman 70.3 Dresden,de-dresden,verified,new,360,new,unverified,new,True,False,1,False,unverified,0
+II,868,2022,Ironman 70.3 Dubai,ae-dubai,verified,seen_fit,1623,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,869,2022,Ironman 70.3 Duisburg,de-duisburg,verified,new,1982,new,unverified,new,True,False,1,False,unverified,0
+II,870,2022,Ironman 70.3 Eagleman,us-cambridge-maryland,verified,seen_fit,2072,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,871,2022,Ironman 70.3 Ecuador,ec-manta,verified,seen_fit,733,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,872,2022,Ironman 70.3 Egypt,eg-sahl-hasheesh,verified,new,244,new,unverified,new,True,False,1,False,unverified,0
+II,873,2022,Ironman 70.3 Elsinore,dk-elsinore,verified,seen_fit,2002,new,unverified,chua_xac_minh,True,True,1,False,unverified,0
+II,874,2022,Ironman 70.3 Erkner,de-erkner,verified,new,1347,new,unverified,new,True,False,1,False,unverified,0
+II,875,2022,Ironman 70.3 Finland,fi-lahti,verified,seen_fit,1085,new,unverified,seen_fit,True,False,1,False,seen_fit,0
+II,876,2022,Ironman 70.3 Florianopolis,br-florianopolis,verified,seen_fit,1345,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,877,2022,Ironman 70.3 Florida,us-haines-city-florida,verified,seen_fit,1192,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,878,2022,Ironman 70.3 Fortaleza,br-fortaleza,verified,seen_fit,436,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,879,2022,Ironman 70.3 Gdynia,pl-gdynia,verified,seen_fit,634,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,881,2022,Ironman 70.3 Hawaii,us-kohala-hawaii,verified,seen_fit,1170,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,882,2022,Ironman 70.3 Indian Wells - La Quinta,us-indian-wells-california,verified,seen_fit,1491,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,883,2022,Ironman 70.3 Ireland,ie-youghal,verified,new,1014,new,unverified,new,True,False,1,False,unverified,0
+II,884,2022,Ironman 70.3 Italy Emilia-Romagna,it-cervia,verified,calibration_only,2450,new,unverified,chua_xac_minh,True,True,1,False,unverified,0
+II,885,2022,Ironman 70.3 Jönköping,se-jonkoping,verified,seen_fit,1539,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,886,2022,Ironman 70.3 Kazakhstan,kz-nur-sultan,verified,new,684,new,unverified,new,True,False,1,False,unverified,0
+II,887,2022,Ironman 70.3 Kraichgau,de-kraichgau,verified,seen_fit,1857,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,888,2022,Ironman 70.3 Lanzarote,es-lanzarote,verified,seen_fit,772,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,889,2022,Ironman 70.3 Les Sables d'Olonne-Vendée,fr-les-sables-d-olonne,verified,calibration_only,2198,new,unverified,chua_xac_minh,True,True,1,False,unverified,0
+II,890,2022,Ironman 70.3 Lombok,id-lombok,verified,new,1,new,unverified,new,True,False,1,False,unverified,0
+II,891,2022,Ironman 70.3 Los Cabos,mx-los-cabos,verified,seen_fit,884,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,892,2022,Ironman 70.3 Lubbock,us-lubbock-texas,verified,seen_fit,659,new,unverified,cal_only,True,True,1,False,unverified,0
+II,893,2022,Ironman 70.3 Luxembourg,lu-remich,verified,seen_fit,1857,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,894,2022,Ironman 70.3 Maastricht-Limburg,nl-maastricht,verified,new,1478,new,unverified,new,True,False,1,False,unverified,0
+II,895,2022,Ironman 70.3 Maceió,br-maceio,verified,seen_fit,892,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,896,2022,Ironman 70.3 Maine,us-augusta-maine,verified,new,1194,new,unverified,seen_fit,True,True,1,False,unverified,0
+II,897,2022,Ironman 70.3 Mallorca,es-alcudia,verified,seen_fit,2601,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,898,2022,Ironman 70.3 Marbella,es-marbella,verified,seen_fit,1115,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,899,2022,Ironman 70.3 Memphis,us-memphis-tennessee,verified,new,1075,new,unverified,new,True,False,1,False,unverified,0
+II,900,2022,Ironman 70.3 Michigan,us-frankfort-michigan,verified,new,1340,new,unverified,new,True,False,1,False,unverified,0
+II,901,2022,Ironman 70.3 Mont-Tremblant,ca-qc-mont-tremblant,verified,seen_fit,1690,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,902,2022,Ironman 70.3 Monterrey,mx-monterrey,verified,seen_fit,850,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,903,2022,Ironman 70.3 Muncie,us-muncie-indiana,verified,seen_fit,845,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,904,2022,Ironman 70.3 Muskoka,ca-huntsville-ontario,verified,seen_fit,1071,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,905,2022,Ironman 70.3 Musselman,us-geneva-new-york,verified,new,958,new,unverified,new,True,False,1,False,unverified,0
+II,906,2022,Ironman 70.3 Nice,fr-nice,verified,seen_fit,1627,new,unverified,seen_fit,True,False,1,False,seen_fit,0
+II,907,2022,Ironman 70.3 North Carolina,us-wilmington-north-carolina,verified,seen_fit,2012,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,908,2022,Ironman 70.3 Oceanside,us-ca-oceanside,verified,seen_fit,2287,new,seen_fit,seen_fit,False,False,1,False,seen_fit,0
+II,909,2022,Ironman 70.3 Ohio,us-sandusky-ohio,verified,new,1315,new,unverified,seen_fit,True,True,1,False,unverified,0
+II,910,2022,Ironman 70.3 Oman,om-muscat,verified,calibration_only,392,new,unverified,cal_only,True,True,1,False,unverified,0
+II,911,2022,Ironman 70.3 Oregon,us-salem-oregon,verified,new,2222,new,unverified,new,True,False,1,False,unverified,0
+II,912,2022,Ironman 70.3 Panamá,pa-panama-city,verified,seen_fit,781,new,unverified,chua_xac_minh,True,True,1,False,unverified,0
+II,913,2022,Ironman 70.3 Pays d'Aix-en-Provence,fr-aix-en-provence,verified,seen_fit,1756,new,unverified,chua_xac_minh,True,True,1,False,unverified,0
+II,914,2022,Ironman 70.3 Philippines,ph-lapu-lapu-city,verified,seen_fit,589,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,915,2022,Ironman 70.3 Poreč,hr-porec,verified,new,778,new,unverified,new,True,False,1,False,unverified,0
+II,916,2022,Ironman 70.3 Portugal - Cascais,pt-cascais,verified,seen_fit,1906,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,917,2022,Ironman 70.3 Poznan,pl-poznan,verified,new,533,new,unverified,new,True,False,1,False,unverified,0
+II,918,2022,Ironman 70.3 Pucon,cl-pucon,verified,seen_fit,1445,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,919,2022,Ironman 70.3 Puerto Princesa,ph-puerto-princesa,verified,new,684,new,unverified,new,True,False,1,False,unverified,0
+II,920,2022,Ironman 70.3 Puerto Rico,pr-san-juan,verified,seen_fit,996,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,921,2022,Ironman 70.3 Rio de Janeiro,br-rio-de-janeiro,verified,seen_fit,1036,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,922,2022,Ironman 70.3 Salalah,om-salalah,verified,new,418,new,unverified,new,True,False,1,False,unverified,0
+II,923,2022,Ironman 70.3 San Juan,ar-san-juan,verified,new,491,new,unverified,chua_xac_minh,True,True,1,False,unverified,0
+II,924,2022,Ironman 70.3 Sandnes,no-sandnes,verified,new,366,new,unverified,new,True,False,1,False,unverified,0
+II,925,2022,Ironman 70.3 Santa Cruz,us-santa-cruz-california,verified,seen_fit,2437,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,926,2022,Ironman 70.3 Sardegna,it-santa-margherita-di-pula,verified,new,755,new,unverified,new,True,False,1,False,unverified,0
+II,927,2022,Ironman 70.3 Staffordshire,gb-stafford,verified,seen_fit,1639,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,928,2022,Ironman 70.3 Steelhead,us-benton-harbor-michigan,verified,seen_fit,1277,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,929,2022,Ironman 70.3 Subic Bay,ph-subic-bay,verified,seen_fit,228,new,unverified,chua_xac_minh,True,True,1,False,unverified,0
+II,930,2022,Ironman 70.3 Swansea,gb-swansea,verified,new,1529,new,unverified,new,True,False,1,False,unverified,0
+II,931,2022,Ironman 70.3 Switzerland,ch-rapperswil-jona,verified,seen_fit,1560,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,932,2022,Ironman 70.3 São Paulo,br-sao-paulo,verified,calibration_only,1477,new,unverified,cal_only,True,True,1,False,unverified,0
+II,933,2022,Ironman 70.3 Tallinn,ee-tallinn,verified,calibration_only,913,new,unverified,cal_only,True,True,1,False,unverified,0
+II,934,2022,Ironman 70.3 Texas,us-galveston-texas,verified,seen_fit,2026,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,935,2022,Ironman 70.3 Tiberias,il-tiberias,verified,new,923,new,unverified,new,True,False,1,False,unverified,0
+II,936,2022,Ironman 70.3 Timberman,us-laconia-new-hampshire,verified,new,978,new,unverified,seen_fit,True,True,1,False,unverified,0
+II,937,2022,Ironman 70.3 Venice-Jesolo,it-jesolo,verified,new,1082,new,unverified,new,True,False,1,False,unverified,0
+II,939,2022,Ironman 70.3 Victoria,ca-victoria-british-columbia,verified,seen_fit,1615,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,940,2022,Ironman 70.3 Vietnam,vn-da-nang,verified,seen_fit,779,new,unverified,chua_xac_minh,True,True,1,False,unverified,0
+II,941,2022,Ironman 70.3 Virginia,us-roanoke-virginia,verified,new,1473,new,unverified,cal_only,True,True,1,False,unverified,0
+II,942,2022,"Ironman 70.3 Vouliagmeni, Greece",gr-vouliagmeni,verified,new,1199,new,unverified,new,True,False,1,False,unverified,0
+II,943,2022,Ironman 70.3 WC St. George,us-ut-st-george,verified,seen_fit,5279,new,unverified,chua_xac_minh,True,True,1,False,seen_fit,0
+II,944,2022,Ironman 70.3 Waco,us-waco-texas,verified,calibration_only,1234,new,unverified,cal_only,True,True,1,False,unverified,0
+II,946,2022,Ironman 70.3 Washington,us-maple-valley-washington,verified,new,1159,new,unverified,new,True,False,1,False,unverified,0
+II,947,2022,Ironman 70.3 Westfriesland,nl-westfriesland,verified,new,1204,new,unverified,new,True,False,1,False,unverified,0
+II,948,2022,Ironman 70.3 Weymouth,gb-weymouth,verified,seen_fit,1961,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,949,2022,Ironman 70.3 Wisconsin,us-madison-wisconsin,verified,seen_fit,1278,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,950,2022,Ironman 70.3 Zell am See,at-zell-am-see,verified,seen_fit,1817,new,unverified,seen_fit,True,False,1,False,seen_fit,0
+II,951,2023,Ironman 70.3 Acapulco,mx-acapulco,verified,new,750,new,unverified,new,True,False,1,False,unverified,0
+II,952,2023,Ironman 70.3 Andorra,ad-andorra-la-vella,verified,new,288,new,unverified,new,True,False,1,False,unverified,0
+II,953,2023,Ironman 70.3 Arizona,us-tempe-arizona,verified,seen_fit,1117,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,954,2023,Ironman 70.3 Astana,kz-astana,verified,seen_fit,437,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,955,2023,Ironman 70.3 Atlantic City,us-atlantic-city-new-jersey,verified,seen_fit,1269,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,956,2023,Ironman 70.3 Augusta,us-ga-augusta,verified,seen_fit,1693,new,seen_fit,seen_fit,False,False,1,False,seen_fit,0
+II,957,2023,Ironman 70.3 Barcelona,es-calella,verified,seen_fit,1453,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,958,2023,Ironman 70.3 Boulder,us-boulder-colorado,verified,seen_fit,1370,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,959,2023,Ironman 70.3 Calgary,ca-calgary-alberta,verified,seen_fit,569,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,960,2023,Ironman 70.3 Chattanooga,us-tn-chattanooga,verified,seen_fit,2806,new,unverified,seen_fit,True,False,1,False,seen_fit,0
+II,961,2023,Ironman 70.3 Cozumel,mx-cozumel,verified,seen_fit,1533,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,963,2023,Ironman 70.3 Des Moines,us-des-moines-iowa,verified,new,1195,new,unverified,new,True,False,1,False,unverified,0
+II,964,2023,Ironman 70.3 Duisburg,de-duisburg,verified,new,1890,new,unverified,new,True,False,1,False,unverified,0
+II,965,2023,Ironman 70.3 Eagleman,us-cambridge-maryland,verified,seen_fit,1535,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,966,2023,Ironman 70.3 Ecuador,ec-manta,verified,seen_fit,676,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,967,2023,Ironman 70.3 Elsinore,dk-elsinore,verified,seen_fit,1335,new,unverified,chua_xac_minh,True,True,1,False,unverified,0
+II,968,2023,Ironman 70.3 Erkner,de-erkner,verified,new,1312,new,unverified,new,True,False,1,False,unverified,0
+II,969,2023,Ironman 70.3 Florianopolis,br-florianopolis,verified,seen_fit,1560,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,971,2023,Ironman 70.3 Goa,in-goa,verified,calibration_only,512,new,unverified,cal_only,True,True,1,False,unverified,0
+II,972,2023,Ironman 70.3 Greece,gr-vouliagmeni,verified,new,993,new,unverified,chua_xac_minh,True,True,1,False,unverified,0
+II,973,2023,Ironman 70.3 Gulf Coast,us-panama-city-beach-florida,verified,seen_fit,1192,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,974,2023,Ironman 70.3 Hawaii,us-kohala-hawaii,verified,seen_fit,943,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,975,2023,Ironman 70.3 Ireland,ie-youghal,verified,new,1221,new,unverified,new,True,False,1,False,unverified,0
+II,976,2023,Ironman 70.3 Italy Emilia-Romagna,it-cervia,verified,calibration_only,1930,new,unverified,chua_xac_minh,True,True,1,False,unverified,0
+II,977,2023,Ironman 70.3 Jönköping,se-jonkoping,verified,seen_fit,1290,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,978,2023,Ironman 70.3 Knokke-Heist Belgium,be-knokke-heist,verified,new,1937,new,unverified,new,True,False,1,False,unverified,0
+II,979,2023,Ironman 70.3 Kraichgau,de-kraichgau,verified,seen_fit,1898,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,980,2023,Ironman 70.3 Lahti,fi-lahti,chưa xác minh,unverified,6047,new,unverified,new,False,True,1,False,unverified,0
+II,981,2023,Ironman 70.3 Lanzarote,es-arrecife,verified,new,922,new,unverified,seen_fit,True,True,1,False,unverified,0
+II,982,2023,Ironman 70.3 Les Sables d'Olonne-Vendée,fr-les-sables-d-olonne,verified,calibration_only,2677,new,unverified,chua_xac_minh,True,True,1,False,unverified,0
+II,983,2023,Ironman 70.3 Maceió,br-maceio,verified,seen_fit,641,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,984,2023,Ironman 70.3 Maine,us-augusta-maine,verified,new,1703,new,unverified,seen_fit,True,True,1,False,unverified,0
+II,985,2023,Ironman 70.3 Mallorca,es-alcudia,verified,seen_fit,2492,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,986,2023,Ironman 70.3 Marbella,es-marbella,verified,seen_fit,1003,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,987,2023,Ironman 70.3 Memphis,us-memphis-tennessee,verified,new,850,new,unverified,new,True,False,1,False,unverified,0
+II,988,2023,Ironman 70.3 Michigan,us-frankfort-michigan,verified,new,1149,new,unverified,new,True,False,1,False,unverified,0
+II,989,2023,Ironman 70.3 Mont-Tremblant,ca-qc-mont-tremblant,verified,seen_fit,709,new,unverified,seen_fit,True,False,1,False,seen_fit,0
+II,990,2023,Ironman 70.3 Monterrey,mx-monterrey,verified,seen_fit,689,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,991,2023,Ironman 70.3 Morro Bay,us-morro-bay-california,verified,new,1677,new,unverified,new,True,False,1,False,unverified,0
+II,992,2023,Ironman 70.3 Muncie,us-muncie-indiana,verified,seen_fit,843,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,993,2023,Ironman 70.3 Muskoka,ca-huntsville-ontario,verified,seen_fit,1314,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,994,2023,Ironman 70.3 Musselman,us-geneva-new-york,verified,new,1482,new,unverified,new,True,False,1,False,unverified,0
+II,995,2023,Ironman 70.3 New York,us-jones-beach-new-york,verified,new,2102,new,unverified,new,True,False,1,False,unverified,0
+II,996,2023,Ironman 70.3 Nice,fr-nice,verified,seen_fit,1621,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,997,2023,Ironman 70.3 North Carolina,us-wilmington-north-carolina,verified,seen_fit,2274,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,998,2023,Ironman 70.3 Oceanside,us-ca-oceanside,verified,seen_fit,2139,new,seen_fit,seen_fit,False,False,1,False,seen_fit,0
+II,999,2023,Ironman 70.3 Ohio,us-sandusky-ohio,verified,new,1318,new,unverified,seen_fit,True,True,1,False,unverified,0
+II,1000,2023,Ironman 70.3 Oman,om-muscat,verified,calibration_only,364,new,unverified,cal_only,True,True,1,False,unverified,0
+II,1001,2023,Ironman 70.3 Oregon,us-salem-oregon,verified,new,2199,new,unverified,new,True,False,1,False,unverified,0
+II,1002,2023,Ironman 70.3 Panamá,pa-panama-city,verified,seen_fit,730,new,unverified,chua_xac_minh,True,True,1,False,unverified,0
+II,1003,2023,Ironman 70.3 Pays d'Aix-en-Provence,fr-aix-en-provence,verified,seen_fit,1912,new,unverified,chua_xac_minh,True,True,1,False,unverified,0
+II,1004,2023,Ironman 70.3 Pennsylvania,us-happy-valley-pennsylvania,verified,new,1891,new,unverified,new,True,False,1,False,unverified,0
+II,1005,2023,Ironman 70.3 Peru,pe-lima,verified,seen_fit,906,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,1006,2023,Ironman 70.3 Poreč,hr-istria,verified,seen_fit,1170,new,unverified,new,True,True,1,False,unverified,0
+II,1007,2023,Ironman 70.3 Portugal,pt-cascais,verified,seen_fit,1952,new,unverified,chua_xac_minh,True,True,1,False,unverified,0
+II,1008,2023,Ironman 70.3 Poznan,pl-poznan,verified,new,463,new,unverified,new,True,False,1,False,unverified,0
+II,1009,2023,Ironman 70.3 Pucon,cl-pucon,verified,seen_fit,1192,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,1010,2023,Ironman 70.3 Puerto Rico,pr-san-juan,verified,seen_fit,474,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,1011,2023,Ironman 70.3 Punta del Este,uy-punta-del-este,verified,seen_fit,643,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,1012,2023,Ironman 70.3 Rio de Janeiro,br-rio-de-janeiro,verified,seen_fit,1530,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,1013,2023,Ironman 70.3 Rwanda,rw-rubavu,verified,new,1,new,unverified,new,True,False,1,False,unverified,0
+II,1014,2023,Ironman 70.3 Salalah,om-salalah,verified,new,243,new,unverified,new,True,False,1,False,unverified,0
+II,1015,2023,Ironman 70.3 San Juan,ar-san-juan,verified,new,869,new,unverified,chua_xac_minh,True,True,1,False,unverified,0
+II,1016,2023,Ironman 70.3 Sandnes,no-sandnes,verified,new,287,new,unverified,new,True,False,1,False,unverified,0
+II,1017,2023,Ironman 70.3 Santa Cruz,us-santa-cruz-california,verified,seen_fit,2084,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,1018,2023,Ironman 70.3 Sao Paulo,br-sao-paulo,verified,calibration_only,1464,new,unverified,cal_only,True,True,1,False,unverified,0
+II,1019,2023,Ironman 70.3 St. George,us-ut-st-george,verified,seen_fit,1400,new,unverified,seen_fit,True,False,1,False,seen_fit,0
+II,1020,2023,Ironman 70.3 Staffordshire,gb-stafford,verified,seen_fit,1194,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,1021,2023,Ironman 70.3 Steelhead,us-benton-harbor-michigan,verified,seen_fit,617,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,1022,2023,Ironman 70.3 Subic Bay,ph-subic-bay,verified,seen_fit,252,new,unverified,chua_xac_minh,True,True,1,False,unverified,0
+II,1023,2023,Ironman 70.3 Swansea,gb-swansea,verified,new,1421,new,unverified,new,True,False,1,False,unverified,0
+II,1024,2023,Ironman 70.3 Switzerland,ch-rapperswil-jona,verified,seen_fit,1859,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,1025,2023,Ironman 70.3 Tallinn,ee-tallinn,verified,calibration_only,1046,new,unverified,cal_only,True,True,1,False,unverified,0
+II,1026,2023,Ironman 70.3 Texas,us-galveston-texas,verified,seen_fit,1778,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,1027,2023,Ironman 70.3 Tulsa,us-tulsa-oklahoma,verified,new,567,new,unverified,new,True,False,1,False,unverified,0
+II,1028,2023,Ironman 70.3 Venice-Jesolo,it-jesolo,verified,new,2341,new,unverified,new,True,False,1,False,unverified,0
+II,1029,2023,Ironman 70.3 Vichy,fr-vichy,verified,seen_fit,1188,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,1030,2023,Ironman 70.3 Victoria,ca-victoria-british-columbia,verified,seen_fit,1530,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,1031,2023,Ironman 70.3 Vietnam,vn-da-nang,verified,seen_fit,1190,new,unverified,chua_xac_minh,True,True,1,False,unverified,0
+II,1032,2023,Ironman 70.3 Virginia,us-roanoke-virginia,verified,new,808,new,unverified,cal_only,True,True,1,False,unverified,0
+II,1033,2023,Ironman 70.3 Waco,us-waco-texas,verified,calibration_only,1462,new,unverified,cal_only,True,True,1,False,unverified,0
+II,1034,2023,Ironman 70.3 Warsaw,pl-warsaw,verified,new,968,new,unverified,new,True,False,1,False,unverified,0
+II,1035,2023,Ironman 70.3 Washington,us-maple-valley-washington,verified,new,1189,new,unverified,new,True,False,1,False,unverified,0
+II,1036,2023,Ironman 70.3 Western Massachusetts,us-springfield-massachusetts,verified,new,1059,new,unverified,new,True,False,1,False,unverified,0
+II,1037,2023,Ironman 70.3 Westfriesland,nl-westfriesland,verified,new,1215,new,unverified,new,True,False,1,False,unverified,0
+II,1039,2023,Ironman 70.3 Wisconsin,us-madison-wisconsin,verified,seen_fit,1266,new,unverified,seen_fit,True,False,1,False,unverified,0
+II,1040,2023,Ironman 70.3 Zell am See,at-zell-am-see,verified,seen_fit,1304,new,unverified,seen_fit,True,False,1,False,seen_fit,0

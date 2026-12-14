@@ -1,0 +1,43 @@
+Test date correction (941, 2022): 2022-06-04 -> 2022-06-05
+Test date correction (972, 2023): 2023-10-21 -> 2023-10-22
+Test date correction (1032, 2023): 2023-06-03 -> 2023-06-04
+{"evaluation": "II", "tier": "new", "fit_editions": 640, "fit_rows": 689346, "test_editions": 85, "test_rows": 92966, "fit_sha256": "b1a9b4936cc612a098d2f98d045e02f105b79d47d32eab47bf43d4c01ffeece1", "test_sha256": "f8152073cdf4b6b146456b24b62a672ab2365d7ef7f7aedc7ac0c2a50979f141"}
+C0 F2 seed=42 start
+C0 F2 seed=42 MAE=41.262313235 minutes
+C0 F2 seed=2026 start
+C0 F2 seed=2026 MAE=41.285928057 minutes
+C0 F2 seed=31415 start
+C0 F2 seed=31415 MAE=41.262957327 minutes
+C0 F2+ERA5 seed=42 start
+C0 F2+ERA5 seed=42 MAE=41.554582870 minutes
+C0 F2+ERA5 seed=2026 start
+C0 F2+ERA5 seed=2026 MAE=41.454698184 minutes
+C0 F2+ERA5 seed=31415 start
+C0 F2+ERA5 seed=31415 MAE=41.548230520 minutes
+{"evaluation": "II", "tier": "new", "fit_editions": 640, "fit_rows": 689346, "test_editions": 85, "test_rows": 92966, "fit_sha256": "b1a9b4936cc612a098d2f98d045e02f105b79d47d32eab47bf43d4c01ffeece1", "test_sha256": "f8152073cdf4b6b146456b24b62a672ab2365d7ef7f7aedc7ac0c2a50979f141", "checkpoint": "C0", "retrospective": true, "mae_f2_minutes": 41.270399539811656, "mae_augmented_minutes": 41.519170524579735, "delta_mae_minutes": 0.2487709847680724, "lo95": -0.13368463308332587, "hi95": 0.6322855444933094}
+C1 F2 seed=42 start
+C1 F2 seed=42 MAE=35.363983930 minutes
+C1 F2 seed=2026 start
+C1 F2 seed=2026 MAE=35.314299330 minutes
+C1 F2 seed=31415 start
+C1 F2 seed=31415 MAE=35.337146864 minutes
+C1 F2+ERA5 seed=42 start
+C1 F2+ERA5 seed=42 MAE=36.102699678 minutes
+C1 F2+ERA5 seed=2026 start
+C1 F2+ERA5 seed=2026 MAE=36.022593752 minutes
+C1 F2+ERA5 seed=31415 start
+C1 F2+ERA5 seed=31415 MAE=36.084246325 minutes
+{"evaluation": "II", "tier": "new", "fit_editions": 640, "fit_rows": 689346, "test_editions": 85, "test_rows": 92966, "fit_sha256": "b1a9b4936cc612a098d2f98d045e02f105b79d47d32eab47bf43d4c01ffeece1", "test_sha256": "f8152073cdf4b6b146456b24b62a672ab2365d7ef7f7aedc7ac0c2a50979f141", "checkpoint": "C1", "retrospective": true, "mae_f2_minutes": 35.33847670775817, "mae_augmented_minutes": 36.06984658505307, "delta_mae_minutes": 0.7313698772949089, "lo95": -0.02433451375884301, "hi95": 1.5402936963707892}
+C2 F2 seed=42 start
+C2 F2 seed=42 MAE=15.898900172 minutes
+C2 F2 seed=2026 start
+C2 F2 seed=2026 MAE=15.907821363 minutes
+C2 F2 seed=31415 start
+C2 F2 seed=31415 MAE=15.901199443 minutes
+C2 F2+ERA5 seed=42 start
+C2 F2+ERA5 seed=42 MAE=15.738738915 minutes
+C2 F2+ERA5 seed=2026 start
+C2 F2+ERA5 seed=2026 MAE=15.714270833 minutes
+C2 F2+ERA5 seed=31415 start
+C2 F2+ERA5 seed=31415 MAE=15.691883658 minutes
+{"evaluation": "II", "tier": "new", "fit_editions": 640, "fit_rows": 689346, "test_editions": 85, "test_rows": 92966, "fit_sha256": "b1a9b4936cc612a098d2f98d045e02f105b79d47d32eab47bf43d4c01ffeece1", "test_sha256": "f8152073cdf4b6b146456b24b62a672ab2365d7ef7f7aedc7ac0c2a50979f141", "checkpoint": "C2", "retrospective": true, "mae_f2_minutes": 15.902640326314149, "mae_augmented_minutes": 15.714964468821972, "delta_mae_minutes": -0.18767585749217477, "lo95": -0.5779922463712128, "hi95": 0.2158493741328117}

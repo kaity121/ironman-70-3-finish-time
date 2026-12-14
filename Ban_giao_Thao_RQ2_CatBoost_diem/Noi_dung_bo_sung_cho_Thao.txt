@@ -1,0 +1,50 @@
+BỔ SUNG BÀN GIAO RQ2 CHO THẢO
+
+Bản bàn giao gốc để đối chiếu là PR #12, commit 36f5b54. Hai thư mục gốc trình bày CatBoost F2 so với F2 + mã địa điểm và F2 so với F2 + ERA5. Bản bổ sung này tập hợp các kết quả làm sau đó. Các đường dẫn thư mục trong tài liệu tính từ thư mục gốc của kho mã. Giữ phần EventName trong PR #8 và phần kiểm toán, phân tầng địa điểm trong PR #13 làm nguồn cho các mục tương ứng.
+
+1. Hướng 1 — Độ chính xác khi kết hợp địa điểm và ERA5
+
+Đưa vào báo cáo bảng bốn phiên bản CatBoost điểm gồm F2, F2 + location_id, F2 + ERA5 và F2 + location_id + ERA5 trên đúng cùng mẫu. Có 640 kỳ fit, 689.346 lượt và 85 kỳ test địa điểm mới kỳ II, 92.966 lượt. Có ba seed 42, 2026 và 31415 tại ba mốc trước đua, sau bơi và sau đạp. Đã kiểm tra đủ 36 tổ hợp và 3.346.776 dòng dự báo. Hai kỳ fit nhiều ngày 541 và 645 được loại vì thiếu ngày thi theo từng lượt. Mã của kỳ fit 114 dùng mx-cozumel, theo hồ sơ địa điểm của lượt Hướng 1.
+
+Theo thứ tự trước đua, sau bơi, sau đạp, MAE theo phút của bốn phiên bản là:
+  F2                         41,270   35,338   15,903
+  F2 + địa điểm              42,506   37,047   15,613
+  F2 + ERA5                  41,519   36,070   15,715
+  F2 + địa điểm + ERA5       42,726   36,835   15,528
+
+Ba phép so trên cùng mẫu, theo thứ tự trước đua, sau bơi, sau đạp:
+  Thêm ERA5 khi đã có địa điểm: +0,220 [0,024 đến 0,402], −0,211 [−0,688 đến 0,239], −0,085 [−0,415 đến 0,250].
+  Thêm địa điểm khi đã có ERA5: +1,206 [0,579 đến 1,837], +0,766 [0,241 đến 1,285], −0,187 [−0,368 đến −0,016].
+  Thêm cả hai so với F2: +1,455 [0,717 đến 2,121], +1,497 [0,618 đến 2,370], −0,375 [−0,710 đến −0,032].
+
+Tất cả tính bằng phút. ΔMAE lấy bản thêm biến trừ bản đối chứng. KTC 95% lấy từ 10.000 lần bootstrap ghép cặp theo kỳ giải, phân tầng theo năm. ERA5 dùng thời tiết thực tế của cả ngày thi, nên kết quả mang tính hồi cứu ở cả ba mốc.
+
+Khi cho mỗi kỳ trọng số bằng nhau, dấu ΔMAE giữ nguyên ở cả chín phép so. Bản kết hợp so với F2 vẫn tăng MAE ở hai mốc đầu và giảm sau đạp. Ba khoảng chuyển sang chứa 0 gồm thêm ERA5 trước đua khi đã có địa điểm, thêm địa điểm sau bơi khi đã có ERA5 và thêm địa điểm sau đạp khi đã có ERA5.
+
+Phân nhóm theo trung vị nhiệt độ 19,175 °C gồm 43 kỳ mát hơn, 48.525 lượt và 42 kỳ ấm hơn, 44.441 lượt. Khi đã có địa điểm, phép so trực tiếp ΔMAE nhóm ấm trừ ΔMAE nhóm mát lần lượt là −0,319 [−0,717 đến 0,038], +0,280 [−0,677 đến 1,162] và −0,292 [−0,943 đến 0,390]. Cả ba KTC chứa 0. Dùng bảng đã tính ở Hướng 3 làm nguồn duy nhất cho phần này.
+
+Nguồn chính: RQ2_Dia_diem_ERA5_cung_mau/bao_cao_RQ2_ky_II.md. Thư mục đi kèm chứa toàn bộ bảng chấm, bảng độ nhạy theo trọng số, mẫu và dự báo từng lượt, mã chạy và nhật ký kiểm tra.
+
+2. Hướng 3 — Sai lệch dự báo sớm hoặc muộn
+
+Sai số có dấu là thời gian dự báo trừ thời gian thực tế, tính bằng phút. Số âm cho thấy dự báo sớm. Số dương cho thấy dự báo muộn. Mức dịch giữa hai phiên bản so sánh hai sai số có dấu trên cùng lượt và trả lời một câu hỏi khác với ΔMAE.
+
+Đưa vào báo cáo hai lớp kết quả. Lớp thứ nhất dùng phép so F2/F3 của nhánh mã địa điểm ban đầu, theo nhóm địa điểm ở kỳ I và II. Lớp thứ hai dùng bốn phiên bản trên đúng 85 kỳ của Hướng 1. Các bảng chi tiết đi kèm có sai lệch trung bình, KTC, thay đổi tỷ lệ sớm hoặc muộn quá 30 phút và số kỳ/lượt của từng nhóm. Ví dụ ở lớp thứ nhất, trước đua tại địa điểm đã gặp kỳ II, F2 dự báo sớm trung bình 9,13 phút và F3 sớm 10,33 phút.
+
+Ở lớp bốn phiên bản, kết quả rõ khi đã có địa điểm là ERA5 dịch dự báo sau bơi sớm hơn 3,47 phút, KTC 95% theo dấu [−4,00 đến −2,91]. Tỷ lệ sớm quá 30 phút tăng từ 24,48% lên 26,52%. Tỷ lệ muộn quá 30 phút giảm từ 26,95% xuống 23,86%. Khi chưa có địa điểm, thêm ERA5 dịch dự báo sớm hơn ở cả ba mốc. Các bảng nguồn có đầy đủ độ lớn và KTC cho các phép so này.
+
+Khi đã có địa điểm, ở mốc sau đạp, ERA5 dịch dự báo sớm hơn 3,44 phút ở nhóm mát và muộn hơn 2,95 phút ở nhóm ấm. Chênh lệch hai mức dịch là 6,39 phút [5,19 đến 7,58]. Nhóm mát chuyển từ dự báo muộn 0,37 phút sang sớm 3,06 phút. Nhóm ấm giảm mức dự báo sớm từ 4,94 xuống 1,99 phút. Trong cùng phép thử, chênh lệch về ΔMAE giữa hai nhóm có KTC chứa 0. Mô hình có thể đổi chiều lệch rõ dù độ lớn sai số trung bình thay đổi ít. Đây là phân tích thăm dò và hồi cứu, với ngưỡng nhóm lấy từ trung vị của chính 85 kỳ test.
+
+Nguồn chính: RQ2_Phan_tich_sai_lech/bao_cao_RQ2_sai_lech.md, bao_cao_RQ2_theo_thoi_tiet.md và ket_luan_MAE_ERA5_theo_nhom_nhiet_do.md. Phần cuối bao gồm phép so MAE theo nhóm và kiểm tra sai số tuyệt đối tăng hoặc giảm trên từng lượt sau đạp.
+
+3. Đối chiếu với Random Forest theo Thuany
+
+Đối chiếu RF theo Thuany. Bản RF của Thư dùng location_id đã xác minh. Dự báo RF và CatBoost kết hợp đã ghép đúng cùng 85 kỳ test mới, 92.966 lượt, cùng ID và thời gian thực tế. Mức giảm MAE tính bằng MAE Thuany trừ MAE CatBoost là 7,66 [5,31 đến 10,18], 6,37 [4,42 đến 8,35] và 1,31 [0,79 đến 1,81] phút. Mốc trước đua bám sát bài gốc nhất. Hai mốc sau là phần nhóm mở rộng. RF fit trên 642 kỳ, CatBoost trên 640 kỳ và dùng ERA5 hồi cứu. Đây là đối chiếu hiệu năng hai cách xây dựng mô hình trên cùng test. Dùng phép so nội bộ CatBoost ở mục 1 để nói về giá trị gia tăng của địa điểm và ERA5. Nguồn: RQ2_Doi_chieu_Thuany/mae_ktc_thuany_catboost.csv.
+
+4. Cách ghép các phần vào báo cáo Thảo đang viết
+
+Đề xuất giữ phần EventName của PR #8 và kết quả mã địa điểm của PR #13, rồi đưa bảng bốn phiên bản của Hướng 1 vào cùng phần ERA5. Hướng 3 và phép đối chiếu Thuany dùng đúng lượt dự báo của Hướng 1. Hai lượt có cùng 85 kỳ test và cùng ID fit/test nhưng khác cách xử lý location_id của kỳ fit 114. PR #13 giữ mx-cancun trong biến địa điểm, Hướng 1 dùng mx-cozumel. Chưa chạy cô lập để xác định mức chênh lệch do riêng điểm này. Ví dụ, KTC của phép thêm ERA5 vào bản có địa điểm trước đua là [−0,015 đến 0,386] ở PR #13 và [0,024 đến 0,402] ở Hướng 1 với trọng số theo lượt. Báo tên lượt chạy đi cùng bảng và tránh trộn MAE, KTC hoặc biểu đồ từ hai lượt. Khi mỗi kỳ có trọng số bằng nhau, KTC tương ứng của Hướng 1 lại chứa 0.
+
+Phần Hướng 2 về bỏ riêng từng biến ERA5 chưa có kết quả trong gói này. Khi trích bất kỳ phép so nào, ghi rõ đối chứng, mẫu và quy ước dấu. Các kết quả dự báo cho biết sai số thay đổi thế nào trong thiết kế đã đánh giá. Chúng chưa xác định tác động nhân quả của thời tiết hay địa điểm lên thành tích vận động viên.
+
+Các thư mục đi kèm chứa bảng kết quả, dự báo và mã nguồn. Có thể dùng verify_analysis.py để kiểm tra lại các bảng chính của Hướng 1 từ dự báo đã lưu, và tinh_mae_ktc.py để tính lại phép so Thuany. Việc huấn luyện lại từ run_analysis.py dùng cấu trúc thư mục và dữ liệu nguồn của dự án gốc. Xem Huong_dan_tai_lap.txt để biết các đầu vào của gói PR #12.

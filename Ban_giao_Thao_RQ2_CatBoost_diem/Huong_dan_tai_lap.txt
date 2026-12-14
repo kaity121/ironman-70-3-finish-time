@@ -1,0 +1,21 @@
+Tái lập CatBoost điểm RQ2
+
+Gói này gồm hai phép so đã chạy. Dữ liệu phân chia tập và bảng mẫu gốc dùng chung nằm trong 01_CatBoost_diem_ma_dia_diem/inputs. Các tệp CSV lớn được nén gzip và được giải nén theo đúng byte gốc khi chạy. Mã huấn luyện và chấm điểm CatBoost dùng chung nằm trong 01_CatBoost_diem_ma_dia_diem/code.
+
+- 01_CatBoost_diem_ma_dia_diem có bảng đầu vào, mã chạy gốc, kết quả và 36 tệp dự báo theo kỳ, mốc, bộ biến và seed của phép so F2 với F3. Trình tái lập dùng mã chấm gốc và chọn riêng cặp CatBoost điểm.
+- 02_CatBoost_diem_ERA5_ca_ngay có mã chạy, bảng ERA5 đầu vào, nguồn xác minh kỳ giải, các bảng khóa, kết quả và bảng cộng dồn sai số để tính lại khoảng tin cậy. inputs/era5_phan_hoi_goc.zip chứa 999 phản hồi ERA5 được các bảng ngày tham chiếu, lưu theo đường dẫn tương đối từ dự án gốc. Tái chạy mô hình dùng bảng ERA5 đã tổng hợp và có thể chạy mà không tải lại thời tiết.
+
+Môi trường kiểm tra dùng Python 3.13. Trong thư mục gói bàn giao, tạo môi trường và cài các thư viện bằng PowerShell.
+
+    python -m venv .venv
+    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+Kiểm tra cả hai bảng kết quả đã lưu, bao gồm MAE và khoảng tin cậy. Chọn một thư mục đầu ra mới, nằm ngoài gói bàn giao.
+
+    .\.venv\Scripts\python.exe -B tai_lap.py all --output ..\kiem_tra_rq2
+
+Huấn luyện lại từ đầu nếu cần. Có thể thay all bằng location hoặc era5 để chạy một nhánh.
+
+    .\.venv\Scripts\python.exe -B tai_lap.py all --train --output ..\chay_lai_rq2
+
+Trình tái lập kiểm tra SHA-256 của các đầu vào đã khóa và dựng lại đường dẫn cho máy đang chạy. Tệp đầu ra được ghi vào thư mục mới do người chạy chọn. Các báo cáo và cấu hình gốc trong gói vẫn lưu đường dẫn lịch sử để truy vết.
