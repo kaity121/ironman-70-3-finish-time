@@ -1,0 +1,25 @@
+﻿evaluation,checkpoint,checkpoint_label,location_tier,tier_code,test_records,test_races,unique_locations,scored_records,fit_races,fit_records,mae_f2_minutes,mae_f3_location_minutes,delta_mae_minutes,ci95_low_minutes,ci95_high_minutes,ci_contains_zero,status
+I,C0,C0 (Pre-race),Seen in Training,seen_fit,79744,79,66,79744,439,494618,36.53367237815383,36.15726653772394,-0.3764058404298824,-0.9707905958381728,0.21139712073851732,True,scored
+I,C0,C0 (Pre-race),Calibration-only,calibration_only,30071,31,28,30071,439,494618,35.40514004895986,35.696802749192784,0.2916627002329287,-0.5834626239442404,1.0448653189541766,True,scored
+I,C0,C0 (Pre-race),Unseen,new,16097,17,14,0,439,494618,,,,,,,count_only_below_20_races
+I,C0,C0 (Pre-race),Unverified,unverified,0,0,0,0,439,494618,,,,,,,unverified_excluded
+I,C1,C1 (After swimming),Seen in Training,seen_fit,79744,79,66,79744,439,494618,28.971663373869394,28.421952842392376,-0.5497105314770236,-1.3322037584942295,0.24331516962720148,True,scored
+I,C1,C1 (After swimming),Calibration-only,calibration_only,30071,31,28,30071,439,494618,27.913436949610663,28.195608998801035,0.282172049190373,-0.6180813374939678,1.0093447253500358,True,scored
+I,C1,C1 (After swimming),Unseen,new,16097,17,14,0,439,494618,,,,,,,count_only_below_20_races
+I,C1,C1 (After swimming),Unverified,unverified,0,0,0,0,439,494618,,,,,,,unverified_excluded
+I,C2,C2 (After cycling),Seen in Training,seen_fit,79744,79,66,79744,439,494618,14.363694728176952,13.593992821982917,-0.7697019061940313,-1.229089822577868,-0.3159576195947543,False,scored
+I,C2,C2 (After cycling),Calibration-only,calibration_only,30071,31,28,30071,439,494618,16.973991609522432,17.868608967201673,0.8946173576792393,-0.1777520552622156,1.8288249856043834,True,scored
+I,C2,C2 (After cycling),Unseen,new,16097,17,14,0,439,494618,,,,,,,count_only_below_20_races
+I,C2,C2 (After cycling),Unverified,unverified,0,0,0,0,439,494618,,,,,,,unverified_excluded
+II,C0,C0 (Pre-race),Seen in Training,seen_fit,206199,154,71,206199,642,696396,41.70615037603848,42.24694201999001,0.5407916439515228,-0.05537259160157611,1.1633458446617797,True,scored
+II,C0,C0 (Pre-race),Calibration-only,calibration_only,24154,18,8,0,642,696396,,,,,,,count_only_below_20_races
+II,C0,C0 (Pre-race),Unseen,new,92966,85,46,92966,642,696396,41.2325071827325,42.59055477040575,1.3580475876732556,0.7334190008227292,1.9393056731571998,False,scored
+II,C0,C0 (Pre-race),Unverified,unverified,6047,1,0,0,642,696396,,,,,,,unverified_excluded
+II,C1,C1 (After swimming),Seen in Training,seen_fit,206199,154,71,206199,642,696396,32.35878243708764,32.05429907614572,-0.3044833609419176,-1.0288654626861637,0.36239758426607416,True,scored
+II,C1,C1 (After swimming),Calibration-only,calibration_only,24154,18,8,0,642,696396,,,,,,,count_only_below_20_races
+II,C1,C1 (After swimming),Unseen,new,92966,85,46,92966,642,696396,35.294434630722925,36.67860736588337,1.3841727351604574,0.6988987963555965,2.090192539680697,False,scored
+II,C1,C1 (After swimming),Unverified,unverified,6047,1,0,0,642,696396,,,,,,,unverified_excluded
+II,C2,C2 (After cycling),Seen in Training,seen_fit,206199,154,71,206199,642,696396,15.729834605470806,15.265389501442547,-0.46444510402826045,-0.7655145614906771,-0.1436248941697088,False,scored
+II,C2,C2 (After cycling),Calibration-only,calibration_only,24154,18,8,0,642,696396,,,,,,,count_only_below_20_races
+II,C2,C2 (After cycling),Unseen,new,92966,85,46,92966,642,696396,15.848059661993728,15.582989855912558,-0.26506980608117214,-0.6264615168953315,0.12064099964608271,True,scored
+II,C2,C2 (After cycling),Unverified,unverified,6047,1,0,0,642,696396,,,,,,,unverified_excluded

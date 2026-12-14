@@ -1,0 +1,88 @@
+{
+  "schema_version": "RQ2-Location-Weather-V2-1.0",
+  "research_question": "Does adding verified physical location (location_id), retrospective full-day ERA5 weather, or both improve point CatBoost IRONMAN 70.3 finish-time prediction compared to the F2 baseline, especially on unseen locations?",
+  "provenance": {
+    "parent_design_lock": "IRONMAN-70.3-V2-V24-1",
+    "baseline_pr8_branch": "task/rq2-eventname",
+    "baseline_pr8_commit": "88bf9814bf4a106ef79058eec1892a10450a22cc",
+    "teammate_pr12_branch": "rq2-catboost-handoff-20261204-175918",
+    "teammate_pr12_commits": [
+      "b62681bf29b8d43b26dd3e1b83f37ca27547177a",
+      "4426de8610c056d54f5154f2d6dd450b436eb597",
+      "0d6ca57d09b41884d7c8be5991ee63e3680676b1",
+      "36f5b544dd99a62f5aa0863d36411e9ebbd2ffb0"
+    ]
+  },
+  "model_spec": {
+    "algorithm": "CatBoostRegressor",
+    "loss_function": "RMSE",
+    "target": "finishtime (seconds); scored as MAE in minutes",
+    "seeds": [42, 2026, 31415],
+    "catboost_params_by_checkpoint": {
+      "C0": {"params": {"depth": 4, "learning_rate": 0.03, "l2_leaf_reg": 10}, "rounds": 457},
+      "C1": {"params": {"depth": 4, "learning_rate": 0.08, "l2_leaf_reg": 10}, "rounds": 235},
+      "C2": {"params": {"depth": 4, "learning_rate": 0.03, "l2_leaf_reg": 10}, "rounds": 764}
+    }
+  },
+  "features": {
+    "F2_base": ["gender", "ageband", "eventyear", "countryiso"],
+    "checkpoint_splits": {
+      "C0": [],
+      "C1": ["swimtime"],
+      "C2": ["swimtime", "biketime"]
+    },
+    "location_feature": {
+      "column": "location_id",
+      "type": "categorical",
+      "prospective_available": true,
+      "description": "Externally verified host city/region slug (233 unique verified slugs across 1,038 verified races)."
+    },
+    "weather_features": {
+      "columns": ["temperature_c", "humidity_pct", "wind_kmh", "wind_sin", "wind_cos", "rain_mm"],
+      "type": "numeric",
+      "source": "Open-Meteo ERA5 Reanalysis (~0.25 deg grid, 24 hourly samples 00:00-23:00 local race day)",
+      "prospective_available": false,
+      "retrospective_warning": "Full-local-day observed/reanalyzed ERA5 weather includes post-start, mid-race, and post-finish hours at all checkpoints (C0, C1, C2); strictly retrospective benchmark."
+    },
+    "categorical_columns": ["gender", "countryiso", "location_id"]
+  },
+  "matched_four_way_ablation": {
+    "evaluation": "II",
+    "tier": "new",
+    "fit_editions": 640,
+    "fit_rows": 689346,
+    "fit_sha256": "b1a9b4936cc612a098d2f98d045e02f105b79d47d32eab47bf43d4c01ffeece1",
+    "test_editions": 85,
+    "test_rows": 92966,
+    "test_sha256": "f8152073cdf4b6b146456b24b62a672ab2365d7ef7f7aedc7ac0c2a50979f141",
+    "excluded_fit_races": [
+      {"raceid": 91, "reason": "Unverified location (Port Macquarie 2011, 871 rows)"},
+      {"raceid": 541, "reason": "Multi-day World Championship 2017-09-09/10 without per-athlete date (3,642 rows)"},
+      {"raceid": 645, "reason": "Multi-day World Championship 2018-09-01/02 without per-athlete date (3,408 rows)"}
+    ],
+    "configurations": [
+      {"id": "F2", "label": "F2 (Baseline: No Location, No Weather)", "added_features": [], "retrospective": false},
+      {"id": "F2+Location", "label": "F2 + Verified Location (location_id)", "added_features": ["location_id"], "retrospective": false},
+      {"id": "F2+ERA5", "label": "F2 + Retrospective ERA5 Weather", "added_features": ["temperature_c", "humidity_pct", "wind_kmh", "wind_sin", "wind_cos", "rain_mm"], "retrospective": true},
+      {"id": "F2+Location+ERA5", "label": "F2 + Verified Location + Retrospective ERA5", "added_features": ["location_id", "temperature_c", "humidity_pct", "wind_kmh", "wind_sin", "wind_cos", "rain_mm"], "retrospective": true}
+    ],
+    "contrasts": [
+      ["F2+Location", "F2"],
+      ["F2+ERA5", "F2"],
+      ["F2+Location+ERA5", "F2"],
+      ["F2+Location+ERA5", "F2+Location"],
+      ["F2+Location+ERA5", "F2+ERA5"]
+    ]
+  },
+  "bootstrap": {
+    "replicates": 10000,
+    "seed": 42,
+    "unit": "raceid stratified by eventyear",
+    "weighting": "record-weighted ratio estimator",
+    "ci_type": "nominal percentile 2.5% / 97.5% (unadjusted for multiple comparisons)"
+  },
+  "outputs": {
+    "tables_dir": "reports/RQ2/tables",
+    "figures_dir": "reports/RQ2/figures"
+  }
+}
