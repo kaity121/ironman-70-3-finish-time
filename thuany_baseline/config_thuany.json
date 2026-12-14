@@ -1,0 +1,77 @@
+{
+  "task": "Thuany et al. (2025) Random Forest Baseline + Group C1/C2 Extensions (Verified location_id)",
+  "environment": {
+    "python": "3.12.10",
+    "numpy": "2.2.6",
+    "pandas": "3.0.3",
+    "scikit_learn": "1.9.0",
+    "aligned_with": "IRONMAN_70_3_GiaHoi/requirements.txt (pandas==3.0.3, scikit-learn==1.9.0)"
+  },
+  "from_thuany_2025": {
+    "algorithm": "RandomForestRegressor",
+    "n_estimators": 400,
+    "c0_features": [
+      "gender (M=1, F=0)",
+      "ageband (lower bound)",
+      "countryiso (desc freq rank)",
+      "location_id (desc freq rank)"
+    ],
+    "target": "finishtime (seconds; evaluated in minutes)",
+    "note": "Verified directly in Thuany et al. (2025) PDF: Table 1 (p. 4) lists Nbr. Estimators=400 and Feature Importance strictly over 4 predictors (Event Location 0.33, Country 0.31, Sex 0.22, Age group 0.14); eventyear is excluded from modeling (p. 3). Original ranks are 0-indexed (Figs. 6-9, pp. 6-8) over 183 physical locations (pp. 4-5), fit on full 2004-2020 cohort without out-of-period split or published max_depth/min_samples_leaf/random_state."
+  },
+  "group_decisions": {
+    "rf_hyperparameters": {
+      "n_estimators": 400,
+      "max_depth": null,
+      "min_samples_split": 2,
+      "min_samples_leaf": 1,
+      "max_features": 1.0,
+      "n_jobs": 8
+    },
+    "seeds": [
+      42,
+      2026,
+      31415
+    ],
+    "metric_aggregation": "Exact V2 score_locked.py protocol: per-record mean |err_seed|, pooled RMSE across seeds, ddof=1 SD across seed MAEs",
+    "location_feature": "location_id",
+    "unseen_mode": "max_rank_plus_1",
+    "unseen_category_rule": "Fit frequency rank (1=most frequent) strictly on verified fit split; assign unseen test categories max_rank+1 (tail rank outside 1..K to avoid rank-0 collision with rank-1 flagship venues)",
+    "location_map_lock": {
+      "version": "codex-v13-20261202.2",
+      "locked_at": "2026-12-02T14:44:13+07:00",
+      "sha256": "a85c678efddb84ceedd42e93db85625cdd0d4376e3b9f46ead9967646e280d8a",
+      "catalog_races": 1040,
+      "main_sample_races": 1028,
+      "verified_races": 1038,
+      "open_races": 2
+    },
+    "fit_verified_filter": "Filtered fit split to status=='verified' (excludes raceid=91 Port Macquarie 2011, 871 rows, empty location_id); test split preserves exact V2 SHA-256 while RQ2 tier table separates unverified raceid=980 (Lahti 2023, 6,047 rows).",
+    "eventyear": "Excluded (following Thuany C0 specification)",
+    "c1_c2_extensions": "Group extension adding SwimTime (C1) and SwimTime+BikeTime (C2) with identical RF config and fit-only background rank rules",
+    "evaluation_splits": {
+      "I": {
+        "fit": [
+          2004,
+          2016
+        ],
+        "test": [
+          2019,
+          2020
+        ]
+      },
+      "II": {
+        "fit": [
+          2004,
+          2018
+        ],
+        "test": [
+          2021,
+          2023
+        ]
+      }
+    },
+    "cohort_and_qc": "Identical V2 cohort (Age-Group, M/F, 18-74, finite positive Swim/Bike/Finish, Namibia NA preserved, FinishTime > SwimTime + BikeTime)"
+  },
+  "total_runtime_seconds": 2729.63
+}
